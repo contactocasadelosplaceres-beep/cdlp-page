@@ -118,6 +118,8 @@ service cloud.firestore {
 
     match /staffPermissions/{docId} {
       allow read, write: if isUnrestricted();
+      // Cada colaborador lee SOLO su propio documento para saber qué secciones ve el panel.
+      allow get: if isStaff() && docId == request.auth.token.email.lower();
     }
 
     // security_totp: verificación anterior (solo en el navegador), reemplazada por el MFA de Firebase.
@@ -155,7 +157,9 @@ service cloud.firestore {
     }
 
     match /distributionCenters/{docId} {
-      allow read, write: if hasPerm('centros');
+      // Nombres de los centros: el equipo los necesita para ver existencias de productos.
+      allow read: if isTeam();
+      allow write: if hasPerm('centros');
     }
 
     match /suppliers/{docId} {

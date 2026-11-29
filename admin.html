@@ -1988,6 +1988,18 @@ async function loadData(attempt){
     // prueba podían reaparecer solos en producción sin que nadie los pidiera. Se quitó: si algún
     // día hace falta poblar productos de ejemplo para probar algo, se hace a propósito, nunca
     // de forma automática.
+    // Colaborador: sus permisos se leen de SU documento en staffPermissions (las reglas no le dejan
+    // leer "cashiers"). Antes el panel intentaba leer todas las colecciones (también las de solo
+    // administradora) y con un solo "permiso denegado" mostraba "No se pudo conectar con la base de
+    // datos": ningún colaborador podía entrar. Ahora solo se lee lo que su permiso le deja ver.
+    if(!state.isAdmin){
+      const em = (state.user && state.user.email || '').trim().toLowerCase();
+      const pd = await db.collection('staffPermissions').doc(em).get();
+      state.myPermissions = (pd.exists && pd.data() && pd.data().permissions) || {};
+    } else state.myPermissions = null;
+    const may = p => !state.myPermissions || !!state.myPermissions[p];
+    const NONE = {docs:[], size:0, exists:false, data:()=>undefined};
+    const ifMay = (p, fn) => may(p) ? fn() : Promise.resolve(NONE);
     await loadSyncTombstones();
     // Productos: copia local + solo los que cambiaron (antes: los ~550 completos en cada carga).
     // Relectura completa por si algo cambió sin sello (p. ej. una pestaña del POS abierta desde
@@ -2004,40 +2016,40 @@ async function loadData(attempt){
     const [setSnap, ordersSnap, salesSnap, visitsSnap, cashiersSnap, centersSnap, transfersSnap, auditsSnap, customersSnap, couponUsageSnap, cashRegistersSnap, analyticsEventsSnap, abandonedCartsSnap, storeMessagesSnap, suppliersSnap, restockItemsSnap, commissionAgentsSnap, activePosSessionsSnap] = await Promise.all([
       db.collection('settings').doc('store').get(),
       // Pedidos y ventas: solo lo nuevo (por fecha) y lo que se editó (por sello). Completos cada 7 días.
-      syncedList('orders', {dateField:'date', newByDate:true, fullHours:168}),
-      syncedList('sales', {dateField:'date', newByDate:true, fullHours:168}),
-      cachedList('visits', {limit:3000, ttlMin:30}),
-      db.collection('cashiers').get(),
+      ifMay('pedidos', ()=>syncedList('orders', {dateField:'date', newByDate:true, fullHours:168})),
+      ifMay('pedidos', ()=>syncedList('sales', {dateField:'date', newByDate:true, fullHours:168})),
+      ifMay('estadisticas', ()=>cachedList('visits', {limit:3000, ttlMin:30})),
+      state.isAdmin ? db.collection('cashiers').get() : Promise.resolve(NONE),
       db.collection('distributionCenters').get(),
       // Colecciones de consulta ocasional: copia local vigente 30 min (0 lecturas) y luego solo cambios.
-      syncedList('transfers', {dateField:'date', limit:200, ttlMin:30, fullHours:168}),
-      syncedList('audits', {dateField:'date', limit:100, ttlMin:30, fullHours:168}),
-      loadCustomersSmart(),
-      cachedList('couponUsage', {ttlMin:30}),
-      syncedList('cashRegisters', {dateField:'openedAt', limit:300, fullHours:168}),
+      ifMay('centros', ()=>syncedList('transfers', {dateField:'date', limit:200, ttlMin:30, fullHours:168})),
+      ifMay('centros', ()=>syncedList('audits', {dateField:'date', limit:100, ttlMin:30, fullHours:168})),
+      ifMay('clientes', ()=>loadCustomersSmart()),
+      ifMay('pedidos', ()=>cachedList('couponUsage', {ttlMin:30})),
+      ifMay('caja', ()=>syncedList('cashRegisters', {dateField:'openedAt', limit:300, fullHours:168})),
       // Eventos de embudo (vistas de producto, agregar al carrito, inicio de checkout, compra) de la
       // tienda pública. Colección aparte de "visits" para no reducir la ventana que cubre su límite de 3000.
-      cachedList('analyticsEvents', {limit:5000, ttlMin:30}),
+      ifMay('estadisticas', ()=>cachedList('analyticsEvents', {limit:5000, ttlMin:30})),
       // Carritos que un cliente empezó a llenar en el checkout de la tienda (nombre + teléfono
       // capturados) pero no completó. La tienda (index.html) guarda/borra su propio borrador;
       // aquí solo se leen para el botón "Carritos abandonados" de Pedidos.
-      db.collection('abandonedCarts').orderBy('updatedAt','desc').limit(300).get(),
+      ifMay('pedidos', ()=>db.collection('abandonedCarts').orderBy('updatedAt','desc').limit(300).get()),
       // Buzón de mensajes: quejas, sugerencias y preguntas que un cliente deja desde la tienda
       // (index.html) sin necesidad de escribir por WhatsApp. Se leen aquí para la pestaña "Mensajes".
-      syncedList('storeMessages', {dateField:'date', newByDate:true, limit:500, fullHours:168}),
+      ifMay('mensajes', ()=>syncedList('storeMessages', {dateField:'date', newByDate:true, limit:500, fullHours:168})),
       // Proveedores y la lista de reabasto pendiente (Centros → Reabasto): quién le compra qué
       // y cuánto pedirle, agrupado solo — no toca el inventario, es una lista de compra, no un
       // movimiento de stock.
-      syncedList('suppliers', {ttlMin:30, fullHours:168}),
-      syncedList('restockItems', {ttlMin:30, fullHours:168}),
+      ifMay('centros', ()=>syncedList('suppliers', {ttlMin:30, fullHours:168})),
+      ifMay('centros', ()=>syncedList('restockItems', {ttlMin:30, fullHours:168})),
       // Personas que venden por comisión: nombre y su porcentaje por default (Usuarios →
       // Comisionistas). El porcentaje real de cada venta se guarda en el pedido/venta misma
       // (commissionPct), por si alguna vez se negocia distinto para una venta en particular.
-      syncedList('commissionAgents', {ttlMin:30, fullHours:168}),
+      ifMay('pedidos', ()=>syncedList('commissionAgents', {ttlMin:30, fullHours:168})),
       // Sesiones activas del Punto de Venta ahora mismo (quién está usando qué caja, en qué
       // centro) — cada sesión manda un "latido" cada minuto; si no llega en un rato, se
       // considera abandonada y no se muestra como activa (ver renderCaja).
-      db.collection('activePosSessions').get(),
+      ifMay('caja', ()=>db.collection('activePosSessions').get()),
     ]);
     let needsSeedSettings = !setSnap.exists;
     state.settings = needsSeedSettings ? {...DEFAULT_SETTINGS} : {...DEFAULT_SETTINGS, ...setSnap.data()};
@@ -2103,33 +2115,33 @@ async function loadData(attempt){
     state.loadWarnings = [];
     const safeGet = async (label, query) => { try{ return await (typeof query.get==='function' ? query.get() : query); }catch(e){ console.error('No se pudo cargar '+label, e); state.loadWarnings.push(label); return {docs:[]}; } };
     const [expSnap, shrSnap, reqSnap, missSnap, pcbSnap, casSnap, pexSnap] = await Promise.all([
-      safeGet('gastos', syncedList('expenses', {dateField:'date', limit:1500, ttlMin:30, fullHours:168})),
-      safeGet('mermas', syncedList('shrinkage', {dateField:'date', limit:1000, ttlMin:30, fullHours:168})),
-      safeGet('avisos "avísame cuando llegue"', syncedList('restockRequests', {dateField:'date', newByDate:true, limit:2000, ttlMin:30, fullHours:168})),
-      safeGet('búsquedas sin resultado', cachedList('searchMisses', {limit:1500, ttlMin:30})),
-      safeGet('cambios masivos de precio', syncedList('priceChangeBatches', {dateField:'date', limit:10, ttlMin:30, fullHours:168})),
-      safeGet('encuesta de carrito abandonado', cachedList('cartAbandonSurveys', {limit:1000, ttlMin:30})),
+      safeGet('gastos', state.isAdmin ? syncedList('expenses', {dateField:'date', limit:1500, ttlMin:30, fullHours:168}) : NONE),
+      safeGet('mermas', ifMay('centros', ()=>syncedList('shrinkage', {dateField:'date', limit:1000, ttlMin:30, fullHours:168}))),
+      safeGet('avisos "avísame cuando llegue"', ifMay('pedidos', ()=>syncedList('restockRequests', {dateField:'date', newByDate:true, limit:2000, ttlMin:30, fullHours:168}))),
+      safeGet('búsquedas sin resultado', ifMay('productos', ()=>cachedList('searchMisses', {limit:1500, ttlMin:30}))),
+      safeGet('cambios masivos de precio', ifMay('productos', ()=>syncedList('priceChangeBatches', {dateField:'date', limit:10, ttlMin:30, fullHours:168}))),
+      safeGet('encuesta de carrito abandonado', ifMay('estadisticas', ()=>cachedList('cartAbandonSurveys', {limit:1000, ttlMin:30}))),
       // "Cambio de producto" del POS (devolver uno y llevarse otro) se guardaba en esta colección
       // desde hace tiempo, pero nada en Admin lo leía todavía -- se queda registrado pero invisible.
       // Se agrega aquí para mostrarlo en Estadísticas → Productos → "Cambios de producto".
-      safeGet('cambios de producto', syncedList('productExchanges', {dateField:'date', limit:1000, ttlMin:30, fullHours:168})),
+      safeGet('cambios de producto', ifMay('pedidos', ()=>syncedList('productExchanges', {dateField:'date', limit:1000, ttlMin:30, fullHours:168}))),
     ]);
     state.expenses = expSnap.docs.map(d=>({id:d.id, ...d.data()}));
     state.shrinkage = shrSnap.docs.map(d=>({id:d.id, ...d.data()}));
     state.restockRequests = reqSnap.docs.map(d=>({id:d.id, ...d.data()}));
     state.searchMisses = missSnap.docs.map(d=>({id:d.id, ...d.data()}));
     // Respuestas del quiz de la tienda: si las reglas aún no permiten leerlas, simplemente no se muestran (sin avisos).
-    try{ const qs = await cachedList('quizResponses', {limit:2000, ttlMin:30}); state.quizResponses = qs.docs.map(d=>({id:d.id, ...d.data()})); }catch(e){ state.quizResponses = []; }
+    try{ if(!may('estadisticas')) throw 0; const qs = await cachedList('quizResponses', {limit:2000, ttlMin:30}); state.quizResponses = qs.docs.map(d=>({id:d.id, ...d.data()})); }catch(e){ state.quizResponses = []; }
     state.priceChangeBatches = pcbSnap.docs.map(d=>({id:d.id, ...d.data()}));
     state.cartAbandonSurveys = casSnap.docs.map(d=>({id:d.id, ...d.data()}));
     state.productExchanges = pexSnap.docs.map(d=>({id:d.id, ...d.data()}));
     state.cashiers = cashiersSnap.docs.map(d=>({id:d.id, ...d.data()}));
     migrateLegacyCashierPins();
-    if(needsSeedSettings) await saveSettings();
+    if(needsSeedSettings && state.isAdmin) await saveSettings();
 
     // Centros de distribución: si no existe ninguno, se crea "Principal" automáticamente.
     state.centers = centersSnap.docs.map(d=>({id:d.id, ...d.data()}));
-    if(state.centers.length===0){
+    if(state.centers.length===0 && state.isAdmin){
       const ref = await db.collection('distributionCenters').add({name:'Principal', isDefault:true, active:true, createdAt:new Date().toISOString()});
       state.centers = [{id:ref.id, name:'Principal', isDefault:true, active:true}];
     }
@@ -2146,7 +2158,7 @@ async function loadData(attempt){
     const principal = state.centers.find(c=>c.isDefault) || state.centers[0];
     const migrationBatch = db.batch();
     let needsMigration = false;
-    state.products.forEach(p=>{
+    if(principal && may('productos')) state.products.forEach(p=>{
       if(!p.stockByCenter){
         p.stockByCenter = { [principal.id]: p.stock||0 };
         migrationBatch.update(db.collection('products').doc(p.id), {stockByCenter: p.stockByCenter});
@@ -2293,6 +2305,7 @@ function computeBestSellers(){
     .slice(0, BEST_SELLERS_COUNT);
 }
 async function refreshBestSellersIfStale(force){
+  if(state.myPermissions && !state.myPermissions.config) return;   // colaborador sin Configuración: no puede guardarla
   const last = state.settings.bestSellersUpdatedAt;
   const staleMs = BEST_SELLERS_REFRESH_DAYS*24*60*60*1000;
   // Si la lista guardada está vacía, no esperamos a que se cumpla la semana para recalcularla:
@@ -2362,10 +2375,10 @@ async function checkForNewOrders(manual){
   try{
     const none = {docs:[], size:0};
     const [ordersSnap, salesSnap, messagesSnap, cartsSnap] = await Promise.all([
-      db.collection('orders').where('date','>',sinceOrders).get(),
-      db.collection('sales').where('date','>',sinceOrders).get(),
-      checkSecondary ? db.collection('storeMessages').where('date','>',sinceMessages).get() : Promise.resolve(none),
-      checkSecondary ? db.collection('abandonedCarts').where('updatedAt','>',sinceCarts).get() : Promise.resolve(none),
+      canAccessTab('pedidos') ? db.collection('orders').where('date','>',sinceOrders).get() : Promise.resolve(none),
+      canAccessTab('pedidos') ? db.collection('sales').where('date','>',sinceOrders).get() : Promise.resolve(none),
+      checkSecondary && canAccessTab('mensajes') ? db.collection('storeMessages').where('date','>',sinceMessages).get() : Promise.resolve(none),
+      checkSecondary && canAccessTab('pedidos') ? db.collection('abandonedCarts').where('updatedAt','>',sinceCarts).get() : Promise.resolve(none),
     ]);
     const newCount = ordersSnap.size + salesSnap.size;
     const newMsgCount = messagesSnap.size;
@@ -2761,6 +2774,8 @@ async function syncStaffPermissions(email, permissions, oldEmail){
   }catch(e){ console.error('No se pudo sincronizar los permisos', e); return false; }
 }
 function computeMyPermissions(){
+  // Colaborador: ya se tomaron de su documento en staffPermissions al cargar (no puede leer "cashiers").
+  if(!state.isAdmin) return;
   const myEmail = (state.user && state.user.email || '').trim().toLowerCase();
   const mine = state.cashiers.find(c=>c.role==='colaborador' && (c.email||'').trim().toLowerCase()===myEmail && myEmail);
   state.myPermissions = (mine && mine.active) ? (mine.permissions||{}) : null;
