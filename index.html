@@ -2250,6 +2250,9 @@ function refResolve(r){
 }
 function featuredRefsValid(){ return (state.settings.featuredProductIds||[]).filter(r=>refResolve(r)); }
 function featuredPidSet(){ return new Set((state.settings.featuredProductIds||[]).map(refPid)); }
+// Los que de verdad más se venden (lista que el panel calcula sola con las ventas reales). La
+// etiqueta "Más vendido" sale SOLO con estos; la lista elegida a mano se llama "Nuestros favoritos".
+function realBestSellerSet(){ return new Set((state.settings.bestSellerProductIds||[]).map(refPid)); }
 // Aplica los colores/tipografía/estilo elegidos en Diseño → Apariencia (admin.html). Se
 // escriben como propiedades inline en <html>, que siempre le ganan a cualquier valor de
 // :root del CSS sin importar el orden en que aparezcan — así no hace falta reordenar hojas
@@ -3801,7 +3804,7 @@ function quizResults(){
   const okNeed = p=>!a.need || (p.needs||[]).includes(a.need);
   const okEx = p=>!ex || ex(p);
   const base = pool.filter(p=>okCat(p) && okEx(p));   // categoría y característica elegidas: nunca se relajan
-  const pop = new Set(popularProducts(30).map(p=>p.id));
+  const pop = realBestSellerSet();
   const mid = b ? (b.max==null ? b.min*1.3 : (b.min+b.max)/2) : null;
   const level = a.level || (a.need==='empezando' ? 'nuevo' : null);
   const score = p=>{
@@ -3830,7 +3833,7 @@ function quizResults(){
     r.forEach(p=>{ if(items.length<60) items.push(p); });
   });
   const none = !a.need && !a.cat && !a.budget && !a.extra;
-  if(none) note = 'Como no elegiste filtros, te mostramos lo más vendido de la tienda.';
+  if(none) note = 'Como no elegiste filtros, te mostramos nuestros favoritos.';
   return {items, exact, note: (exact>=3 && !none) ? null : note, total: items.length, pop};
 }
 function quizTags(p, r){
@@ -3980,7 +3983,7 @@ function renderQuizDrawer(){
     let Q;
     // Íconos y una línea de ayuda: "Para mi pareja" (regalo) y "Para compartir en pareja" (usar juntos) se confundían.
     const NEED_UI = {'para-mi':['🙋','Algo para disfrutar tú'], 'para-pareja':['🎁','Un detalle para sorprender a alguien'], 'para-ella':['👩','Productos para mujer'], 'para-el':['👨','Productos para hombre'], 'compartir-pareja':['💞','Para usar juntos'], 'empezando':['🌱','Opciones sencillas para tu primera vez']};
-    if(field==='need') Q = {title:'¿Para quién es?', opts:needs.map(n=>{ const u = NEED_UI[n.key]; return [n.key, u ? `<span class="qo-ico">${u[0]}</span><span class="qo-txt"><b>${escHtml(n.label)}</b><small>${u[1]}</small></span>` : escHtml(n.label)]; }), skip:'Muéstrame lo más vendido'};
+    if(field==='need') Q = {title:'¿Para quién es?', opts:needs.map(n=>{ const u = NEED_UI[n.key]; return [n.key, u ? `<span class="qo-ico">${u[0]}</span><span class="qo-txt"><b>${escHtml(n.label)}</b><small>${u[1]}</small></span>` : escHtml(n.label)]; }), skip:'Muéstrame los favoritos'};
     else if(field==='cat') Q = {title:'¿Qué te gustaría?', opts:quizCatOptions(a.need).map(x=>[x[0].k,`<span class="qo-ico">${x[0].ico}</span><span class="qo-txt"><b>${x[0].label}</b><small>${x[0].k==='lenc' && QUIZ_NEED_GENDER[a.need] ? (QUIZ_NEED_GENDER[a.need]==='f'?'Ropa sexy para ella':'Ropa sexy para él') : x[0].sub}</small></span>`]), skip:'Sorpréndeme con lo más popular'};
     else if(field==='level') Q = {title:'¿Es tu primera vez con algo así?', opts:[['nuevo','<span class="qo-ico">🌱</span><span class="qo-txt"><b>Sí, es mi primera vez</b><small>Te mostramos opciones sencillas y fáciles de usar</small></span>'],['exp','<span class="qo-ico">⭐</span><span class="qo-txt"><b>Ya tengo experiencia</b><small>Te mostramos lo más completo</small></span>']], skip:'Prefiero no decir'};
     else if(field==='extra'){ const d = quizExtraDef(a); Q = {title:d.title, opts:d.opts.map(o=>[o.k,`${o.label} (${o.count})`]), skip:'Me da igual'}; }
@@ -4032,7 +4035,7 @@ function renderHeader(){
         </div>
       </button>
       <nav class="header-nav">
-        <a href="#" onclick="event.preventDefault();goToFeatured()">Más vendidos</a>
+        <a href="#" onclick="event.preventDefault();goToFeatured()">Favoritos</a>
         ${cats.slice(0,6).map(c=>`<a href="#" onclick="event.preventDefault();goToCatalog('${c.replace(/'/g,"\\'")}')">${c}</a>`).join('')}
       </nav>
       <div class="header-actions">
@@ -4175,7 +4178,7 @@ function renderBestRow(){
   const items = ids.map(id=>refResolve(id)).filter(p=>p && p.stock>0).slice(0,10);
   if(items.length<3) return '';
   return `<div class="best-row-block best-hot" id="destacados">
-    <div class="best-row-head"><div><h2 class="section-heading" style="margin:0;">Lo más vendido</h2><div class="best-sub">Lo que más compran nuestros clientes</div></div><button class="best-row-all" onclick="goToFeatured()">Ver todos</button></div>
+    <div class="best-row-head"><div><h2 class="section-heading" style="margin:0;">Nuestros favoritos</h2><div class="best-sub">Lo que más recomendamos</div></div><button class="best-row-all" onclick="goToFeatured()">Ver todos</button></div>
     <div class="best-row">${items.map((p,i)=>`<div class="best-rank-wrap"><span class="best-rank">${i+1}</span>${renderMiniCard(p,{})}</div>`).join('')}</div>
   </div>`;
 }
@@ -4211,12 +4214,19 @@ function renderRecentRow(){
 }
 /* Ideas para regalar: productos reales marcados "Para regalar" en el admin, con existencia y foto.
    Primero los que Ale puso como destacados, luego el resto en el orden del día. Con menos de 4 no sale. */
+// Un regalo se ve bien en la portada si no es explícito ni demasiado barato: fuera dildos, anal,
+// masturbadores, bondage, anillos, condones y retardantes, y nada de menos de $150.
+const GIFT_SKIP_CATS = ['Dildos y arneses','Anal','Masturbadores','Bondage','Anillos y fundas','Condones y cuidado'];
+const GIFT_SKIP_NAME = /dildo|anal|pene|vagina|masturbad|arn[eé]s|plug|retard|desensibiliz|semen|bomba/i;
+function giftFriendly(p){
+  return (Number(p.price)||0) >= 150 && !productCats(p).some(c=>GIFT_SKIP_CATS.includes(c)) && !GIFT_SKIP_NAME.test(p.name||'');
+}
 function giftNeed(){ return (state.settings.needs||DEFAULT_NEEDS).find(n=>/regal/i.test(n.label||'')); }
 function renderGiftRow(){
   if(!homeIsClean()) return '';
   const need = giftNeed(); if(!need) return '';
   const feat = featuredPidSet();
-  const items = dailyShuffledProducts().filter(p=>p.stock>0 && (p.images||[]).length && (p.needs||[]).includes(need.key))
+  const items = dailyShuffledProducts().filter(p=>p.stock>0 && (p.images||[]).length && (p.needs||[]).includes(need.key) && giftFriendly(p))
     .map((p,i)=>({p,i})).sort((a,b)=>(feat.has(b.p.id)-feat.has(a.p.id)) || a.i-b.i).map(x=>x.p).slice(0,10);
   if(items.length<4) return '';
   return `<div class="best-row-block" id="regalos">
@@ -4440,7 +4450,7 @@ function renderGridSection(){
     const manualIds = featuredRefsValid();
     const idsList = manualIds.length ? manualIds : (state.settings.bestSellerProductIds||[]);
     filtered = idsList.map(id=>refResolve(id)).filter(Boolean);
-    heading = 'Más vendidos';
+    heading = 'Nuestros favoritos';
     showClearBtn = true;
     emptyMsg = `Todavía no tenemos suficientes ventas para armar esta lista. Mientras tanto, <a style="color:var(--primary);font-weight:700;" onclick="goToCatalog('Todos')">conoce el catálogo completo</a>.`;
   } else if(state.searchQuery.trim()){
@@ -4613,7 +4623,7 @@ function renderProductBadges(p, ctx){
   return candidates.sort((a,b)=>a.priority-b.priority).slice(0,2).map(c=>c.html).join('');
 }
 function renderProductCard(p, forceBest){
-  const isBest = forceBest || featuredPidSet().has(p.id);
+  const isBest = realBestSellerSet().has(p.id);
   const hasVariants = p.variantGroups && p.variantGroups.length>0;
   const hasPromo = !!productDisplayPrice(p).was;
   const tier = activeWholesaleTier();
@@ -4745,7 +4755,7 @@ function renderFooterSection(){
       <div class="foot-col">
         <h4>La Casa de los Placeres</h4>
         ${L('Explorar catálogo',"goToCatalog('Todos')")}
-        ${L('Más vendidos','goToFeatured()')}
+        ${L('Nuestros favoritos','goToFeatured()')}
         ${newArrivals().length>=4 ? L('Novedades',"goSection('novedades')") : ''}
         ${giftCat ? L('Tarjetas de regalo',`goToCatalog('${giftCat.replace(/'/g,"\\'")}')`) : ''}
       </div>
@@ -5038,7 +5048,7 @@ function renderCartDrawer(){
     ${drawerHead('Tu carrito','bag', cartCount() ? `${cartCount()} artículo${cartCount()===1?'':'s'} · pagas al recibir` : '', 'closeCartDrawer()', 'Cerrar carrito')}
     <div class="drawer-body">
       ${tier ? renderWholesaleBanner(tier) : ''}
-      ${entries.length===0 ? `<div class="dw-empty" style="padding-bottom:6px;"><div class="dw-empty-ic">${icon('bag',28)}</div><h3>Tu carrito está vacío</h3><p>Agrega lo que te guste; pagas hasta que lo recibes.</p></div>${isKioskMode() ? '' : `<div class="rel-block"><h3 class="rel-title">Lo más vendido</h3><div class="rel-grid">${popularProducts(4).map(x=>renderMiniCard(x,{close:'cartOpen'})).join('')}</div></div>`}` :
+      ${entries.length===0 ? `<div class="dw-empty" style="padding-bottom:6px;"><div class="dw-empty-ic">${icon('bag',28)}</div><h3>Tu carrito está vacío</h3><p>Agrega lo que te guste; pagas hasta que lo recibes.</p></div>${isKioskMode() ? '' : `<div class="rel-block"><h3 class="rel-title">Nuestros favoritos</h3><div class="rel-grid">${popularProducts(4).map(x=>renderMiniCard(x,{close:'cartOpen'})).join('')}</div></div>`}` :
         entries.map(([key,qty])=>{const {p,v}=parseCartKey(key); if(!p) return state.fullCatalogLoaded ? '' : `<div class="cart-item cart-item-loading"><div class="cart-item-swatch"></div><div class="cart-item-info"><div class="cart-item-name">Cargando producto…</div><div class="cart-item-price">${qty} pza</div></div></div>`; const basePrice = variantUnitPrice(p, v); const price = couponDiscountedPrice(p, basePrice, v); const maxQ = itemStock(p, v); const atMax = qty>=maxQ; const nm = escHtml(p.name + (v?` (${variantLabel(v)})`:'')); return `
           <div class="cart-item">
             ${p.images&&p.images.length ? `<img class="cart-item-swatch" src="${thumbSrc(vImage(p,v)||p.images[0])}" alt="">` : `<div class="cart-item-swatch" style="background:${catColor(p.cat)}"></div>`}
@@ -5393,7 +5403,7 @@ function updateDocumentTitle(){
     const p = state.products.find(x=>x.id===state.detailProductId);
     if(p){ document.title = `${p.name} — ${storeName}`; return; }
   }
-  if(state.activeBestSellers){ document.title = `Más vendidos — ${storeName}`; return; }
+  if(state.activeBestSellers){ document.title = `Nuestros favoritos — ${storeName}`; return; }
   if(state.activeCat && state.activeCat!=='Todos'){ document.title = `${state.activeCat} — ${storeName}`; return; }
   document.title = DEFAULT_PAGE_TITLE;
 }

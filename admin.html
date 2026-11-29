@@ -5100,7 +5100,7 @@ function ciMatches(it, f){
 function ciList(){ const c = state.ci; return c ? c.items.filter(it=>ciMatches(it, c.filter)) : []; }
 function ciEd(it){
   const k = ciKey(it), c = state.ci;
-  if(!c.ed[k]) c.ed[k] = {name:it.nombre||'', price:it.precio||'', desc:it.desc||'', cats:[...(it.categorias||[])], needs:Array.isArray(it.paraQuien)?[...it.paraQuien]:null, hide:!!(it.agotado && it.agotado.accion==='ocultar'), off:{}};
+  if(!c.ed[k]) c.ed[k] = {name:it.nombre||'', price:it.precio||'', desc:it.desc||'', cats:[...(it.categorias||[])], needs:Array.isArray(it.paraQuien)?[...it.paraQuien]:null, short:it.frase||'', hide:!!(it.agotado && it.agotado.accion==='ocultar'), off:{}};
   return c.ed[k];
 }
 function ciChanged(it){
@@ -5111,6 +5111,7 @@ function ciChanged(it){
     desc: !!e.desc.trim() && e.desc.trim()!==(p.desc||'').trim(),
     cats: e.cats.length>0 && (norm(e.cats)!==norm(ciCurCats(p)) || e.cats[0]!==ciCurCats(p)[0]),
     needs: Array.isArray(e.needs) && norm(e.needs)!==norm(p.needs||[]),
+    short: !!String(e.short||'').trim() && String(e.short).trim()!==String(p.shortLine||'').trim(),
   };
 }
 function ciMarginTxt(price, cost){
@@ -5193,6 +5194,7 @@ async function ciApprove(k){
   if(ch.cats && !e.off.cats){ fields.categories = [...e.cats]; fields.cat = e.cats[0]; parts.push('categorías'); }
   if(ch.desc && !e.off.desc){ fields.desc = e.desc.trim(); parts.push('descripción'); }
   if(ch.needs && !e.off.needs){ fields.needs = [...e.needs]; parts.push('para quién'); }
+  if(ch.short && !e.off.short){ fields.shortLine = String(e.short).trim().slice(0,60); parts.push('frase corta'); }
   if(e.hide && !p.hidden){ fields.hidden = true; parts.push('ocultar'); }
   const rec = {s:'ok', at:new Date().toISOString(), by:(state.user && state.user.email)||'', parts};
   if(!parts.length){ await ciSaveDecision(k, rec); showToast('Marcado como revisado'); return; }
@@ -5259,19 +5261,22 @@ function renderCatalogImproveModal(){
     </div>
     ${d ? `<div class="ci-note"><b>${d.s==='ok'?'Aprobado':d.s==='no'?'No se aplicó':'Lo dejaste para después'}</b>${d.parts&&d.parts.length?`: ${escDescHtml(d.parts.join(', '))}`:''}${d.at?` · ${new Date(d.at).toLocaleDateString('es-MX',{day:'numeric',month:'short'})}`:''}</div>` : ''}
     ${it.nota ? `<div class="ci-note">${icon('alert-triangle',14)} ${escDescHtml(it.nota)}</div>` : ''}
-    ${box('name','Nombre', ch.name, `<div class="ci-now">Ahora: ${escDescHtml(p.name)}</div>
+    ${it.frase!=null ? box('short','Frase corta para la tarjeta', ch.short, `<div class="ci-now">Ahora: ${escDescHtml(p.shortLine||'(sin frase)')}</div>
+      <textarea rows="2" maxlength="60" ${done?'disabled':''} oninput='ciSetField(${kq},"short",this.value.replace(/\n/g," "));var n=this.nextElementSibling;if(n)n.textContent=this.value.length+" de 60 letras · sale debajo del nombre en la tarjeta"'>${escDescHtml(e.short)}</textarea>
+      <div class="ci-now" style="margin-top:4px;">${String(e.short||'').length} de 60 letras · sale debajo del nombre en la tarjeta</div>`) : ''}
+    ${it.nombre==null ? '' : box('name','Nombre', ch.name, `<div class="ci-now">Ahora: ${escDescHtml(p.name)}</div>
       <textarea rows="2" ${done?'disabled':''} oninput='ciSetField(${kq},"name",this.value)'>${escDescHtml(e.name)}</textarea>
       ${it.nombreNota?`<div class="ci-why">${escDescHtml(it.nombreNota)}</div>`:''}`)}
-    ${box('price','Precio', ch.price, `<div class="ci-now">Ahora: ${money(p.price||0)}${p.cost>0?` · ${escDescHtml(mgNow.t)}`:''}</div>
+    ${it.precio==null ? '' : box('price','Precio', ch.price, `<div class="ci-now">Ahora: ${money(p.price||0)}${p.cost>0?` · ${escDescHtml(mgNow.t)}`:''}</div>
       <div class="ci-price"><span>$</span><input type="number" inputmode="numeric" min="0" step="1" ${done?'disabled':''} value="${escDescHtml(e.price)}" oninput='ciSetField(${kq},"price",this.value)'></div>
       <div id="ci-mg" class="ci-mg${mg.bad?' bad':''}">${escDescHtml(mg.t)}</div>${promo}
       ${it.precioNota?`<div class="ci-why">${escDescHtml(it.precioNota)}</div>`:''}
       ${it.refs&&it.refs.length?`<div class="ci-reftitle">Precios en otras tiendas de México</div>${ciRefsHtml(it)}`:''}`)}
-    ${box('cats','Categorías', ch.cats, `<div class="ci-now">Ahora: ${escDescHtml(curCats.join(', ')||'sin categoría')}</div>
+    ${!Array.isArray(it.categorias) ? '' : box('cats','Categorías', ch.cats, `<div class="ci-now">Ahora: ${escDescHtml(curCats.join(', ')||'sin categoría')}</div>
       <div class="ci-catchips">${e.cats.map((x,i)=>`<span class="ci-cat ${i===0?'main':''}">${i===0?'<small>principal</small> ':''}${escDescHtml(x)}${(state.settings.categories||[]).includes(x)?'':' <span class="ci-new">nueva</span>'}${done?'':`${i>0?`<button title="Hacer principal" aria-label="Hacer principal" onclick='ciMainCat(${kq},${escDescHtml(JSON.stringify(x))})'>★</button>`:''}<button title="Quitar" aria-label="Quitar" onclick='ciRemoveCat(${kq},${escDescHtml(JSON.stringify(x))})'>×</button>`}</span>`).join('')}</div>
       ${done?'':`<select class="ci-addcat" onchange='ciAddCat(${kq},this.value)'><option value="">+ Agregar categoría</option>${allCats.map(x=>`<option value="${escDescHtml(x)}">${escDescHtml(x)}</option>`).join('')}<option value="__otra__">Otra (nueva)…</option></select>`}
       ${it.catNota?`<div class="ci-why">${escDescHtml(it.catNota)}</div>`:''}`)}
-    ${box('desc','Descripción', ch.desc, `<textarea rows="9" ${done?'disabled':''} oninput='ciSetField(${kq},"desc",this.value)'>${escDescHtml(e.desc)}</textarea>
+    ${it.desc==null ? '' : box('desc','Descripción', ch.desc, `<textarea rows="9" ${done?'disabled':''} oninput='ciSetField(${kq},"desc",this.value)'>${escDescHtml(e.desc)}</textarea>
       <details class="ci-old"><summary>Ver la descripción actual</summary><div>${escDescHtml(p.desc||'(vacía)').replace(/\n/g,'<br>')}</div></details>`)}
     ${Array.isArray(e.needs) ? box('needs','Para quién', ch.needs, `<div class="ci-now">Ahora: ${escDescHtml((p.needs||[]).map(x=>((state.settings.needs||DEFAULT_NEEDS).find(n=>n.key===x)||{label:x}).label).join(', ')||'sin etiqueta')}</div>
       <div class="ci-catchips">${(state.settings.needs||DEFAULT_NEEDS).map(n=>`<button class="ci-need ${e.needs.includes(n.key)?'on':''}" ${done?'disabled':''} aria-pressed="${e.needs.includes(n.key)}" onclick='ciToggleNeed(${kq},${escDescHtml(JSON.stringify(n.key))})'>${escDescHtml(n.label)}</button>`).join('')}</div>`) : ''}
@@ -5281,11 +5286,11 @@ function renderCatalogImproveModal(){
       ${it.agotado.accion==='ocultar' && !p.hidden && !done ? `<label class="ci-part-h" style="font-weight:600;margin-top:8px;"><input type="checkbox" ${e.hide?'checked':''} onchange='ciSetHide(${kq},this.checked)'> Ocultarlo de la tienda al aprobar</label>` : ''}
       ${it.agotado.accion==='papelera' && !done ? `<button class="btn-tertiary" style="margin-top:8px;" onclick='ciTrash(${kq})'>${icon('trash',13)} Mandar a la papelera</button>` : ''}
     </div>` : ''}
-    <div class="ci-part">
+    ${!it.foto ? '' : `<div class="ci-part">
       <div class="ci-part-h"><span>Fotos (${(p.images||[]).length})</span>${f.estado?`<span class="ci-badge" style="background:${fotoTone[f.estado]||'var(--ink-soft)'}">${fotoLabel[f.estado]||escDescHtml(f.estado)}</span>`:''}</div>
       ${f.nota?`<div class="ci-why">${escDescHtml(f.nota)}</div>`:''}
       ${f.estado && f.estado!=='ok' ? `<button class="btn-tertiary" style="margin-top:8px;" onclick="ciOpenProduct('${p.id}')">${icon('edit',13)} Abrir la ficha para cambiar fotos</button>` : ''}
-    </div>
+    </div>`}
     <div class="ci-actions">
       ${done || (d && d.s==='skip')
         ? `<button class="btn-secondary" style="flex:1;" onclick='ciUndo(${kq})'>${d.s==='ok'&&d.before&&Object.keys(d.before).length?'Deshacer cambios':'Regresar a por revisar'}</button>`
