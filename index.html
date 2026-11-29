@@ -1265,6 +1265,24 @@ body{background:#fff;}
   .hx-cta{flex:0 0 auto !important;width:auto !important;min-width:340px;white-space:nowrap;}
   .hx-ghost{width:auto !important;}
 }
+/* Hero (29 nov 2026): título más chico, sin la línea de beneficios y los dos botones con el mismo
+   tamaño, forma y letra — el principal relleno, el secundario con contorno — para que se vean en armonía. */
+.hx-title{font-size:26px !important;line-height:1.1 !important;max-width:14ch !important;}
+.hx-actions{gap:10px !important;margin-top:20px !important;}
+.hx-cta,.hx-ghost{display:flex !important;align-items:center;justify-content:space-between !important;width:100% !important;min-height:52px !important;
+  padding:0 18px 0 20px !important;border-radius:14px !important;font-family:inherit;font-size:15.5px !important;font-weight:600 !important;
+  text-decoration:none !important;box-shadow:none !important;transition:transform .12s ease,background .15s ease;}
+.hx-cta{background:#fff !important;color:#5C1F49 !important;border:1.5px solid #fff !important;}
+.hx-cta svg{color:#993477 !important;}
+.hx-ghost{background:rgba(255,255,255,.06) !important;color:#fff !important;border:1.5px solid rgba(255,255,255,.55) !important;}
+.hx-ghost svg{color:#fff;opacity:.85;}
+.hx-ghost:hover{background:rgba(255,255,255,.12) !important;}
+@media(max-width:359px){ .hx-title{font-size:23px !important;} .hx-cta,.hx-ghost{font-size:14.5px !important;} }
+@media(min-width:768px){
+  .hx-title{font-size:40px !important;max-width:20ch !important;}
+  .hx-actions{flex-direction:row !important;justify-content:center;gap:12px !important;max-width:620px;margin:24px auto 0 !important;}
+  .hx-cta,.hx-ghost{flex:1 1 0 !important;width:auto !important;min-width:0 !important;white-space:nowrap;}
+}
 </style>
 </head>
 <body>
@@ -4265,14 +4283,9 @@ function renderHeroSection(){
   <section class="hx" aria-label="Bienvenida">
     <div class="hx-in">
       <h1 class="hx-title">${escHtml(heroTitleText())}</h1>
-      <ul class="hx-line">
-        <li>Empaque sin marcas</li>
-        <li>Pagas al recibir</li>
-        <li>Envío $35 en Cd. Guzmán</li>
-      </ul>
       <div class="hx-actions">
         <button class="hx-cta" onclick="openQuiz()"><span>Encuentra tu ideal en 1 minuto</span>${icon('chevron-right',18)}</button>
-        <button class="hx-ghost" onclick="goToCatalog('Todos')">Ver catálogo</button>
+        <button class="hx-ghost" onclick="goToCatalog('Todos')"><span>Ver catálogo</span>${icon('chevron-right',18)}</button>
       </div>
       ${renderHeroNeeds()}
     </div>
