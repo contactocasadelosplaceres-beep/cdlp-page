@@ -3084,6 +3084,10 @@ async function reserveStockForSale(items, centerId, withSale){
   // ya se habían descontado sin venta y el reintento las descontaba otra vez — hallazgo H-05).
   const counterRef = withSale ? db.collection('counters').doc('orders') : null;
   return await db.runTransaction(async (tx)=>{
+    if(withSale){
+      const prev = await tx.get(withSale.saleRef);
+      if(prev.exists){ const m = {}; Object.defineProperty(m, '__orderNumber', {value: prev.data().orderNumber ?? null, enumerable:false}); return m; }
+    }
     const refs = docIds.map(id=>db.collection('products').doc(id));
     const snaps = await Promise.all(refs.map(r=>tx.get(r)));
     const cSnap = counterRef ? await tx.get(counterRef) : null;
@@ -3167,10 +3171,17 @@ function onQuickPhoneInput(v){
   const hint = document.getElementById('quick-phone-hint');
   if(hint) hint.textContent = ix ? ('Ya compró antes: '+(ix.n||'cliente')+' — se ligará al cobrar') : quickPhoneDigits().length>=10 ? 'Se guardará como cliente nuevo al cobrar' : '';
 }
+/* Tiempo límite: con señal mala, una escritura de Firestore puede quedarse esperando para siempre y el
+   botón se quedaba en "Procesando…" sin avisar nada (28 nov 2026). Ahora cada paso tiene un límite. */
+class PosTimeoutError extends Error { constructor(step){ super('Sin respuesta de la base de datos: '+step); this.step = step; } }
+function posWithTimeout(promise, ms, step){
+  let t; const guard = new Promise((_,rej)=>{ t = setTimeout(()=>rej(new PosTimeoutError(step)), ms); });
+  return Promise.race([promise, guard]).finally(()=>clearTimeout(t));
+}
 async function ensureQuickCustomer(){
   if(state.activeCustomer) return;
   const digits = quickPhoneDigits(); if(digits.length<10) return;
-  if(!state.custIdx){ try{ await posLoadCustIndex(); }catch(e){} }
+  if(!state.custIdx){ try{ await posWithTimeout(posLoadCustIndex(), 6000, 'buscar cliente'); }catch(e){} }
   const found = findCustomerByPhonePOS(digits);
   if(found){ state.activeCustomer = found; return; }
   const phone = digits.slice(-10);
@@ -3179,7 +3190,7 @@ async function ensureQuickCustomer(){
   const offline = posIsOffline();
   if(offline){ state.activeCustomer = {id:null, ...payload}; return; }
   try{
-    const ref = await db.collection('customers').add(payload);
+    const ref = await posWithTimeout(db.collection('customers').add(payload), 6000, 'crear cliente');
     const c = {id:ref.id, ...payload}; state.customers.push(c); state.activeCustomer = c;
   }catch(e){ console.error('No se pudo crear el cliente rápido', e); state.activeCustomer = {id:null, ...payload}; }
 }
@@ -3193,6 +3204,26 @@ async function chargeSale(){
     if(splitRemaining() !== 0){ showToast('La suma de los pagos divididos debe ser igual al total'); return; }
   }
   state.sending = true; render();
+  const slowTimer = setTimeout(()=>{ if(state.sending) showToast('La conexión está lenta, sigo intentando guardar la venta…'); }, 8000);
+  try{ await chargeSaleInner(payments); }
+  catch(e){
+    console.error(e);
+    logSystemError('Cobro POS: '+(e && e.message || e), e && e.stack || '');
+    showToast(e instanceof PosTimeoutError
+      ? 'La conexión no respondió y la venta NO se registró. Revisa el internet y toca "Confirmar cobro" otra vez (no se cobra doble).'
+      : (e && e.code==='permission-denied')
+        ? 'Tu cuenta no tiene permiso para vender. En el panel → Usuarios activa Caja, Pedidos y Productos.'
+        : 'No se pudo registrar la venta');
+  }
+  finally{ clearTimeout(slowTimer); state.sending = false; render(); }
+}
+// Misma venta = mismo id mientras el carrito no cambie: si un intento se quedó sin respuesta y en
+// realidad sí se guardó, el reintento lo detecta en vez de registrar la venta dos veces.
+function posPendingSaleRef(sig){
+  if(!state.pendingSale || state.pendingSale.sig !== sig) state.pendingSale = {sig, id: db.collection('sales').doc().id};
+  return db.collection('sales').doc(state.pendingSale.id);
+}
+async function chargeSaleInner(payments){
   await ensureQuickCustomer();
   const centerId = state.activeCenter.id;
   const items = Object.entries(state.cart).map(([key,qty])=>{
@@ -3232,7 +3263,8 @@ async function chargeSale(){
   // flujo de siempre (descuento en memoria + cola para sincronizar después).
   if(!isOffline){
     try{
-      const res = await reserveStockForSale(items, centerId, {saleRef: db.collection('sales').doc(), sale: saleFields});
+      const saleSig = JSON.stringify([items, total, payments, centerId, state.activeCashRegister.id, saleFields.customerId]);
+      const res = await posWithTimeout(reserveStockForSale(items, centerId, {saleRef: posPendingSaleRef(saleSig), sale: saleFields}), 30000, 'guardar la venta');
       reservedOrderNumber = res && res.__orderNumber != null ? res.__orderNumber : null;
     }catch(e){
       if(e instanceof InsufficientStockError){
@@ -3248,10 +3280,7 @@ async function chargeSale(){
             }
           }));
         }catch(e2){ console.error('No se pudo refrescar el stock local', e2); }
-      } else {
-        console.error(e); showToast('No se pudo registrar la venta');
-      }
-      state.sending = false; render();
+      } else throw e;
       return;
     }
   }
@@ -3319,12 +3348,13 @@ async function chargeSale(){
       // La venta, su folio y las existencias ya quedaron guardados juntos en reserveStockForSale.
       // Aquí sólo falta refrescar el stock cacheado de los kits afectados (no es sensible a carreras).
       orderNumber = reservedOrderNumber;
-      try{ await Promise.all(kitCacheUpdates.map(u=>db.collection('products').doc(u.id).update(u.payload))); }catch(e){ console.warn('Existencias de kits: se actualizarán en la siguiente venta', e); }
-      try{ await bumpCouponCounter(couponCode); }catch(e){}
+      // Ya no se esperan: la venta está guardada; esto sigue en segundo plano y no detiene el cobro.
+      Promise.all(kitCacheUpdates.map(u=>db.collection('products').doc(u.id).update(u.payload))).catch(e=>console.warn('Existencias de kits: se actualizarán en la siguiente venta', e));
       if(couponCode){
-        try{ await db.collection('couponUsage').add({code: couponCode, date:new Date().toISOString()}); }
-        catch(e){ console.error('No se pudo registrar el uso del cupón', e); }
+        bumpCouponCounter(couponCode).catch(()=>{});
+        db.collection('couponUsage').add({code: couponCode, date:new Date().toISOString()}).catch(e=>console.error('No se pudo registrar el uso del cupón', e));
       }
+      state.pendingSale = null;
     }
     clearPosCart();
     state.lastSaleTotal = total; state.lastOrderNumber = orderNumber; state.lastPayments = payments; state.cart = {}; state.cartCollapsed = true; state.ticketOpen = false; state.saleDone = true; state.checkoutReminderShown = false;
@@ -3341,7 +3371,6 @@ async function chargeSale(){
   }catch(e){
     console.error(e); showToast('No se pudo registrar la venta');
   }
-  state.sending = false; render();
 }
 function newSale(){ state.saleDone=false; state.checkoutReminderShown=false; state.lastChange=null; state.lastCashReceived=null; render(); setTimeout(()=>{ const i=document.getElementById("pos-search-input"); if(i && posDesktop()) i.focus(); },30); }
 function renderLogin(){
