@@ -1469,7 +1469,7 @@ const DEFAULT_SETTINGS = {
   announceEnabled:true, announceText:"Atendemos {horario}", announceLink:"", announceColor:"navy",
   trustBarEnabled:true, trustBarShort:"Te llega en empaque sin marcas y pagas al recibir", trustBarItems:["Empaque sin marcas ni logos","Pagas hasta que lo recibes","Nadie sabe qué pediste"],
   searchSynonyms:[],
-  heroTitle:"Tu catálogo, con total discreción.",
+  heroTitle:"Todo para tu placer, directo a tu puerta.",
   heroSubtitle:"Explora, arma tu pedido y recíbelo en la puerta de tu casa. Empaque neutro, pago contra entrega, sin preguntas incómodas.",
   categories:[...DEFAULT_CATEGORIES],
   hiddenCategories:[],
@@ -1502,6 +1502,7 @@ const DEFAULT_SETTINGS = {
     "¿Hay algo que podamos mejorar?",
   ],
   seasonCustomEvents: [], seasonHidden: [],
+  seasonBlock: {on:false, title:'Regalos para intercambio', sub:'', min:100, max:300, until:''},
   repurchaseProductIds: [], repurchaseDays: 45, repurchaseNotified: {},
   churnRiskDays: 60, churnRiskMinPurchases: 2, churnRiskNotified: {},
   storePaused: false, storePausedMessage: "Estamos en pausa temporalmente y no podemos tomar pedidos nuevos en este momento. ¡Vuelve pronto! Si ya tienes una duda, escríbenos por WhatsApp.",
@@ -2434,7 +2435,7 @@ const SETTINGS_FIELD_LABELS = {
   storeAddress:'Dirección de origen', deliveryWhatsapp:'WhatsApp del repartidor', slackWebhookUrl:'Webhook de notificaciones',
   shareTemplate:'Mensaje al compartir productos', shareTemplateMulti:'Mensaje al compartir varios productos', quickReplies:'Respuestas rápidas', shippingNote:'Nota de envío', localShippingCity:'Ciudad de envío local', localShippingCost:'Costo de envío local', checkoutReminderCategories:'Categorías de venta complementaria', checkoutReminderTitle:'Título de venta complementaria', checkoutReminderText:'Texto de venta complementaria', wholesaleTiers:'Precios de mayoreo', coupons:'Cupones', promotions:'Promociones',
   logoUrl:'Logo', salesGoalMonthly:'Meta de venta mensual', checkoutReminderProducts:'Productos sugeridos al pagar',
-  faqItems:'Preguntas frecuentes', seasonCustomEvents:'Temporadas personalizadas', seasonHidden:'Temporadas ocultas',
+  faqItems:'Preguntas frecuentes', seasonCustomEvents:'Temporadas personalizadas', seasonHidden:'Temporadas ocultas', seasonBlock:'Bloque de temporada',
   theme:'Apariencia (colores/tipografía)', deliverySurveyQuestions:'Preguntas de la encuesta post-entrega',
   repurchaseProductIds:'Productos de recordatorio de recompra', repurchaseDays:'Días para recordatorio de recompra',
   churnRiskDays:'Días para clientes en riesgo de fuga', churnRiskMinPurchases:'Compras mínimas para riesgo de fuga',
@@ -2693,6 +2694,59 @@ const TAB_PERMISSION = {
 // Sincroniza (o revoca) el espejo en "staffPermissions" que usan las reglas de seguridad.
 // email/oldEmail siempre en minúsculas; revoke=true escribe todos los permisos en falso
 // en vez de borrar el documento (ver nota arriba de por qué no se borra).
+/* ============== CUENTAS PARA ENTRAR AL PANEL (nov 2026) ==============
+   Administradores y colaboradores necesitan una cuenta de Firebase con contraseña y el permiso
+   (claim admin/staff) que exigen las reglas. Antes la ficha de Usuarios no creaba nada de eso y la
+   persona no podía entrar. Ahora se hace aquí mismo a través de /api/usuarios (función de
+   Cloudflare con la llave de servicio): crea la cuenta, pone o quita el permiso y cierra sesiones.
+   Los cajeros siguen igual: solo PIN para el Punto de Venta, sin cuenta. */
+const LOGIN_ROLES = ['administrador','colaborador'];
+const isLoginRole = r => LOGIN_ROLES.includes(r);
+async function accountsApi(body){
+  let r, j = {};
+  try{
+    const tok = await auth.currentUser.getIdToken();
+    r = await fetch('/api/usuarios', {method:'POST', headers:{Authorization:'Bearer '+tok, 'Content-Type':'application/json'}, body:JSON.stringify(body)});
+    j = await r.json().catch(()=>({}));
+  }catch(e){ return {ok:false, mensaje:'Sin conexión con el servidor de cuentas. Revisa tu internet e intenta otra vez.'}; }
+  if(!r.ok || !j.ok) return Object.assign({}, j, {ok:false, mensaje: j.mensaje || ('El servidor de cuentas respondió con error ' + r.status + '.')});
+  return j;
+}
+async function loadAccountStatus(force){
+  if(!state.isAdmin || state.accountStatusLoading) return;
+  if(state.accountStatus && !force) return;
+  const emails = [...new Set(state.cashiers.filter(c=>isLoginRole(c.role) && c.email).map(c=>c.email.trim().toLowerCase()))];
+  state.accountStatusLoading = true;
+  const res = emails.length ? await accountsApi({accion:'estado', emails}) : {ok:true, cuentas:{}};
+  state.accountStatusLoading = false;
+  state.accountStatus = res.ok ? (res.cuentas||{}) : {};
+  state.accountApiError = res.ok ? '' : (res.mensaje || 'No se pudo revisar las cuentas.');
+  if(state.adminTab==='cajeros') render();
+}
+function accountBadge(c){
+  if(!isLoginRole(c.role)) return '';
+  const b = (bg, fg, t) => `<span class="status-badge" style="background:${bg};color:${fg};">${t}</span>`;
+  const myEmail = ((state.user&&state.user.email)||'').trim().toLowerCase();
+  const key = (c.email||'').trim().toLowerCase();
+  if(!key) return b('var(--rose)','#fff','Falta su correo: no puede entrar');
+  if(key===myEmail) return b('var(--green-ink,#3F6B12)','#fff','Eres tú');
+  const st = state.accountStatus && state.accountStatus[key];
+  if(!st) return '';
+  if(!st.existe) return b('var(--rose)','#fff','Sin cuenta: edítalo y ponle contraseña');
+  if(st.acceso==='ninguno') return b('var(--rose)','#fff','Sin permiso para entrar');
+  if(st.acceso!==c.role) return b('var(--amber)','#2B1620','Permiso distinto: ábrelo y guarda');
+  if(!st.codigo) return b('var(--amber)','#2B1620','Puede entrar · falta activar su código');
+  return b('var(--green-ink,#3F6B12)','#fff','Puede entrar');
+}
+function genTempPassword(){
+  const words = ['Casa','Luna','Rosa','Sol','Mar','Coral','Jade','Miel','Nube','Lila'];
+  const a = new Uint32Array(3); crypto.getRandomValues(a);
+  return words[a[0]%words.length] + '-' + String(1000 + a[1]%9000) + '-' + words[a[2]%words.length].toLowerCase();
+}
+function fillTempPassword(){
+  const el = document.getElementById('cash-pass'); if(!el) return;
+  el.value = genTempPassword(); state.cashierModal.pass = el.value; el.focus(); el.select();
+}
 async function syncStaffPermissions(email, permissions, oldEmail){
   const clean = (email||'').trim().toLowerCase();
   const oldClean = (oldEmail||'').trim().toLowerCase();
@@ -4873,6 +4927,9 @@ async function saveProduct(p){
     // arma de componentes fijos sino de una selección aleatoria al momento del pedido.
     stock: isKit ? computeKitStock({kitItems}) : p.stock,
     desc:p.desc, images:p.images||[], needs:p.needs||[],
+    // Frase corta (opcional) que sale bajo el nombre en las tarjetas de la tienda. Si quien guarda
+    // no la manda (ediciones masivas, revisiones), se conserva la que ya tenía.
+    shortLine: p.shortLine!=null ? String(p.shortLine).trim().slice(0,60) : ((old && old.shortLine) || ''),
     stockByCenter: isKit ? {} : (p.stockByCenter||{}), hidden: !!p.hidden,
     variantGroups: p.variantGroups||[], variants: p.variants||[],
     batches: p.batches||[],
@@ -5097,7 +5154,7 @@ function ciMatches(it, f){
 function ciList(){ const c = state.ci; return c ? c.items.filter(it=>ciMatches(it, c.filter)) : []; }
 function ciEd(it){
   const k = ciKey(it), c = state.ci;
-  if(!c.ed[k]) c.ed[k] = {name:it.nombre||'', price:it.precio||'', desc:it.desc||'', cats:[...(it.categorias||[])], needs:Array.isArray(it.paraQuien)?[...it.paraQuien]:null, hide:!!(it.agotado && it.agotado.accion==='ocultar'), off:{}};
+  if(!c.ed[k]) c.ed[k] = {name:it.nombre||'', price:it.precio||'', desc:it.desc||'', cats:[...(it.categorias||[])], needs:Array.isArray(it.paraQuien)?[...it.paraQuien]:null, short:it.frase||'', hide:!!(it.agotado && it.agotado.accion==='ocultar'), off:{}};
   return c.ed[k];
 }
 function ciChanged(it){
@@ -5108,6 +5165,7 @@ function ciChanged(it){
     desc: !!e.desc.trim() && e.desc.trim()!==(p.desc||'').trim(),
     cats: e.cats.length>0 && (norm(e.cats)!==norm(ciCurCats(p)) || e.cats[0]!==ciCurCats(p)[0]),
     needs: Array.isArray(e.needs) && norm(e.needs)!==norm(p.needs||[]),
+    short: !!String(e.short||'').trim() && String(e.short).trim()!==String(p.shortLine||'').trim(),
   };
 }
 function ciMarginTxt(price, cost){
@@ -5190,6 +5248,7 @@ async function ciApprove(k){
   if(ch.cats && !e.off.cats){ fields.categories = [...e.cats]; fields.cat = e.cats[0]; parts.push('categorías'); }
   if(ch.desc && !e.off.desc){ fields.desc = e.desc.trim(); parts.push('descripción'); }
   if(ch.needs && !e.off.needs){ fields.needs = [...e.needs]; parts.push('para quién'); }
+  if(ch.short && !e.off.short){ fields.shortLine = String(e.short).trim().slice(0,60); parts.push('frase corta'); }
   if(e.hide && !p.hidden){ fields.hidden = true; parts.push('ocultar'); }
   const rec = {s:'ok', at:new Date().toISOString(), by:(state.user && state.user.email)||'', parts};
   if(!parts.length){ await ciSaveDecision(k, rec); showToast('Marcado como revisado'); return; }
@@ -5256,19 +5315,22 @@ function renderCatalogImproveModal(){
     </div>
     ${d ? `<div class="ci-note"><b>${d.s==='ok'?'Aprobado':d.s==='no'?'No se aplicó':'Lo dejaste para después'}</b>${d.parts&&d.parts.length?`: ${escDescHtml(d.parts.join(', '))}`:''}${d.at?` · ${new Date(d.at).toLocaleDateString('es-MX',{day:'numeric',month:'short'})}`:''}</div>` : ''}
     ${it.nota ? `<div class="ci-note">${icon('alert-triangle',14)} ${escDescHtml(it.nota)}</div>` : ''}
-    ${box('name','Nombre', ch.name, `<div class="ci-now">Ahora: ${escDescHtml(p.name)}</div>
+    ${it.frase!=null ? box('short','Frase corta para la tarjeta', ch.short, `<div class="ci-now">Ahora: ${escDescHtml(p.shortLine||'(sin frase)')}</div>
+      <textarea rows="2" maxlength="60" ${done?'disabled':''} oninput='ciSetField(${kq},"short",this.value.replace(/\n/g," "));var n=this.nextElementSibling;if(n)n.textContent=this.value.length+" de 60 letras · sale debajo del nombre en la tarjeta"'>${escDescHtml(e.short)}</textarea>
+      <div class="ci-now" style="margin-top:4px;">${String(e.short||'').length} de 60 letras · sale debajo del nombre en la tarjeta</div>`) : ''}
+    ${it.nombre==null ? '' : box('name','Nombre', ch.name, `<div class="ci-now">Ahora: ${escDescHtml(p.name)}</div>
       <textarea rows="2" ${done?'disabled':''} oninput='ciSetField(${kq},"name",this.value)'>${escDescHtml(e.name)}</textarea>
       ${it.nombreNota?`<div class="ci-why">${escDescHtml(it.nombreNota)}</div>`:''}`)}
-    ${box('price','Precio', ch.price, `<div class="ci-now">Ahora: ${money(p.price||0)}${p.cost>0?` · ${escDescHtml(mgNow.t)}`:''}</div>
+    ${it.precio==null ? '' : box('price','Precio', ch.price, `<div class="ci-now">Ahora: ${money(p.price||0)}${p.cost>0?` · ${escDescHtml(mgNow.t)}`:''}</div>
       <div class="ci-price"><span>$</span><input type="number" inputmode="numeric" min="0" step="1" ${done?'disabled':''} value="${escDescHtml(e.price)}" oninput='ciSetField(${kq},"price",this.value)'></div>
       <div id="ci-mg" class="ci-mg${mg.bad?' bad':''}">${escDescHtml(mg.t)}</div>${promo}
       ${it.precioNota?`<div class="ci-why">${escDescHtml(it.precioNota)}</div>`:''}
       ${it.refs&&it.refs.length?`<div class="ci-reftitle">Precios en otras tiendas de México</div>${ciRefsHtml(it)}`:''}`)}
-    ${box('cats','Categorías', ch.cats, `<div class="ci-now">Ahora: ${escDescHtml(curCats.join(', ')||'sin categoría')}</div>
+    ${!Array.isArray(it.categorias) ? '' : box('cats','Categorías', ch.cats, `<div class="ci-now">Ahora: ${escDescHtml(curCats.join(', ')||'sin categoría')}</div>
       <div class="ci-catchips">${e.cats.map((x,i)=>`<span class="ci-cat ${i===0?'main':''}">${i===0?'<small>principal</small> ':''}${escDescHtml(x)}${(state.settings.categories||[]).includes(x)?'':' <span class="ci-new">nueva</span>'}${done?'':`${i>0?`<button title="Hacer principal" aria-label="Hacer principal" onclick='ciMainCat(${kq},${escDescHtml(JSON.stringify(x))})'>★</button>`:''}<button title="Quitar" aria-label="Quitar" onclick='ciRemoveCat(${kq},${escDescHtml(JSON.stringify(x))})'>×</button>`}</span>`).join('')}</div>
       ${done?'':`<select class="ci-addcat" onchange='ciAddCat(${kq},this.value)'><option value="">+ Agregar categoría</option>${allCats.map(x=>`<option value="${escDescHtml(x)}">${escDescHtml(x)}</option>`).join('')}<option value="__otra__">Otra (nueva)…</option></select>`}
       ${it.catNota?`<div class="ci-why">${escDescHtml(it.catNota)}</div>`:''}`)}
-    ${box('desc','Descripción', ch.desc, `<textarea rows="9" ${done?'disabled':''} oninput='ciSetField(${kq},"desc",this.value)'>${escDescHtml(e.desc)}</textarea>
+    ${it.desc==null ? '' : box('desc','Descripción', ch.desc, `<textarea rows="9" ${done?'disabled':''} oninput='ciSetField(${kq},"desc",this.value)'>${escDescHtml(e.desc)}</textarea>
       <details class="ci-old"><summary>Ver la descripción actual</summary><div>${escDescHtml(p.desc||'(vacía)').replace(/\n/g,'<br>')}</div></details>`)}
     ${Array.isArray(e.needs) ? box('needs','Para quién', ch.needs, `<div class="ci-now">Ahora: ${escDescHtml((p.needs||[]).map(x=>((state.settings.needs||DEFAULT_NEEDS).find(n=>n.key===x)||{label:x}).label).join(', ')||'sin etiqueta')}</div>
       <div class="ci-catchips">${(state.settings.needs||DEFAULT_NEEDS).map(n=>`<button class="ci-need ${e.needs.includes(n.key)?'on':''}" ${done?'disabled':''} aria-pressed="${e.needs.includes(n.key)}" onclick='ciToggleNeed(${kq},${escDescHtml(JSON.stringify(n.key))})'>${escDescHtml(n.label)}</button>`).join('')}</div>`) : ''}
@@ -5278,11 +5340,11 @@ function renderCatalogImproveModal(){
       ${it.agotado.accion==='ocultar' && !p.hidden && !done ? `<label class="ci-part-h" style="font-weight:600;margin-top:8px;"><input type="checkbox" ${e.hide?'checked':''} onchange='ciSetHide(${kq},this.checked)'> Ocultarlo de la tienda al aprobar</label>` : ''}
       ${it.agotado.accion==='papelera' && !done ? `<button class="btn-tertiary" style="margin-top:8px;" onclick='ciTrash(${kq})'>${icon('trash',13)} Mandar a la papelera</button>` : ''}
     </div>` : ''}
-    <div class="ci-part">
+    ${!it.foto ? '' : `<div class="ci-part">
       <div class="ci-part-h"><span>Fotos (${(p.images||[]).length})</span>${f.estado?`<span class="ci-badge" style="background:${fotoTone[f.estado]||'var(--ink-soft)'}">${fotoLabel[f.estado]||escDescHtml(f.estado)}</span>`:''}</div>
       ${f.nota?`<div class="ci-why">${escDescHtml(f.nota)}</div>`:''}
       ${f.estado && f.estado!=='ok' ? `<button class="btn-tertiary" style="margin-top:8px;" onclick="ciOpenProduct('${p.id}')">${icon('edit',13)} Abrir la ficha para cambiar fotos</button>` : ''}
-    </div>
+    </div>`}
     <div class="ci-actions">
       ${done || (d && d.s==='skip')
         ? `<button class="btn-secondary" style="flex:1;" onclick='ciUndo(${kq})'>${d.s==='ok'&&d.before&&Object.keys(d.before).length?'Deshacer cambios':'Regresar a por revisar'}</button>`
@@ -6103,47 +6165,72 @@ async function saveCashierForm(btn){
   const email = document.getElementById('cash-email').value.trim();
   const role = document.getElementById('cash-role').value;
   const pin = document.getElementById('cash-pin').value.trim();
+  const passEl = document.getElementById('cash-pass');
+  const pass = passEl ? passEl.value.trim() : '';
   if(!name){ showToast('Ponle un nombre'); return; }
   const prevForPin = state.cashierModal.id ? state.cashiers.find(c=>c.id===state.cashierModal.id) : null;
   if(role==='cajero' && !pin && !(prevForPin && (prevForPin.pinHash||prevForPin.pin))){ showToast('Los cajeros necesitan un PIN para el Punto de Venta'); return; }
   if(pin && !/^\d{4,6}$/.test(pin)){ showToast('El PIN debe tener de 4 a 6 números'); return; }
-  if(role==='colaborador' && !email){ showToast('Los colaboradores necesitan el correo con el que van a iniciar sesión'); return; }
-  if(role==='colaborador' && (state.user.email||'').trim().toLowerCase()===email.trim().toLowerCase()){ showToast('No puedes usar tu propio correo — te quedarías sin acceso completo'); return; }
   const emailKey = email.trim().toLowerCase();
+  const myEmail = ((state.user&&state.user.email)||'').trim().toLowerCase();
+  const isMe = !!emailKey && emailKey===myEmail;
+  if(isLoginRole(role) && !email){ showToast('Escribe el correo con el que va a iniciar sesión'); return; }
+  if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ showToast('El correo no es válido'); return; }
+  if(isMe && role!=='administrador'){ showToast('No puedes quitarte tu propio acceso de administrador'); return; }
+  if(isLoginRole(role) && !isMe && pass && pass.length<8){ showToast('La contraseña debe tener al menos 8 caracteres'); return; }
   if(emailKey && state.cashiers.some(x=>x.id!==state.cashierModal.id && (x.email||'').trim().toLowerCase()===emailKey)){ showToast('Ya hay otro usuario con ese correo'); return; }
   const notify = state.cashierModal.notify || {};
   const permissions = role==='colaborador' ? (state.cashierModal.permissions||{}) : {};
   const existing = state.cashierModal.id ? state.cashiers.find(c=>c.id===state.cashierModal.id) : null;
   const oldEmail = existing ? existing.email : null;
+  const oldKey = (oldEmail||'').trim().toLowerCase();
+  const hadLogin = !!(existing && isLoginRole(existing.role) && oldKey && oldKey!==myEmail);
   const pinEff = pin || (existing && !existing.pinHash ? (existing.pin||'') : '');
   const c = existing ? {...existing, name, email, role, pin:pinEff, notify, permissions} : {name, email, role, pin:pinEff, notify, permissions, active:true};
   state.savingCashier = true;
   const btnText = btn ? btn.textContent : '';
   if(btn){ btn.disabled = true; btn.textContent = 'Guardando…'; }
-  let permsOk = true;
+  const fail = msg => { showToast(msg); if(btn){ btn.disabled = false; btn.textContent = btnText; } state.savingCashier = false; };
+  let permsOk = true, created = false, warn = '';
   try{
-  await saveCashierDoc(c);
-  // El acceso real siempre lo decide "staffPermissions", no la lista de cajeros: si el
-  // rol dejó de ser "colaborador" o se cambió el correo, hay que revocar el correo anterior.
-  permsOk = await syncStaffPermissions(role==='colaborador' ? email : '', role==='colaborador' ? permissions : {}, oldEmail);
-  if(!existing){
-    logAdminAction('alta_personal', 'persona', name, role==='colaborador' ? `Colaborador · ${email}` : 'Cajero');
-  }else if(role==='colaborador'){
-    const changed = permissionsDiffSummary(existing.permissions||{}, permissions);
-    if(changed) logAdminAction('cambio_permisos', 'persona', name, changed);
-  }
-  if(!existing) state.cashiers.push(c);
-  else{ Object.assign(existing, c); delete existing.pin; }
-  if(state.user && (state.user.email||'').trim().toLowerCase()===(email||'').trim().toLowerCase()) computeMyPermissions();
+    // 1) La cuenta real para entrar (antes que la ficha: si falla, no queda una ficha que "parece" lista).
+    if(isLoginRole(role) && !isMe && c.active!==false){
+      const res = await accountsApi({accion:'guardar', email:emailKey, nombre:name, rol:role, contrasena:pass});
+      if(!res.ok){ fail(res.mensaje); return; }
+      created = !!res.creada;
+      state.accountStatus = Object.assign({}, state.accountStatus||{}, {[emailKey]: Object.assign({}, (state.accountStatus||{})[emailKey]||{}, {existe:true, acceso:role})});
+    }
+    // 2) Si antes entraba con otro correo, o ya no es un rol con cuenta, se le quita el acceso viejo.
+    if(hadLogin && (!isLoginRole(role) || oldKey!==emailKey)){
+      const r2 = await accountsApi({accion:'quitar', email:oldKey});
+      if(!r2.ok) warn = ' Ojo: no se pudo quitar el acceso del correo anterior (' + r2.mensaje + ')';
+    }
+    await saveCashierDoc(c);
+    // El permiso fino de colaborador vive en "staffPermissions"; si dejó de ser colaborador o cambió
+    // de correo, se revoca el anterior.
+    permsOk = await syncStaffPermissions(role==='colaborador' ? email : '', role==='colaborador' ? permissions : {}, oldEmail);
+    if(!existing){
+      logAdminAction('alta_personal', 'persona', name, role==='colaborador' ? `Colaborador · ${email}` : role==='administrador' ? `Administrador · ${email}` : 'Cajero');
+    }else if(role==='colaborador'){
+      const changed = permissionsDiffSummary(existing.permissions||{}, permissions);
+      if(changed) logAdminAction('cambio_permisos', 'persona', name, changed);
+    }
+    if(existing && existing.role!==role) logAdminAction('cambio_permisos', 'persona', name, `Rol: ${existing.role||'cajero'}→${role}`);
+    if(!existing) state.cashiers.push(c);
+    else{ Object.assign(existing, c); delete existing.pin; }
+    if(myEmail===emailKey) computeMyPermissions();
   }catch(e){
     console.error(e);
-    showToast('No se pudo guardar el usuario: ' + fsErrMsg(e));
-    if(btn){ btn.disabled = false; btn.textContent = btnText; }
+    fail('No se pudo guardar el usuario: ' + fsErrMsg(e));
     return;
   }finally{ state.savingCashier = false; }
   state.cashierModal=null;
-  showToast(permsOk ? 'Guardado' : 'Se guardó el usuario, pero no sus permisos. Vuelve a abrirlo y guarda otra vez.');
+  if(!permsOk) showToast('Se guardó el usuario, pero no sus permisos. Vuelve a abrirlo y guarda otra vez.');
+  else if(created) showToast(`Cuenta creada. ${name} ya puede entrar con su correo y la contraseña; la primera vez activará su código de 6 dígitos.` + warn);
+  else if(isLoginRole(role) && pass && !isMe) showToast('Guardado. La contraseña nueva ya funciona y se cerraron sus sesiones abiertas.' + warn);
+  else showToast('Guardado' + warn);
   render();
+  loadAccountStatus(true);
 }
 function permissionsDiffSummary(oldPerms, newPerms){
   const changes = [];
@@ -6156,6 +6243,13 @@ function permissionsDiffSummary(oldPerms, newPerms){
 async function toggleCashierActive(id){
   const c = state.cashiers.find(x=>x.id===id); if(!c) return;
   const next = !c.active;
+  const key = (c.email||'').trim().toLowerCase(), myEmail = ((state.user&&state.user.email)||'').trim().toLowerCase();
+  if(key && key===myEmail && !next){ showToast('No puedes desactivarte a ti misma'); return; }
+  // Pausar a alguien con cuenta le quita el permiso real y cierra sus sesiones; reactivarlo se lo regresa.
+  if(isLoginRole(c.role) && key && key!==myEmail){
+    const res = await accountsApi(next ? {accion:'guardar', email:key, nombre:c.name, rol:c.role} : {accion:'quitar', email:key});
+    if(!res.ok){ showToast((next?'No se pudo reactivar: ':'No se pudo pausar: ') + res.mensaje); return; }
+  }
   try{ await saveCashierDoc({...c, active:next}); }
   catch(e){ console.error(e); showToast('No se pudo cambiar: ' + fsErrMsg(e)); return; }
   c.active = next;
@@ -6167,12 +6261,19 @@ async function toggleCashierActive(id){
 }
 async function deleteCashier(id){
   const c = state.cashiers.find(x=>x.id===id);
+  const key = c ? (c.email||'').trim().toLowerCase() : '', myEmail = ((state.user&&state.user.email)||'').trim().toLowerCase();
+  if(key && key===myEmail){ showToast('No puedes eliminar tu propio usuario'); return; }
+  if(c && isLoginRole(c.role) && key){
+    const res = await accountsApi({accion:'quitar', email:key});
+    if(!res.ok){ showToast('No se pudo quitar su acceso, así que no lo eliminé: ' + res.mensaje); return; }
+  }
   try{
     await deleteCashierDoc(id);
     // Igual que al desactivar: si era colaborador, hay que revocarle el acceso real,
     // no solo quitarlo de esta lista.
     if(c && c.role==='colaborador' && c.email) await syncStaffPermissions('', {}, c.email);
     if(c) logAdminAction('eliminacion_personal', 'persona', c.name);
+    if(state.accountStatus && key) delete state.accountStatus[key];
     state.cashiers = state.cashiers.filter(c=>c.id!==id);
     showToast('Eliminado'); render();
   }catch(e){ console.error(e); showToast('No se pudo eliminar: ' + (e.message||'error desconocido')); }
@@ -10495,7 +10596,8 @@ function renderCajeros(){
         <button class="btn-add-new" onclick="state.cashierModal={role:'cajero',notify:{},permissions:{}};render()">+ Nuevo usuario</button>
       </div>
     </div>
-    <div class="note-box intro-note" title="Toca para leer completo" onclick="this.classList.toggle('open')" style="margin-bottom:14px;">Cajeros (Punto de Venta con PIN), colaboradores con acceso limitado al panel y quién recibe qué avisos. La cuenta de acceso de administradores y colaboradores se crea en la consola de Firebase; aquí defines qué pueden ver y hacer.</div>
+    <div class="note-box intro-note" title="Toca para leer completo" onclick="this.classList.toggle('open')" style="margin-bottom:14px;">Cajeros (Punto de Venta con PIN), colaboradores con acceso limitado al panel, administradores y quién recibe qué avisos. Al guardar un administrador o colaborador se crea su cuenta para entrar con la contraseña que le pongas; la primera vez activa su código de 6 dígitos.</div>
+    ${(loadAccountStatus(), state.accountApiError) ? `<div class="note-box" style="margin-bottom:14px;background:#FDECEF;color:#7A2E45;">${icon('alert-triangle',14)} ${escDescHtml(state.accountApiError)} <button class="btn-tertiary" onclick="state.accountStatus=null;loadAccountStatus(true)">Reintentar</button></div>` : ''}
     ${state.cashiers.length===0 ? `<div class="empty-state">Aún no has agregado a nadie.</div>` :
       state.cashiers.map(c=>`
         <div class="list-row" style="${c.active?'':'opacity:.6;'}">
@@ -10505,6 +10607,7 @@ function renderCajeros(){
             <div class="row-sub">${escDescHtml(c.email||'Sin email')} · PIN: ${(c.pinHash||c.pin)?'configurado':'—'}</div>
             <div class="cust-tags">
               <span class="status-badge" style="background:var(--primary);">${ROLE_LABEL[c.role]||'Cajero'}</span>
+              ${c.active ? accountBadge(c) : ''}
               ${c.role==='colaborador' ? PERMISSION_DEFS.filter(p=>c.permissions&&c.permissions[p.key]).map(p=>`<span class="status-badge" style="background:var(--teal);color:#2B1620;">${p.label.split(' (')[0]}</span>`).join('') : ''}
               ${Object.entries(c.notify||{}).filter(([,v])=>v).map(([k])=>`<span class="status-badge" style="background:var(--amber);color:#2B1620;">${NOTIF_LABEL[k]||k}</span>`).join('')}
             </div>
@@ -10554,6 +10657,11 @@ function renderCashierModal(){
   const c = state.cashierModal;
   const NOTIF_OPTIONS = [{key:'ventas',label:'Ventas nuevas (Punto de Venta)'},{key:'pedidos',label:'Pedidos nuevos (tienda online)'},{key:'stockBajo',label:'Alertas de stock bajo'}];
   const isColaborador = c.role==='colaborador';
+  const isLogin = isLoginRole(c.role);
+  const myEmail = ((state.user&&state.user.email)||'').trim().toLowerCase();
+  const isMe = !!c.email && c.email.trim().toLowerCase()===myEmail;
+  const acct = c.email && state.accountStatus ? state.accountStatus[c.email.trim().toLowerCase()] : null;
+  const hasAccount = !!(acct && acct.existe);
   const sw = (checked, onchange, label)=>`
     <label class="pm-switch" style="margin-top:8px;">
       <span class="pm-switch-txt">${label}</span>
@@ -10562,12 +10670,21 @@ function renderCashierModal(){
   const secPerson = pmSection('cash_persona','Datos del usuario',{icon:'user', body:`
       <div class="form-field"><label>Nombre</label><input id="cash-name" value="${c.name||''}" oninput="state.cashierModal.name=this.value"></div>
       <div class="two-col">
-        <div class="form-field"><label>Email ${isColaborador?'(con el que inicia sesión)':'(opcional)'}</label><input id="cash-email" type="email" value="${c.email||''}" oninput="state.cashierModal.email=this.value"></div>
-        <div class="form-field"><label>PIN del Punto de Venta</label><input id="cash-pin" inputmode="numeric" maxlength="6" placeholder="${(c.pinHash||c.pin)?'Vacío = conservar el actual':'4 a 6 dígitos'}" value="${c.pinHash ? (c.pin||'') : ''}" oninput="state.cashierModal.pin=this.value"></div>
-      </div>`});
+        <div class="form-field"><label>Email ${isLogin?'(con el que inicia sesión) *':'(opcional)'}</label><input id="cash-email" type="email" autocomplete="off" value="${c.email||''}" oninput="state.cashierModal.email=this.value"></div>
+        <div class="form-field"><label>PIN del Punto de Venta${c.role==='cajero'?'':' (opcional)'}</label><input id="cash-pin" inputmode="numeric" maxlength="6" placeholder="${(c.pinHash||c.pin)?'Vacío = conservar el actual':'4 a 6 dígitos'}" value="${c.pinHash ? (c.pin||'') : ''}" oninput="state.cashierModal.pin=this.value"></div>
+      
+      ${isLogin && !isMe ? `<div class="form-field" style="margin-top:4px;">
+        <label>Contraseña para entrar al panel ${hasAccount?'<small style="font-weight:500;">(vacío = no cambiarla)</small>':'*'}</label>
+        <div style="display:flex;gap:8px;">
+          <input id="cash-pass" type="text" autocomplete="new-password" spellcheck="false" style="flex:1;min-width:0;" placeholder="${hasAccount?'Escribe una nueva solo si quieres cambiarla':'Mínimo 8 caracteres'}" value="${escDescHtml(c.pass||'')}" oninput="state.cashierModal.pass=this.value">
+          <button type="button" class="btn-tertiary" onclick="fillTempPassword()">Generar</button>
+        </div>
+        <div class="panel-sub" style="margin:6px 0 0;">Compártela en persona. La primera vez que entre le pedirá activar su código de 6 dígitos con una app como Google Authenticator.</div>
+      </div>` : ''}
+      ${isMe ? `<div class="note-box" style="margin-top:4px;">Este usuario eres tú. Tu contraseña y tu código se manejan desde tu propia cuenta.</div>` : ''}</div>`});
   const secAccess = pmSection('cash_acceso','Acceso',{icon:'shield', hint:'Qué puede hacer esta persona', body:`
       <div class="form-field" style="margin-bottom:0;"><label>Tipo de usuario</label>
-        <select id="cash-role" onchange="setCashierRole(this.value)">
+        <select id="cash-role" onchange="setCashierRole(this.value)" ${isMe?'disabled title="No puedes cambiar tu propio rol"':''}>
           <option value="cajero" ${c.role!=='administrador'&&c.role!=='colaborador'?'selected':''}>Cajero (solo Punto de Venta)</option>
           <option value="colaborador" ${c.role==='colaborador'?'selected':''}>Colaborador (acceso limitado y personalizable al panel)</option>
           <option value="administrador" ${c.role==='administrador'?'selected':''}>Administrador (acceso total al panel)</option>
@@ -10580,8 +10697,10 @@ function renderCashierModal(){
       </div>
       <div class="note-box" style="margin:12px 0 0;">
         Un colaborador nunca puede administrar Usuarios ni darse permisos a sí mismo.<br><br>
-        Antes de que pueda entrar, crea su cuenta en la consola de Firebase (Authentication → Add user) con este mismo correo — aquí solo defines qué puede ver y hacer, no se crea la cuenta.
-      </div>` : ''}`});
+        Al guardar se crea (o actualiza) su cuenta para entrar con su correo y la contraseña de arriba.
+      </div>` : ''}
+      ${c.role==='administrador' ? `<div class="note-box" style="margin:12px 0 0;">Un administrador ve y cambia todo el panel, igual que tú, incluidos Usuarios. Al guardar se crea su cuenta para entrar con su correo y la contraseña de arriba.</div>` : ''}
+      ${c.role!=='administrador' && c.role!=='colaborador' ? `<div class="note-box" style="margin:12px 0 0;">Un cajero no entra al panel: solo usa su PIN en el Punto de Venta.</div>` : ''}`});
   const secNotify = pmSection('cash_avisos','Notificaciones',{icon:'bell', collapsible:true, open:!!(c.notify&&Object.values(c.notify).some(Boolean)), badge:'Opcional', hint:'Qué avisos recibe esta persona', body:`
       ${NOTIF_OPTIONS.map(n=>sw(c.notify&&c.notify[n.key], `toggleCashierNotify('${n.key}',this.checked)`, n.label)).join('')}
       <div class="note-box" style="margin:12px 0 0;">Los avisos se envían por el robot de WhatsApp/Slack que configuramos aparte (se activa cuando retomes ese pendiente) — aquí solo defines quién debe recibir cuáles.</div>`});
@@ -15477,6 +15596,7 @@ const DESIGN_SUBPANEL_GROUPS = [
     {key:"announce", icon:icon('bell'), label:"Barra de anuncio (horario y avisos)"},
     {key:"header", icon:icon('arrow-up'), label:"Encabezado"},
     {key:"hero", icon:icon('message-circle'), label:"Mensaje de bienvenida"},
+    {key:"season", icon:icon('calendar'), label:"Bloque de temporada (Navidad, intercambios…)"},
     {key:"categories", icon:icon('folder'), label:"Categorías principales"},
     {key:"promo", icon:icon('image'), label:"Banner promocional"},
     {key:"featured", icon:icon('star'), label:"Productos destacados"},
@@ -15555,15 +15675,74 @@ function sectionDrop(e, idx){
 }
 
 function renderDesignSubpanel(key){
-  const back = `<button class="subpanel-back" onclick="state.designSubpanel=null;render()">‹ Volver a Diseño de la tienda</button>`;
+  const back = `<button class="subpanel-back" onclick="state.designSubpanel=null;state.seasonDraft=null;render()">‹ Volver a Diseño de la tienda</button>`;
   const map = {
     brand: renderBrandSubpanel, appearance: renderAppearanceSubpanel, hero: renderHeroSubpanel, header: renderHeaderSubpanel,
     categories: renderCategoriesSubpanel, promo: renderPromoSubpanel, featured: renderFeaturedSubpanel,
-    testimonials: renderTestimonialsSubpanel, footer: renderFooterSubpanel, announce: renderAnnounceSubpanel, css: renderCssSubpanel, faq: renderFaqSubpanel, sinonimos: renderSynonymsSubpanel,
+    testimonials: renderTestimonialsSubpanel, footer: renderFooterSubpanel, announce: renderAnnounceSubpanel, css: renderCssSubpanel, faq: renderFaqSubpanel, sinonimos: renderSynonymsSubpanel, season: renderSeasonBlockSubpanel,
   };
   return back + (map[key] ? map[key]() : '');
 }
 
+
+/* ============== BLOQUE DE TEMPORADA ==============
+   Fila especial en la portada de la tienda (debajo de la bienvenida) con productos reales dentro de
+   un rango de precio, p. ej. "Regalos para intercambio · Todo por menos de $300". Se prende y se
+   apaga aquí; si pones fecha, se apaga sola después de ese día. La tienda elige los productos sola
+   (con existencia, con foto y sin lo explícito), así que no hay que mantener ninguna lista. */
+const SEASON_PRESETS = [
+  {title:'Regalos para intercambio', min:100, max:300},
+  {title:'Detalles para San Valentín', min:150, max:500},
+  {title:'Regalos de Navidad', min:200, max:600},
+];
+function seasonDraft(){ return state.seasonDraft || (state.seasonDraft = {...DEFAULT_SETTINGS.seasonBlock, ...(state.settings.seasonBlock||{})}); }
+function seasonCountPreview(d){
+  const skipC = ['Dildos y arneses','Anal','Masturbadores','Bondage','Anillos y fundas','Condones y cuidado'];
+  const skipN = /dildo|anal|pene|vagina|masturbad|arn[eé]s|plug|retard|desensibiliz|semen|bomba/i;
+  const max = Number(d.max)||300, min = Math.max(0, Number(d.min)||0);
+  return (state.products||[]).filter(p=>!p.deletedAt && !p.hidden && (p.stock||0)>0 && (p.images||[]).length && !p.isMysteryBox
+    && Number(p.price)>=min && Number(p.price)<=max && !((p.categories&&p.categories.length?p.categories:[p.cat]).some(c=>skipC.includes(c))) && !skipN.test(p.name||'')).length;
+}
+function renderSeasonBlockSubpanel(){
+  const d = seasonDraft();
+  const n = seasonCountPreview(d);
+  const esc = v => String(v==null?'':v).replace(/"/g,'&quot;');
+  const expired = d.on && d.until && Date.now() > new Date(d.until+'T23:59:59').getTime();
+  return `
+  <div class="panel">
+    <div class="panel-title">Bloque de temporada</div>
+    <div class="panel-sub">Una fila especial en tu portada, justo debajo de la bienvenida, con productos dentro de un precio. La tienda elige sola los productos: con existencia, con foto y sin lo explícito. Primero salen las tarjetas de regalo que entren en el precio.</div>
+    <label class="checkbox-row">
+      <input type="checkbox" ${d.on?'checked':''} onchange="seasonDraft().on=this.checked;render()">
+      <span>${d.on ? 'Encendido: se ve en la tienda' : 'Apagado: no se ve en la tienda'}</span>
+    </label>
+    ${expired ? `<div class="note-box" style="margin-top:8px;">Ya pasó la fecha para apagarse: no se está mostrando. Cambia o borra la fecha.</div>` : ''}
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;">
+      ${SEASON_PRESETS.map((p,i)=>`<button class="btn-tertiary" onclick="Object.assign(seasonDraft(),{title:SEASON_PRESETS[${i}].title,min:SEASON_PRESETS[${i}].min,max:SEASON_PRESETS[${i}].max,sub:''});render()">${p.title} (hasta $${p.max})</button>`).join('')}
+    </div>
+    <div class="form-field"><label>Título</label>
+      <input maxlength="40" value="${esc(d.title)}" oninput="seasonDraft().title=this.value" placeholder="Regalos para intercambio"></div>
+    <div class="form-field"><label>Subtítulo <small style="font-weight:500;">(opcional)</small></label>
+      <input maxlength="60" value="${esc(d.sub)}" oninput="seasonDraft().sub=this.value" placeholder="Todo por menos de $${esc(d.max||300)}">
+      <div style="font-size:12px;color:var(--ink-soft);margin-top:4px;">Si lo dejas vacío dice "Todo por menos de" y el precio máximo.</div></div>
+    <div style="display:flex;gap:10px;">
+      <div class="form-field" style="flex:1;"><label>Precio mínimo</label><input type="number" inputmode="numeric" min="0" value="${esc(d.min||0)}" onchange="seasonDraft().min=Math.max(0,Number(this.value)||0);render()"></div>
+      <div class="form-field" style="flex:1;"><label>Precio máximo</label><input type="number" inputmode="numeric" min="1" value="${esc(d.max||300)}" onchange="seasonDraft().max=Math.max(1,Number(this.value)||300);render()"></div>
+    </div>
+    <div class="note-box" style="margin:0 0 12px;">${n} productos entran hoy en ese rango.${n<3?' Se necesitan al menos 3 para que el bloque aparezca.':''}</div>
+    <div class="form-field"><label>Apagar solo después del día <small style="font-weight:500;">(opcional)</small></label>
+      <input type="date" value="${esc(d.until)}" onchange="seasonDraft().until=this.value;render()">
+      <div style="font-size:12px;color:var(--ink-soft);margin-top:4px;">Ej. 24 de diciembre. Vacío = se queda hasta que lo apagues.</div></div>
+    <button class="btn-primary" onclick="saveSeasonBlock()">Guardar</button>
+  </div>`;
+}
+async function saveSeasonBlock(){
+  const d = seasonDraft();
+  const max = Math.max(1, Number(d.max)||300), min = Math.max(0, Number(d.min)||0);
+  if(min >= max){ showToast('El precio mínimo debe ser menor que el máximo'); return; }
+  await saveSettingsForm({seasonBlock:{on:!!d.on, title:String(d.title||'').trim().slice(0,40) || 'Regalos para intercambio', sub:String(d.sub||'').trim().slice(0,60), min, max, until:String(d.until||'')}});
+  state.seasonDraft = null; render();
+}
 
 /* ============== BARRA DE ANUNCIO ==============
    Franja arriba de la tienda. Por defecto muestra el horario ("Atendemos {horario}"); el texto,
@@ -15786,15 +15965,14 @@ function renderHeroSubpanel(){
   <div class="panel">
     <div class="panel-title">Mensaje de bienvenida</div>
     <div class="panel-sub">El título y texto grandes que ven tus clientes justo al entrar a la tienda. Actívalo u ocúltalo desde "Secciones de la página de inicio".</div>
-    <div class="form-field"><label>Título principal</label><input id="hero-title" value="${s.heroTitle}"></div>
-    <div class="form-field"><label>Subtítulo</label><textarea id="hero-sub">${s.heroSubtitle}</textarea></div>
+    <div class="form-field"><label>Título principal</label><input id="hero-title" value="${['Tu catálogo, con total discreción.','Descubre nuevas formas de disfrutar.'].includes(String(s.heroTitle||'').trim()) ? DEFAULT_SETTINGS.heroTitle : s.heroTitle}"></div>
+    <div class="panel-sub" style="margin:-4px 0 12px;">Debajo del título la tienda ya muestra sola: Empaque sin marcas · Pagas al recibir · Envío $35 en Cd. Guzmán.</div>
     <button class="btn-primary" onclick="saveHeroSettings()">Guardar</button>
   </div>`;
 }
 function saveHeroSettings(){
   saveSettingsForm({
     heroTitle: document.getElementById('hero-title').value.trim() || DEFAULT_SETTINGS.heroTitle,
-    heroSubtitle: document.getElementById('hero-sub').value.trim() || DEFAULT_SETTINGS.heroSubtitle,
   });
 }
 
@@ -17409,7 +17587,10 @@ function renderProductModal(){
         <div class="panel-sub" style="margin:8px 0 0;">El total se suma solo a partir de cada centro.</div>`});
 
   const secDesc = pmSection('desc','Descripción',{icon:'edit', status:true, hint:'Lo que tus clientes leen en la tienda', body:`
-      <div class="form-field" style="margin-bottom:0;"><textarea id="pf-desc" spellcheck="true" lang="es" rows="4" aria-label="Descripción breve" placeholder="Cuenta de qué trata el producto en pocas líneas…" oninput="state.productModal.desc=this.value;pmLive()">${p.desc||''}</textarea>${renderSpellPanel()}</div>`});
+      <div class="form-field" style="margin-bottom:0;"><textarea id="pf-desc" spellcheck="true" lang="es" rows="4" aria-label="Descripción breve" placeholder="Cuenta de qué trata el producto en pocas líneas…" oninput="state.productModal.desc=this.value;pmLive()">${p.desc||''}</textarea>${renderSpellPanel()}</div>
+      <div class="form-field" style="margin:12px 0 0;"><label>Frase corta para la tarjeta <small style="font-weight:500;">(opcional, máx. 60 letras)</small></label>
+        <input id="pf-short" maxlength="60" value="${escDescHtml(p.shortLine||'')}" placeholder="Ej. Silencioso y con 10 velocidades" oninput="state.productModal.shortLine=this.value">
+        <div class="panel-sub" style="margin:6px 0 0;">Sale debajo del nombre en el catálogo. Si la dejas vacía, la tarjeta muestra solo nombre y precio.</div></div>`});
 
   const secCats = pmSection('categorias','Categorías y público',{icon:'tag', status:true, hint:'Para que tus clientes lo encuentren', body:`
       ${isNew && p._copied ? `<div class="pm-copied">${icon('copy',13)} Copié la categoría, el proveedor y la ubicación del último producto que diste de alta. <button type="button" class="btn-tertiary" onclick="pmClearCopied()">Empezar en blanco</button></div>` : ''}
@@ -17982,6 +18163,8 @@ function handleSaveProduct(existingId, skipWarn){
   const promoPrice = Number(document.getElementById('pf-promo').value)||0;
   const cost = Number(document.getElementById('pf-cost').value)||0;
   const desc = document.getElementById('pf-desc').value.trim();
+  const shortEl = document.getElementById('pf-short');
+  const shortLine = String(shortEl ? shortEl.value : (state.productModal.shortLine||'')).trim();
   const hidden = document.getElementById('pf-hidden').checked;
   if(!name){ state.savingProduct = false; showToast('Ponle un nombre al producto'); render(); pmGoTo('foto','pf-name'); return; }
   if(!(price>0) && !(state.productModal.variants||[]).some(v=>Number(v.priceOverride)>0)){ state.savingProduct = false; showToast('Ponle precio de venta al producto'); render(); pmGoTo('precio','pf-price'); return; }
@@ -18013,7 +18196,7 @@ function handleSaveProduct(existingId, skipWarn){
     stockByCenter = tmp.stockByCenter; stock = tmp.stock;
   }
   saveProduct({
-    id: existingId||null, name, sku, location, supplierId, expirationDate, batches, lowStockThreshold, cat, categories, price, promoPrice, cost, stock, stockByCenter, desc,
+    id: existingId||null, name, sku, location, supplierId, expirationDate, batches, lowStockThreshold, cat, categories, price, promoPrice, cost, stock, stockByCenter, desc, shortLine,
     hidden, images: state.productModal.images||[], needs: state.productModal.needs||[],
     variantGroups: state.productModal.variantGroups||[], variants: state.productModal.variants||[],
     costHistory: state.productModal.costHistory||[],

@@ -1087,6 +1087,96 @@
   .tot-note{display:flex;gap:6px;align-items:flex-start;font-size:12px;color:#0A4A5B;background:#E6F2F4;border-radius:8px;padding:6px 8px;margin-top:6px;line-height:1.35;}
   .drawer-foot .btn-primary{min-height:48px;}
   .drawer-foot .dw-foot-note{margin-top:6px;}
+
+
+
+
+/* ===== VENTA CRUZADA EN EL CARRITO ===== */
+.cart-extras{margin:12px 0 4px;}
+.cart-extras-t{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);margin-bottom:8px;}
+.cart-extras .reminder-row{padding:8px 10px;}
+.cart-extras .cart-item-swatch,.cart-complement .cart-item-swatch{object-fit:contain;background:#fff;width:46px !important;height:46px !important;flex:0 0 46px;border-radius:10px;}
+.cart-complement .reminder-row,.cart-extras .reminder-row{padding:7px 8px !important;gap:10px;margin-bottom:6px;}
+.cart-complement .r-name,.cart-extras .r-name{font-size:13px !important;line-height:1.25;}
+.r-nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.cart-complement .r-price,.cart-extras .r-price{font-size:13.5px !important;}
+.cart-complement .reminder-add,.cart-extras .reminder-add{height:34px !important;padding:0 12px;font-size:12.5px;}
+.cart-complement{padding:10px 10px 4px !important;}
+.cart-complement-t{font-size:14.5px !important;}
+.cart-complement-s{margin:0 0 8px !important;font-size:12.5px !important;}
+/* ===== BLOQUE DE TEMPORADA ===== */
+.sz-block{margin:18px 12px 4px;padding:18px 0 16px;border-radius:20px;color:#fff;overflow:hidden;
+  background:radial-gradient(90% 120% at 100% 0%, rgba(32,183,202,.35) 0%, rgba(32,183,202,0) 60%), linear-gradient(160deg,#0A4A5B 0%,#083A48 100%);}
+.sz-head{display:flex;align-items:center;gap:12px;padding:0 16px 12px;}
+.sz-art{width:56px;height:56px;flex:0 0 auto;}
+.sz-title{font-family:var(--font-heading);font-size:21px;line-height:1.1;font-weight:700;color:#fff;margin:0;}
+.sz-sub{margin-top:3px;font-size:13.5px;font-weight:600;color:#FBD38D;}
+.sz-row{padding:0 16px 6px !important;scroll-padding-inline:16px;}
+.sz-row .rel-card{flex:0 0 146px;border:0;color:var(--ink,#1F1F1F);}
+.sz-row .rel-name{color:#1F1F1F;}
+.sz-all{display:flex;align-items:center;justify-content:center;gap:4px;margin:10px 16px 0;width:calc(100% - 32px);min-height:46px;border-radius:14px;cursor:pointer;
+  background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.5);font-family:inherit;font-size:14.5px;font-weight:600;}
+@media(min-width:768px){ .sz-block{max-width:1200px;margin:26px auto 6px;padding:24px 0 20px;} .sz-head,.sz-row{padding-left:24px !important;padding-right:24px !important;} .sz-all{width:auto;margin:12px 24px 0;padding:0 22px;display:inline-flex;} }
+/* ===== PORTADA LIMPIA + TARJETAS PAREJAS (nov 2026) ===== */
+.cat-cta{margin:26px 16px 8px;padding:22px 18px;border-radius:18px;background:#fff;border:1px solid #EBDDE5;text-align:center;box-shadow:0 14px 30px -24px rgba(82,28,62,.45);}
+.cat-cta-t{font-family:var(--font-heading);font-size:20px;font-weight:700;color:#5C1F49;}
+.cat-cta-s{margin-top:4px;font-size:13.5px;color:var(--ink-soft);}
+.cat-cta-btn{margin-top:14px;width:100%;max-width:360px;min-height:50px;border:0;border-radius:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  background:#993477;color:#fff;font-family:inherit;font-size:15px;font-weight:700;box-shadow:0 10px 22px -14px rgba(153,52,119,.8);}
+.cat-cta-btn:active{transform:scale(.98);}
+.grid{align-items:stretch;}
+.grid>.card{height:100%;}
+.card-body{display:flex;flex-direction:column;flex:1 1 auto;}
+.card-body>.card-add,.card-body>button:last-child{margin-top:auto;}
+.card-price{margin-top:auto;}
+.card-price~.card-add,.card-price~button{margin-top:8px;}
+.card-short{font-size:12px;line-height:1.35;color:var(--ink-soft);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;}
+.card-desc{display:none !important;}
+.card-image-wrap{aspect-ratio:1/1 !important;background:#fff !important;}
+.card-image-wrap img{object-fit:contain !important;}
+.best-row{align-items:stretch;}
+.rel-card{display:flex;flex-direction:column;}
+.rel-card>.rel-add{margin-top:auto;}
+.rel-card>.rel-price{margin-top:auto;}
+.rel-card>.rel-price+.rel-add{margin-top:8px;}
+.rel-img{aspect-ratio:1/1;background:#fff !important;}
+.rel-img img{object-fit:contain !important;}
+@media(min-width:768px){ .cat-cta{max-width:720px;margin:34px auto 10px;padding:30px;} }
+@media(max-width:767px){ #catalogo .grid{margin:0 -8px;padding:12px 0 8px;gap:10px;} }
+/* ===== HERO v2 (nov 2026) — pensado primero para celular ===== */
+.hx{position:relative;overflow:hidden;isolation:isolate;color:#fff;
+  background:radial-gradient(130% 85% at 105% -5%, rgba(153,52,119,.95) 0%, rgba(153,52,119,0) 62%), linear-gradient(165deg,#521C3E 0%,#45162F 100%);
+  padding:22px 18px 20px;}
+.hx-art{position:absolute;z-index:-1;top:-14px;right:-70px;width:330px;height:auto;pointer-events:none;}
+.hx-in{position:relative;max-width:640px;}
+.hx-title{font-family:var(--font-heading);font-size:30px;line-height:1.08;font-weight:700;letter-spacing:-.01em;color:#fff;max-width:13ch;margin:0;text-wrap:balance;}
+.hx-line{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;font-weight:600;color:#F6DDEA;}
+.hx-line li{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;}
+.hx-line svg{color:#F6A030;flex:0 0 auto;}
+.hx-actions{display:flex;flex-direction:column;gap:10px;margin-top:18px;}
+.hx-cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:0 16px;border:0;border-radius:14px;cursor:pointer;
+  background:#fff;color:#5C1F49;font-family:inherit;font-size:15.5px;font-weight:700;box-shadow:0 12px 26px -14px rgba(0,0,0,.55);transition:transform .12s ease;}
+.hx-cta svg{color:#BC355C;}
+.hx-ghost{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;min-height:46px;border-radius:14px;cursor:pointer;background:transparent;color:#fff;font-family:inherit;font-size:14.5px;font-weight:600;border:1.5px solid rgba(255,255,255,.5);}
+.hx-cta:active,.hx-ghost:active{transform:scale(.98);}
+.hx-needs{margin-top:20px;}
+.hx-needs-lbl{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#E9C9DC;margin-bottom:8px;}
+.hx-needs-row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -18px;padding:0 18px 2px;scroll-padding-inline:18px;}
+.hx-needs-row::-webkit-scrollbar{display:none;}
+.hx-pill{flex:0 0 auto;min-height:40px;padding:0 15px;border-radius:999px;cursor:pointer;font-family:inherit;font-size:13.5px;font-weight:600;
+  background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.3);}
+.hx-pill.active{background:#fff;color:#5C1F49;border-color:#fff;}
+@media(max-width:359px){ .hx-title{font-size:26px;} .hx-line{font-size:11.5px;gap:5px 10px;} .hx-cta{font-size:14.5px;} }
+@media(min-width:768px){
+  .hx{padding:52px 24px 44px;text-align:center;}
+  .hx-in{margin:0 auto;}
+  .hx-art{right:-20px;top:-30px;width:480px;}
+  .hx-title{font-size:46px;max-width:22ch;margin:0 auto;}
+  .hx-line{justify-content:center;font-size:14px;margin-top:16px;}
+  .hx-actions{flex-direction:row;justify-content:center;max-width:560px;margin:24px auto 0;}
+  .hx-cta{flex:1.4;} .hx-ghost{flex:1;min-height:52px;}
+  .hx-needs-row{justify-content:center;flex-wrap:wrap;margin:0;padding:0;}
+}
 </style>
 </head>
 <body>
@@ -1608,6 +1698,7 @@ function icon(name, size){
   size = size || 16;
   const P = {
     x:'<path d="M18 6 6 18"/><path d="M6 6l12 12"/>',
+    droplet:'<path d="M12 2.7s6 6.4 6 11.3a6 6 0 0 1-12 0c0-4.9 6-11.3 6-11.3Z"/>',
     heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/>',
     user:'<path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/>',
     bag:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
@@ -2042,18 +2133,62 @@ function cartCoversReminder(){
 }
 function reminderTitle(){ return state.settings.checkoutReminderTitle || '¿Ya tienes lubricante?'; }
 function reminderText(){ return state.settings.checkoutReminderText || 'La mayoría lo lleva junto con su pedido. Agrégalo con un toque.'; }
+/* ============== VENTA CRUZADA EN EL CARRITO (nov 2026) ==============
+   1) "¿Ya tienes lubricante?": solo si el carrito lleva un juguete y NINGÚN lubricante. Siempre se
+      sugiere lubricante A BASE DE AGUA (el de silicón daña los juguetes de silicón): el más barato y
+      uno mejor (si lleva algo anal, uno anal a base de agua).
+   2) "Complementa tu pedido": 2 o 3 cosas baratas (hasta $150) que no lleve, según lo que trae:
+      limpiador si lleva juguete, condones, y detalles sensuales económicos.
+   Todo sale de productos reales con existencia; nada de lo que ya está en el carrito. */
+const TOY_CATS = ['Vibradores','Succionadores','Dildos y arneses','Anal','Masturbadores','Anillos y fundas','Bondage'];
+function cartProducts(){ return Object.keys(state.cart).map(k=>parseCartKey(k).p).filter(Boolean); }
+function sellable(p){ return p && p.stock>0 && !p.hidden && !p.isMysteryBox && !(p.variantGroups && p.variantGroups.length); }
+function cartSuggestions(){
+  const inCart = cartProducts(), ids = new Set(inCart.map(p=>p.id));
+  const hasCat = c => inCart.some(p=>productCats(p).includes(c));
+  const hasToy = inCart.some(p=>productCats(p).some(c=>TOY_CATS.includes(c)));
+  const hasLube = hasCat('Lubricantes');
+  const pool = state.products.filter(p=>sellable(p) && !ids.has(p.id));
+  let lubes = [];
+  if(hasToy && !hasLube){
+    const water = pool.filter(p=>productCats(p).includes('Lubricantes') && /agua/i.test(p.name||'')).sort((a,b)=>effectivePrice(a)-effectivePrice(b));
+    if(water.length){
+      lubes.push(water[0]);
+      const anal = hasCat('Anal') && water.find(p=>p!==water[0] && /anal/i.test(p.name));
+      const better = anal || water.find(p=>p!==water[0] && effectivePrice(p)>=150 && effectivePrice(p)<=300) || water[1];
+      if(better) lubes.push(better);
+    }
+  }
+  const used = new Set(lubes.map(p=>p.id));
+  const cheap = pool.filter(p=>!used.has(p.id) && effectivePrice(p)>=20 && effectivePrice(p)<=150);
+  const pick = (test, sort) => { const c = cheap.filter(p=>!used.has(p.id) && test(p)); if(sort) c.sort(sort); const p = c[0]; if(p) used.add(p.id); return p; };
+  const extras = [];
+  if(hasToy) extras.push(pick(p=>/limpiador/i.test(p.name)));
+  // Condones: de preferencia un paquete (nombre que empieza con número, p. ej. "3 condones…").
+  if(!inCart.some(p=>/cond[oó]n/i.test(p.name))) extras.push(pick(p=>/^\d+\s*cond[oó]n/i.test(p.name)) || pick(p=>/cond[oó]n/i.test(p.name) && effectivePrice(p)>=50) || pick(p=>/cond[oó]n/i.test(p.name)));
+  extras.push(pick(p=>/vibrador l[ií]quido/i.test(p.name), (a,b)=>effectivePrice(a)-effectivePrice(b)));
+  extras.push(pick(p=>/multiorg[aá]smico/i.test(p.name), (a,b)=>(b.stock||0)-(a.stock||0)));
+  return { lubes, extras: extras.filter(Boolean).slice(0, lubes.length ? 2 : 3) };
+}
+function suggestRowHtml(p, after){
+  return `<div class="reminder-row">
+      ${p.images&&p.images.length ? `<img class="cart-item-swatch" src="${thumbSrc(p.images[0])}" alt="" loading="lazy">` : `<div class="cart-item-swatch" style="background:${catColor(p.cat)};display:flex;align-items:center;justify-content:center;">${catIcon(p.cat)}</div>`}
+      <div class="r-name"><span class="r-nm">${escHtml(p.name)}</span><div class="r-price">${money(effectivePrice(p))}</div></div>
+      <button class="reminder-add" onclick="addToCart('${p.id}');${after||''}">+ Agregar</button>
+    </div>`;
+}
 function renderCartComplement(){
-  const items = reminderProductsNotInCart().slice(0,3);
-  if(!items.length) return '';
-  return `<div class="cart-complement">
-    <div class="cart-complement-t">${icon('gift',16)} ${escHtml(reminderTitle())}</div>
-    <div class="cart-complement-s">${escHtml(reminderText())}</div>
-    ${items.map(p=>`<div class="reminder-row">
-      ${p.images&&p.images.length ? `<img class="cart-item-swatch" src="${thumbSrc(p.images[0])}" alt="${escHtml(p.name)}" loading="lazy">` : `<div class="cart-item-swatch" style="background:${catColor(p.cat)};display:flex;align-items:center;justify-content:center;">${catIcon(p.cat)}</div>`}
-      <div class="r-name">${escHtml(p.name)}<div class="r-price">${money(effectivePrice(p))}</div></div>
-      <button class="reminder-add" onclick="addToCart('${p.id}'${p._fv?`,'${p._fv}'`:''})">+ Agregar</button>
-    </div>`).join('')}
-  </div>`;
+  const {lubes, extras} = cartSuggestions();
+  if(!lubes.length && !extras.length) return '';
+  return `${lubes.length ? `<div class="cart-complement">
+      <div class="cart-complement-t">${icon('droplet',16)} ¿Ya tienes lubricante?</div>
+      <div class="cart-complement-s">A base de agua: va con todos tus juguetes.</div>
+      ${lubes.map(p=>suggestRowHtml(p)).join('')}
+    </div>` : ''}
+    ${extras.length ? `<div class="cart-extras">
+      <div class="cart-extras-t">Complementa tu pedido</div>
+      ${extras.map(p=>suggestRowHtml(p)).join('')}
+    </div>` : ''}`;
 }
 function reminderProductsNotInCart(){
   if(cartCoversReminder()) return [];
@@ -2080,15 +2215,12 @@ function addReminderProductToCart(id, vid){
   render();
 }
 function renderCheckoutAddOns(){
-  const items = reminderProductsNotInCart().slice(0,3);
+  const {lubes, extras} = cartSuggestions();
+  const items = (lubes.length ? lubes.slice(0,1) : []).concat(extras.slice(0,1));
   if(!items.length) return '';
   return `<div class="dw-card" style="padding:10px 12px;">
-    <div class="dw-card-t" style="margin-bottom:6px;">${escHtml(reminderTitle())}</div>
-    ${items.map(p=>`<div class="reminder-row" style="padding:6px 0;">
-      ${p.images&&p.images.length ? `<img class="cart-item-swatch" src="${thumbSrc(p.images[0])}" alt="${escHtml(p.name)}" loading="lazy">` : `<div class="cart-item-swatch" style="background:${catColor(p.cat)};display:flex;align-items:center;justify-content:center;">${catIcon(p.cat)}</div>`}
-      <div class="r-name">${escHtml(p.name)}<div class="r-price">${money(effectivePrice(p))}</div></div>
-      <button class="reminder-add" onclick="addToCart('${p.id}'${p._fv?`,'${p._fv}'`:''});render()">+ Agregar</button>
-    </div>`).join('')}
+    <div class="dw-card-t" style="margin-bottom:6px;">${lubes.length ? '¿Ya tienes lubricante?' : 'Antes de terminar'}</div>
+    ${items.map(p=>suggestRowHtml(p,'render()')).join('')}
   </div>`;
 }
 function continueCheckoutWithoutReminder(){
@@ -2188,6 +2320,9 @@ function refResolve(r){
 }
 function featuredRefsValid(){ return (state.settings.featuredProductIds||[]).filter(r=>refResolve(r)); }
 function featuredPidSet(){ return new Set((state.settings.featuredProductIds||[]).map(refPid)); }
+// Los que de verdad más se venden (lista que el panel calcula sola con las ventas reales). La
+// etiqueta "Más vendido" sale SOLO con estos; la lista elegida a mano se llama "Nuestros favoritos".
+function realBestSellerSet(){ return new Set((state.settings.bestSellerProductIds||[]).map(refPid)); }
 // Aplica los colores/tipografía/estilo elegidos en Diseño → Apariencia (admin.html). Se
 // escriben como propiedades inline en <html>, que siempre le ganan a cualquier valor de
 // :root del CSS sin importar el orden en que aparezcan — así no hace falta reordenar hojas
@@ -2295,12 +2430,12 @@ function clampCartToStock(){
 function removeFromCart(key){ delete state.cart[key]; saveCart(); render(); }
 
 function scrollToId(id){ const el=document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); }
-function goHome(){ state.searchQuery=''; state.activeCat='Todos'; state.activeNeed=null; state.activeBestSellers=false; render(); window.scrollTo({top:0, behavior:'smooth'}); }
+function goHome(){ state.showAllCatalog=false; state.activeSeason=false; state.searchQuery=''; state.activeCat='Todos'; state.activeNeed=null; state.activeBestSellers=false; render(); window.scrollTo({top:0, behavior:'smooth'}); }
 // "Ver más vendidos" ya no lleva a una sección fija de la página — filtra el catálogo para
 // mostrar solo esos productos, igual que al elegir una categoría, con un botón claro para
 // quitar el filtro y ver todo de nuevo (ver renderGridSection).
 function goToFeatured(){
-  state.activeBestSellers = true; state.activeCat = 'Todos'; state.activeNeed = null; state.searchQuery = ''; state.gridRenderLimit = 20;
+  state.showAllCatalog = true; state.activeSeason = false; state.activeBestSellers = true; state.activeCat = 'Todos'; state.activeNeed = null; state.searchQuery = ''; state.gridRenderLimit = 20;
   render();
   requestAnimationFrame(()=>scrollToId('catalogo'));
 }
@@ -2360,8 +2495,8 @@ function detailTouchEnd(e){
   if(Math.abs(delta) < 40) return;
   if(delta < 0) detailNextImage(); else detailPrevImage();
 }
-function goToCatalog(cat){ state.activeBestSellers=false; state.activeCat=cat||'Todos'; state.activeNeed=null; state.searchQuery=''; state.gridRenderLimit=20; render(); requestAnimationFrame(()=>scrollToId('catalogo')); }
-function filterByNeed(key){ state.activeBestSellers=false; state.activeNeed=key; state.activeCat='Todos'; state.searchQuery=''; state.gridRenderLimit=20; render(); requestAnimationFrame(()=>scrollToId('catalogo')); }
+function goToCatalog(cat){ state.showAllCatalog=true; state.activeSeason=false; state.activeBestSellers=false; state.activeCat=cat||'Todos'; state.activeNeed=null; state.searchQuery=''; state.gridRenderLimit=20; render(); requestAnimationFrame(()=>scrollToId('catalogo')); }
+function filterByNeed(key){ state.showAllCatalog=true; state.activeSeason=false; state.activeBestSellers=false; state.activeNeed=key; state.activeCat='Todos'; state.searchQuery=''; state.gridRenderLimit=20; render(); requestAnimationFrame(()=>scrollToId('catalogo')); }
 // Búsquedas sin resultado: cuando alguien escribe algo en el buscador, se espera a que deje de
 // teclear; si con el catálogo COMPLETO ya cargado no coincide con ningún producto, se guarda solo
 // el texto (anónimo, sin ningún dato de la persona) para que en el panel veas qué te piden y no
@@ -3739,7 +3874,7 @@ function quizResults(){
   const okNeed = p=>!a.need || (p.needs||[]).includes(a.need);
   const okEx = p=>!ex || ex(p);
   const base = pool.filter(p=>okCat(p) && okEx(p));   // categoría y característica elegidas: nunca se relajan
-  const pop = new Set(popularProducts(30).map(p=>p.id));
+  const pop = realBestSellerSet();
   const mid = b ? (b.max==null ? b.min*1.3 : (b.min+b.max)/2) : null;
   const level = a.level || (a.need==='empezando' ? 'nuevo' : null);
   const score = p=>{
@@ -3768,7 +3903,7 @@ function quizResults(){
     r.forEach(p=>{ if(items.length<60) items.push(p); });
   });
   const none = !a.need && !a.cat && !a.budget && !a.extra;
-  if(none) note = 'Como no elegiste filtros, te mostramos lo más vendido de la tienda.';
+  if(none) note = 'Como no elegiste filtros, te mostramos nuestros favoritos.';
   return {items, exact, note: (exact>=3 && !none) ? null : note, total: items.length, pop};
 }
 function quizTags(p, r){
@@ -3918,7 +4053,7 @@ function renderQuizDrawer(){
     let Q;
     // Íconos y una línea de ayuda: "Para mi pareja" (regalo) y "Para compartir en pareja" (usar juntos) se confundían.
     const NEED_UI = {'para-mi':['🙋','Algo para disfrutar tú'], 'para-pareja':['🎁','Un detalle para sorprender a alguien'], 'para-ella':['👩','Productos para mujer'], 'para-el':['👨','Productos para hombre'], 'compartir-pareja':['💞','Para usar juntos'], 'empezando':['🌱','Opciones sencillas para tu primera vez']};
-    if(field==='need') Q = {title:'¿Para quién es?', opts:needs.map(n=>{ const u = NEED_UI[n.key]; return [n.key, u ? `<span class="qo-ico">${u[0]}</span><span class="qo-txt"><b>${escHtml(n.label)}</b><small>${u[1]}</small></span>` : escHtml(n.label)]; }), skip:'Muéstrame lo más vendido'};
+    if(field==='need') Q = {title:'¿Para quién es?', opts:needs.map(n=>{ const u = NEED_UI[n.key]; return [n.key, u ? `<span class="qo-ico">${u[0]}</span><span class="qo-txt"><b>${escHtml(n.label)}</b><small>${u[1]}</small></span>` : escHtml(n.label)]; }), skip:'Muéstrame los favoritos'};
     else if(field==='cat') Q = {title:'¿Qué te gustaría?', opts:quizCatOptions(a.need).map(x=>[x[0].k,`<span class="qo-ico">${x[0].ico}</span><span class="qo-txt"><b>${x[0].label}</b><small>${x[0].k==='lenc' && QUIZ_NEED_GENDER[a.need] ? (QUIZ_NEED_GENDER[a.need]==='f'?'Ropa sexy para ella':'Ropa sexy para él') : x[0].sub}</small></span>`]), skip:'Sorpréndeme con lo más popular'};
     else if(field==='level') Q = {title:'¿Es tu primera vez con algo así?', opts:[['nuevo','<span class="qo-ico">🌱</span><span class="qo-txt"><b>Sí, es mi primera vez</b><small>Te mostramos opciones sencillas y fáciles de usar</small></span>'],['exp','<span class="qo-ico">⭐</span><span class="qo-txt"><b>Ya tengo experiencia</b><small>Te mostramos lo más completo</small></span>']], skip:'Prefiero no decir'};
     else if(field==='extra'){ const d = quizExtraDef(a); Q = {title:d.title, opts:d.opts.map(o=>[o.k,`${o.label} (${o.count})`]), skip:'Me da igual'}; }
@@ -3970,7 +4105,7 @@ function renderHeader(){
         </div>
       </button>
       <nav class="header-nav">
-        <a href="#" onclick="event.preventDefault();goToFeatured()">Más vendidos</a>
+        <a href="#" onclick="event.preventDefault();goToFeatured()">Favoritos</a>
         ${cats.slice(0,6).map(c=>`<a href="#" onclick="event.preventDefault();goToCatalog('${c.replace(/'/g,"\\'")}')">${c}</a>`).join('')}
       </nav>
       <div class="header-actions">
@@ -4002,20 +4137,59 @@ function renderHeader(){
 }
 
 /* ============== HERO ============== */
+/* Primera pantalla (nov 2026): título de beneficio, una línea con lo que más tranquiliza (empaque,
+   pago al recibir, envío local), el quiz como botón principal, el catálogo como secundario y los
+   botones "¿Para quién es?" ya dentro del hero, para que todo quepa en la primera pantalla del
+   celular. El dibujo de fondo es abstracto (listones de seda en los colores de la marca), nada
+   explícito y sin fotos: pesa casi nada y no retrasa la carga. */
+const HERO_OLD_TITLES = ['Tu catálogo, con total discreción.', 'Descubre nuevas formas de disfrutar.'];
+const HERO_NEW_TITLE = 'Todo para tu placer, directo a tu puerta.';
+function heroTitleText(){
+  const t = String(state.settings.heroTitle||'').trim();
+  return (!t || HERO_OLD_TITLES.includes(t)) ? HERO_NEW_TITLE : t;
+}
+function heroSilkArt(){
+  return `<svg class="hx-art" viewBox="0 0 400 320" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="hxg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ED7578"/><stop offset="1" stop-color="#BC355C"/></linearGradient>
+      <linearGradient id="hxg2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#F6A030" stop-opacity=".9"/><stop offset="1" stop-color="#ED7578" stop-opacity=".2"/></linearGradient>
+      <radialGradient id="hxg3" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ED7578" stop-opacity=".55"/><stop offset="1" stop-color="#ED7578" stop-opacity="0"/></radialGradient>
+    </defs>
+    <circle cx="300" cy="90" r="120" fill="url(#hxg3)"/>
+    <path d="M40 300 C 140 250, 160 120, 260 110 S 380 40, 420 -10" fill="none" stroke="url(#hxg1)" stroke-width="26" stroke-linecap="round" opacity=".55"/>
+    <path d="M90 330 C 190 270, 200 170, 300 150 S 400 100, 430 60" fill="none" stroke="url(#hxg2)" stroke-width="12" stroke-linecap="round" opacity=".7"/>
+    <path d="M150 340 C 230 300, 260 220, 340 200 S 420 170, 440 150" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".35"/>
+    <circle cx="250" cy="60" r="3" fill="#F6A030" opacity=".9"/><circle cx="355" cy="185" r="2.5" fill="#fff" opacity=".7"/><circle cx="205" cy="38" r="2" fill="#fff" opacity=".6"/>
+  </svg>`;
+}
+function renderHeroNeeds(){
+  return `<div class="hx-needs">
+      <div class="hx-needs-lbl">¿Para quién es?</div>
+      <div class="hx-needs-row">${(state.settings.needs||DEFAULT_NEEDS).map(n=>`<button class="hx-pill ${state.activeNeed===n.key?'active':''}" aria-pressed="${state.activeNeed===n.key}" onclick="filterByNeed('${n.key}')">${n.label}</button>`).join('')}</div>
+    </div>`;
+}
 function renderHeroSection(){
+  const ic = (d)=>`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const pkg = ic('<path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/>');
+  const cash = ic('<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>');
+  const pin = ic('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/>');
   return `
-  <div class="hero">
-    <div class="hero-inner">
-      <div class="hero-copy">
-        <h1>${state.settings.heroTitle}</h1>
-        <p class="hero-sub-desk">${state.settings.heroSubtitle}</p>
-        <div class="hero-actions hero-actions-2">
-          <button class="hero-btn-primary" onclick="goToCatalog('Todos')">Ver catálogo</button>
-          <button class="hero-btn-outline" onclick="openQuiz()">${sparkIcon(16)} Encuentra tu ideal</button>
-        </div>
+  <section class="hx" aria-label="Bienvenida">
+    ${heroSilkArt()}
+    <div class="hx-in">
+      <h1 class="hx-title">${escHtml(heroTitleText())}</h1>
+      <ul class="hx-line">
+        <li>${pkg}Empaque sin marcas</li>
+        <li>${cash}Pagas al recibir</li>
+        <li>${pin}Envío $35 en Cd. Guzmán</li>
+      </ul>
+      <div class="hx-actions">
+        <button class="hx-cta" onclick="openQuiz()">${sparkIcon(18)}<span>Encuentra tu ideal en 1 minuto</span></button>
+        <button class="hx-ghost" onclick="goToCatalog('Todos')">Ver catálogo</button>
       </div>
+      ${renderHeroNeeds()}
     </div>
-  </div>`;
+  </section>`;
 }
 
 /* ============== TRUST BAR (fixed) ============== */
@@ -4030,6 +4204,7 @@ function renderTrustBar(){
 
 /* ============== QUÉ ESTÁS BUSCANDO (fixed, va directo a WhatsApp con intención) ============== */
 function renderNeedsSection(){
+  if(sectionVisible('hero')) return '';   // ya va dentro del hero
   return `
   <div class="needs-block">
     <div class="needs-lbl">¿Para quién es?</div>
@@ -4073,7 +4248,7 @@ function renderBestRow(){
   const items = ids.map(id=>refResolve(id)).filter(p=>p && p.stock>0).slice(0,10);
   if(items.length<3) return '';
   return `<div class="best-row-block best-hot" id="destacados">
-    <div class="best-row-head"><div><h2 class="section-heading" style="margin:0;">Lo más vendido</h2><div class="best-sub">Lo que más compran nuestros clientes</div></div><button class="best-row-all" onclick="goToFeatured()">Ver todos</button></div>
+    <div class="best-row-head"><div><h2 class="section-heading" style="margin:0;">Nuestros favoritos</h2><div class="best-sub">Lo que más recomendamos</div></div><button class="best-row-all" onclick="goToFeatured()">Ver todos</button></div>
     <div class="best-row">${items.map((p,i)=>`<div class="best-rank-wrap"><span class="best-rank">${i+1}</span>${renderMiniCard(p,{})}</div>`).join('')}</div>
   </div>`;
 }
@@ -4085,6 +4260,7 @@ function newArrivals(){
     .sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
 }
 function renderNewRow(){
+  if(!homeIsClean()) return '';
   if(state.activeNeed || (state.activeCat && state.activeCat!=='Todos') || state.searchQuery.trim() || state.activeBestSellers) return '';
   const items = newArrivals().slice(0,10);
   if(items.length<4) return '';
@@ -4103,6 +4279,71 @@ function renderRecentRow(){
   if(items.length<2) return '';
   return `<div class="best-row-block">
     <div class="best-row-head"><h2 class="section-heading" style="margin:0;">Vistos recientemente</h2></div>
+    <div class="best-row">${items.map(p=>renderMiniCard(p,{})).join('')}</div>
+  </div>`;
+}
+/* Ideas para regalar: productos reales marcados "Para regalar" en el admin, con existencia y foto.
+   Primero los que Ale puso como destacados, luego el resto en el orden del día. Con menos de 4 no sale. */
+// Un regalo se ve bien en la portada si no es explícito ni demasiado barato: fuera dildos, anal,
+// masturbadores, bondage, anillos, condones y retardantes, y nada de menos de $150.
+const GIFT_SKIP_CATS = ['Dildos y arneses','Anal','Masturbadores','Bondage','Anillos y fundas','Condones y cuidado'];
+const GIFT_SKIP_NAME = /dildo|anal|pene|vagina|masturbad|arn[eé]s|plug|retard|desensibiliz|semen|bomba/i;
+function giftLooksFriendly(p){ return !productCats(p).some(c=>GIFT_SKIP_CATS.includes(c)) && !GIFT_SKIP_NAME.test(p.name||''); }
+function giftFriendly(p){ return (Number(p.price)||0) >= 150 && giftLooksFriendly(p); }
+
+/* ============== BLOQUE DE TEMPORADA (nov 2026) ==============
+   Ej. "Regalos para intercambio · Todo por menos de $300". Se prende, se apaga y se edita en el
+   admin (Diseño → Bloque de temporada), sin tocar código; puede apagarse solo en una fecha. Muestra
+   productos reales con existencia y foto dentro del rango de precio, sin lo explícito: primero las
+   tarjetas de regalo que entren en el precio, luego los favoritos y el resto en el orden del día. */
+function seasonCfg(){
+  const b = state.settings.seasonBlock || {};
+  if(!b.on) return null;
+  if(b.until){ const end = new Date(b.until+'T23:59:59'); if(!isNaN(end) && Date.now() > end.getTime()) return null; }
+  const max = Number(b.max)||300, min = (b.min==null || b.min==='') ? 100 : Math.max(0, Number(b.min)||0);
+  return { title: String(b.title||'Regalos para intercambio').trim(), sub: String(b.sub||'').trim() || `Todo por menos de ${money(max)}`, max, min };
+}
+function seasonItems(c){
+  const feat = featuredPidSet();
+  const isCard = p=>productCats(p).includes('Tarjetas de regalo');
+  return dailyShuffledProducts().filter(p=>p.stock>0 && !p.hidden && (p.images||[]).length && !p.isMysteryBox
+      && Number(p.price)>=c.min && Number(p.price)<=c.max && giftLooksFriendly(p))
+    .map((p,i)=>({p,i})).sort((a,b)=>(isCard(b.p)-isCard(a.p)) || (feat.has(b.p.id)-feat.has(a.p.id)) || a.i-b.i).map(x=>x.p);
+}
+function seeSeasonAll(){
+  const c = seasonCfg(); if(!c) return;
+  goToCatalog('Todos'); state.activeSeason = true; render(); requestAnimationFrame(()=>scrollToId('catalogo'));
+}
+function seasonGiftArt(){
+  return `<svg class="sz-art" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+    <rect x="22" y="50" width="76" height="56" rx="8" fill="#F6A030"/><rect x="16" y="38" width="88" height="20" rx="6" fill="#ED7578"/>
+    <rect x="54" y="38" width="12" height="68" fill="#fff" opacity=".9"/>
+    <path d="M60 38c-10-16-28-18-30-8-2 9 16 10 30 8Zm0 0c10-16 28-18 30-8 2 9-16 10-30 8Z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+    <circle cx="14" cy="22" r="3" fill="#F6A030"/><circle cx="104" cy="18" r="2.5" fill="#fff"/><circle cx="110" cy="70" r="2" fill="#ED7578"/></svg>`;
+}
+function renderSeasonBlock(){
+  const c = seasonCfg(); if(!c || !homeIsClean()) return '';
+  const items = seasonItems(c).slice(0,12);
+  if(items.length<3) return '';
+  return `<section class="sz-block" id="temporada" aria-label="${escHtml(c.title)}">
+    <div class="sz-head">
+      ${seasonGiftArt()}
+      <div class="sz-txt"><h2 class="sz-title">${escHtml(c.title)}</h2><div class="sz-sub">${escHtml(c.sub)}</div></div>
+    </div>
+    <div class="best-row sz-row">${items.map(p=>renderMiniCard(p,{})).join('')}</div>
+    <button class="sz-all" onclick="seeSeasonAll()">Ver todos los de menos de ${money(c.max)} ${icon('chevron-right',15)}</button>
+  </section>`;
+}
+function giftNeed(){ return (state.settings.needs||DEFAULT_NEEDS).find(n=>/regal/i.test(n.label||'')); }
+function renderGiftRow(){
+  if(!homeIsClean()) return '';
+  const need = giftNeed(); if(!need) return '';
+  const feat = featuredPidSet();
+  const items = dailyShuffledProducts().filter(p=>p.stock>0 && (p.images||[]).length && (p.needs||[]).includes(need.key) && giftFriendly(p))
+    .map((p,i)=>({p,i})).sort((a,b)=>(feat.has(b.p.id)-feat.has(a.p.id)) || a.i-b.i).map(x=>x.p).slice(0,10);
+  if(items.length<4) return '';
+  return `<div class="best-row-block" id="regalos">
+    <div class="best-row-head"><h2 class="section-heading" style="margin:0;">Ideas para regalar</h2><button class="best-row-all" onclick="filterByNeed('${need.key}')">Ver todas</button></div>
     <div class="best-row">${items.map(p=>renderMiniCard(p,{})).join('')}</div>
   </div>`;
 }
@@ -4296,17 +4537,38 @@ function renderPriceFilterDrawer(){
 }
 
 /* ============== CATÁLOGO COMPLETO ============== */
+/* Portada limpia (nov 2026): sin ningún filtro, la portada ya no dibuja los 529 productos; muestra
+   secciones elegidas (más vendidos, categorías, novedades, regalos) y este botón. El catálogo
+   completo aparece al tocar "Ver catálogo", una categoría, "¿Para quién es?" o al buscar. */
+function homeIsClean(){
+  return !state.showAllCatalog && !state.activeSeason && !state.activeBestSellers && !state.searchQuery.trim() && !state.activeNeed
+    && !(state.activeCat && state.activeCat!=='Todos') && !priceFilterActive();
+}
+function renderCatalogCta(){
+  const n = state.products.length;
+  return `<div id="catalogo" class="cat-cta">
+    <div class="cat-cta-t">¿Quieres ver todo?</div>
+    <div class="cat-cta-s">${n} productos, con filtros por precio y categoría.</div>
+    <button class="cat-cta-btn" onclick="goToCatalog('Todos')">Ver catálogo completo ${icon('chevron-right',16)}</button>
+  </div>`;
+}
 function renderGridSection(){
+  if(homeIsClean()) return renderCatalogCta();
   let filtered = dailyShuffledProducts();
   let heading = 'Catálogo completo';
   let showClearBtn = false;
   let similarMode = false;
   let emptyMsg = `No encontramos productos que coincidan. Prueba con otra búsqueda o <a style="color:var(--primary);font-weight:700;cursor:pointer;" onclick="openQuiz()">haz el quiz y encuentra tu producto ideal</a>.`;
-  if(state.activeBestSellers){
+  const seasonC = state.activeSeason ? seasonCfg() : null;
+  if(seasonC){
+    filtered = seasonItems(seasonC);
+    heading = escHtml(seasonC.title);
+    emptyMsg = `Por ahora no hay regalos en ese precio. <a style="color:var(--primary);font-weight:700;cursor:pointer;" onclick="goToCatalog('Todos')">Mira todo el catálogo</a>.`;
+  } else if(state.activeBestSellers){
     const manualIds = featuredRefsValid();
     const idsList = manualIds.length ? manualIds : (state.settings.bestSellerProductIds||[]);
     filtered = idsList.map(id=>refResolve(id)).filter(Boolean);
-    heading = 'Más vendidos';
+    heading = 'Nuestros favoritos';
     showClearBtn = true;
     emptyMsg = `Todavía no tenemos suficientes ventas para armar esta lista. Mientras tanto, <a style="color:var(--primary);font-weight:700;" onclick="goToCatalog('Todos')">conoce el catálogo completo</a>.`;
   } else if(state.searchQuery.trim()){
@@ -4349,7 +4611,7 @@ function renderGridSection(){
   const hasMore = filtered.length > shown.length;
   // Cuando hay cualquier filtro (quiz, categoría, "para quién", precio, búsqueda, más vendidos), se
   // dice cuántos se ven de cuántos hay y cómo volver a todo el catálogo.
-  const narrowed = state.activeBestSellers || state.searchQuery.trim() || state.activeNeed || (state.activeCat && state.activeCat!=='Todos') || priceFilterActive();
+  const narrowed = !!seasonC || state.activeBestSellers || state.searchQuery.trim() || state.activeNeed || (state.activeCat && state.activeCat!=='Todos') || priceFilterActive();
   const total = state.products.length;
   const filterBar = narrowed && !similarMode && filtered.length && filtered.length < total
     ? `<div class="filter-scope">${icon('grid',14)} <span>Estás viendo <b>${filtered.length} de ${total}</b> productos.</span> <button onclick="clearAllCatalogFilters()">Ver todo el catálogo</button></div>` : '';
@@ -4479,8 +4741,7 @@ function renderProductBadges(p, ctx){
   return candidates.sort((a,b)=>a.priority-b.priority).slice(0,2).map(c=>c.html).join('');
 }
 function renderProductCard(p, forceBest){
-  const isBest = forceBest || featuredPidSet().has(p.id);
-  const isGenericDesc = p.desc && /^Compra en línea .+ por \$[\d.,]+\.? Haz tu pedido y paga en línea\.?$/i.test(p.desc.trim());
+  const isBest = realBestSellerSet().has(p.id);
   const hasVariants = p.variantGroups && p.variantGroups.length>0;
   const hasPromo = !!productDisplayPrice(p).was;
   const tier = activeWholesaleTier();
@@ -4500,7 +4761,7 @@ function renderProductCard(p, forceBest){
         </div>
         <div class="card-body">
           <h3 class="card-name"><a class="card-link" href="?producto=${p.id}" onclick="event.preventDefault()">${p.name}</a></h3>
-          ${p.desc && !isGenericDesc ? `<div class="card-desc">${p.desc}</div>` : ''}
+          ${p.shortLine ? `<div class="card-short">${escHtml(p.shortLine)}</div>` : ''}
           <div class="card-price">${priceHtml(p,12)}</div>
           ${savingsLabel(p) ? `<div class="card-save">${savingsLabel(p)}</div>` : ''}
           ${isKioskMode() ? '' : cardAction(p,'card')}
@@ -4573,7 +4834,7 @@ function renderDiscretionSection(){
         <div class="discretion-item"><span class="ic">${icon('package',20)}</span>Empaque sin marcas</div>
         <div class="discretion-item"><span class="ic">${icon('banknote',20)}</span>Pagas al recibir</div>
         <div class="discretion-item"><span class="ic">${icon('home',20)}</span>Directo a tu puerta</div>
-        <div class="discretion-item"><span class="ic">${icon('message-circle',20)}</span>Atención discreta por WhatsApp</div>
+        <div class="discretion-item"><span class="ic">${icon('message-circle',20)}</span>Confirmamos por WhatsApp</div>
       </div>
     </div>
   </div>`;
@@ -4612,7 +4873,7 @@ function renderFooterSection(){
       <div class="foot-col">
         <h4>La Casa de los Placeres</h4>
         ${L('Explorar catálogo',"goToCatalog('Todos')")}
-        ${L('Más vendidos','goToFeatured()')}
+        ${L('Nuestros favoritos','goToFeatured()')}
         ${newArrivals().length>=4 ? L('Novedades',"goSection('novedades')") : ''}
         ${giftCat ? L('Tarjetas de regalo',`goToCatalog('${giftCat.replace(/'/g,"\\'")}')`) : ''}
       </div>
@@ -4905,7 +5166,7 @@ function renderCartDrawer(){
     ${drawerHead('Tu carrito','bag', cartCount() ? `${cartCount()} artículo${cartCount()===1?'':'s'} · pagas al recibir` : '', 'closeCartDrawer()', 'Cerrar carrito')}
     <div class="drawer-body">
       ${tier ? renderWholesaleBanner(tier) : ''}
-      ${entries.length===0 ? `<div class="dw-empty" style="padding-bottom:6px;"><div class="dw-empty-ic">${icon('bag',28)}</div><h3>Tu carrito está vacío</h3><p>Agrega lo que te guste; pagas hasta que lo recibes.</p></div>${isKioskMode() ? '' : `<div class="rel-block"><h3 class="rel-title">Lo más vendido</h3><div class="rel-grid">${popularProducts(4).map(x=>renderMiniCard(x,{close:'cartOpen'})).join('')}</div></div>`}` :
+      ${entries.length===0 ? `<div class="dw-empty" style="padding-bottom:6px;"><div class="dw-empty-ic">${icon('bag',28)}</div><h3>Tu carrito está vacío</h3><p>Agrega lo que te guste; pagas hasta que lo recibes.</p></div>${isKioskMode() ? '' : `<div class="rel-block"><h3 class="rel-title">Nuestros favoritos</h3><div class="rel-grid">${popularProducts(4).map(x=>renderMiniCard(x,{close:'cartOpen'})).join('')}</div></div>`}` :
         entries.map(([key,qty])=>{const {p,v}=parseCartKey(key); if(!p) return state.fullCatalogLoaded ? '' : `<div class="cart-item cart-item-loading"><div class="cart-item-swatch"></div><div class="cart-item-info"><div class="cart-item-name">Cargando producto…</div><div class="cart-item-price">${qty} pza</div></div></div>`; const basePrice = variantUnitPrice(p, v); const price = couponDiscountedPrice(p, basePrice, v); const maxQ = itemStock(p, v); const atMax = qty>=maxQ; const nm = escHtml(p.name + (v?` (${variantLabel(v)})`:'')); return `
           <div class="cart-item">
             ${p.images&&p.images.length ? `<img class="cart-item-swatch" src="${thumbSrc(vImage(p,v)||p.images[0])}" alt="">` : `<div class="cart-item-swatch" style="background:${catColor(p.cat)}"></div>`}
@@ -5125,12 +5386,12 @@ function renderStore(){
     order.splice(insertPos, 0, defSection.key);
     knownKeys.add(defSection.key);
   });
-  const before = { grid: ['kits'] }; // fixed sections inserted right before a configurable one
+  const before = { grid: ['kits','newrow','giftrow'] }; // fixed sections inserted right before a configurable one
   // Orden pensado para vender: promesa + 2 botones → ofertas relámpago → para quién → lo más
   // vendido (prueba social) → categorías y catálogo → "¿no te decides?" (quiz) → confianza → pie.
   // La franja de 3 íconos (compra segura/empaque/pago) se quitó: ya lo dicen la barra de arriba y el hero.
-  const after = { hero: ['flash','needs','bestrow'], grid: ['newrow','recent','firsttime'], testimonials: ['discretion','faqfix'] };
-  const FIXED = { flash: renderFlashSection, trust: renderTrustBar, needs: renderNeedsSection, bestrow: renderBestRow, newrow: renderNewRow, recent: renderRecentRow, firsttime: renderFirstTimeSection, kits: renderKitsSection, discretion: renderDiscretionSection, faqfix: renderFaqSection };
+  const after = { hero: ['flash','needs','season','bestrow'], grid: ['recent'], testimonials: ['discretion','faqfix'] };
+  const FIXED = { flash: renderFlashSection, trust: renderTrustBar, needs: renderNeedsSection, bestrow: renderBestRow, newrow: renderNewRow, giftrow: renderGiftRow, season: renderSeasonBlock, recent: renderRecentRow, firsttime: renderFirstTimeSection, kits: renderKitsSection, discretion: renderDiscretionSection, faqfix: renderFaqSection };
 
   const searching = state.searchQuery.trim().length>0;
   let body = '';
@@ -5152,7 +5413,7 @@ function renderStore(){
   return `
   <a class="skip-link" href="#catalogo" onclick="event.preventDefault();scrollToId('catalogo');const g=document.getElementById('catalogo');if(g){g.setAttribute('tabindex','-1');g.focus({preventScroll:true});}">Saltar al catálogo</a>
   <div class="app">
-    <div class="topbar">${renderAnnounceBar()}${renderHeader()}${isKioskMode()?'':renderTrustTop()}</div>
+    <div class="topbar">${renderAnnounceBar()}${renderHeader()}</div>
     <div class="topbar-spacer" id="topbar-spacer"></div>
     ${state.settings.storePaused ? `<div class="note-box" style="margin:14px 20px 0;background:#F6DDE3;color:#7A2E45;font-weight:600;">${icon('alert-triangle',15)} ${state.settings.storePausedMessage || 'La tienda está en pausa temporalmente y no podemos tomar pedidos.'}</div>` : ''}
     ${state.loadError ? `<div class="load-error-box"><strong>No pudimos cargar el catálogo</strong><span>Parece que la conexión está lenta o se cortó.</span><button onclick="state.loadError=false;state.loaded=false;render();loadData()">Reintentar</button></div>` : ''}
@@ -5260,7 +5521,7 @@ function updateDocumentTitle(){
     const p = state.products.find(x=>x.id===state.detailProductId);
     if(p){ document.title = `${p.name} — ${storeName}`; return; }
   }
-  if(state.activeBestSellers){ document.title = `Más vendidos — ${storeName}`; return; }
+  if(state.activeBestSellers){ document.title = `Nuestros favoritos — ${storeName}`; return; }
   if(state.activeCat && state.activeCat!=='Todos'){ document.title = `${state.activeCat} — ${storeName}`; return; }
   document.title = DEFAULT_PAGE_TITLE;
 }
@@ -5303,14 +5564,18 @@ window.addEventListener('resize', adjustTopbarSpacer);
    solo agrega movimiento a las mismas filas que ya existían. Como toda la página se
    vuelve a dibujar con cada render(), esto busca los elementos en el DOM en cada cuadro
    en vez de guardar una referencia fija, así sigue funcionando después de cualquier click. */
-// Las filas ya no se mueven solas: el movimiento dejaba la primera opción cortada a la izquierda.
-// Que hay más se indica con el desvanecido del borde derecho y "Desliza ›".
-const AUTOSCROLL_SELECTORS = [];
+// Nov 2026: vuelven a moverse solas ("¿Para quién es?", "Lo más vendido" y categorías). Antes se
+// habían apagado porque la primera opción quedaba cortada a la izquierda; ahora cada fila espera
+// quieta unos segundos al aparecer y al llegar a cada orilla, así la primera opción siempre se ve
+// completa antes de que empiece a moverse.
+const AUTOSCROLL_SELECTORS = ['.hx-needs-row', '#destacados .best-row', '.cat-tiles', '.sz-row'];
+const AUTOSCROLL_START_WAIT = 2500, AUTOSCROLL_EDGE_WAIT = 1800;
+const autoScrollSeen = new WeakSet();
 const autoScrollDir = {};
 const autoScrollFrac = {}; // resto (menor a 1px) que un movimiento tan lento deja pendiente entre cuadros
 const autoScrollPausedUntil = {};
 function pauseAutoScrollFor(target){
-  AUTOSCROLL_SELECTORS.forEach(sel=>{ if(target.closest && target.closest(sel)) autoScrollPausedUntil[sel] = Date.now() + 4000; });
+  AUTOSCROLL_SELECTORS.forEach(sel=>{ const row = target.closest && target.closest(sel); if(row){ autoScrollPausedUntil[sel] = Date.now() + 5000; row.style.scrollSnapType = ''; } });
 }
 document.addEventListener('pointerdown', (e)=>pauseAutoScrollFor(e.target), {passive:true});
 document.addEventListener('wheel', (e)=>pauseAutoScrollFor(e.target), {passive:true});
@@ -5325,7 +5590,13 @@ function autoScrollTick(ts){
       if(!el) return;
       const maxScroll = el.scrollWidth - el.clientWidth;
       if(maxScroll<=4) return; // no hay nada que deslizar
+      // Fila recién dibujada (al entrar o después de cualquier render): espera quieta en el inicio.
+      if(!autoScrollSeen.has(el)){ autoScrollSeen.add(el); autoScrollDir[sel] = 1; autoScrollFrac[sel] = 0;
+        autoScrollPausedUntil[sel] = Math.max(autoScrollPausedUntil[sel]||0, Date.now() + AUTOSCROLL_START_WAIT); return; }
       if(autoScrollPausedUntil[sel] && Date.now() < autoScrollPausedUntil[sel]) return;
+      // El "imán" de las tarjetas (scroll-snap) regresaría la fila a su lugar en cada cuadro y no la
+      // dejaría avanzar: se apaga mientras se mueve sola y vuelve en cuanto la persona la toca.
+      if(el.style.scrollSnapType!=='none') el.style.scrollSnapType = 'none';
       const dir = autoScrollDir[sel] || 1;
       const speed = 22; // px/segundo, sutil pero visible
       // A esta velocidad el avance por cuadro es menor a 1px, y scrollLeft solo acepta
@@ -5337,8 +5608,8 @@ function autoScrollTick(ts){
       autoScrollFrac[sel] = frac - wholePixels;
       if(wholePixels!==0){
         let next = el.scrollLeft + wholePixels;
-        if(next >= maxScroll){ next = maxScroll; autoScrollDir[sel] = -1; autoScrollFrac[sel] = 0; }
-        else if(next <= 0){ next = 0; autoScrollDir[sel] = 1; autoScrollFrac[sel] = 0; }
+        if(next >= maxScroll){ next = maxScroll; autoScrollDir[sel] = -1; autoScrollFrac[sel] = 0; autoScrollPausedUntil[sel] = Date.now() + AUTOSCROLL_EDGE_WAIT; }
+        else if(next <= 0){ next = 0; autoScrollDir[sel] = 1; autoScrollFrac[sel] = 0; autoScrollPausedUntil[sel] = Date.now() + AUTOSCROLL_EDGE_WAIT; }
         el.scrollLeft = next;
       }
     });
