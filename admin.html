@@ -2694,6 +2694,59 @@ const TAB_PERMISSION = {
 // Sincroniza (o revoca) el espejo en "staffPermissions" que usan las reglas de seguridad.
 // email/oldEmail siempre en minúsculas; revoke=true escribe todos los permisos en falso
 // en vez de borrar el documento (ver nota arriba de por qué no se borra).
+/* ============== CUENTAS PARA ENTRAR AL PANEL (nov 2026) ==============
+   Administradores y colaboradores necesitan una cuenta de Firebase con contraseña y el permiso
+   (claim admin/staff) que exigen las reglas. Antes la ficha de Usuarios no creaba nada de eso y la
+   persona no podía entrar. Ahora se hace aquí mismo a través de /api/usuarios (función de
+   Cloudflare con la llave de servicio): crea la cuenta, pone o quita el permiso y cierra sesiones.
+   Los cajeros siguen igual: solo PIN para el Punto de Venta, sin cuenta. */
+const LOGIN_ROLES = ['administrador','colaborador'];
+const isLoginRole = r => LOGIN_ROLES.includes(r);
+async function accountsApi(body){
+  let r, j = {};
+  try{
+    const tok = await auth.currentUser.getIdToken();
+    r = await fetch('/api/usuarios', {method:'POST', headers:{Authorization:'Bearer '+tok, 'Content-Type':'application/json'}, body:JSON.stringify(body)});
+    j = await r.json().catch(()=>({}));
+  }catch(e){ return {ok:false, mensaje:'Sin conexión con el servidor de cuentas. Revisa tu internet e intenta otra vez.'}; }
+  if(!r.ok || !j.ok) return Object.assign({}, j, {ok:false, mensaje: j.mensaje || ('El servidor de cuentas respondió con error ' + r.status + '.')});
+  return j;
+}
+async function loadAccountStatus(force){
+  if(!state.isAdmin || state.accountStatusLoading) return;
+  if(state.accountStatus && !force) return;
+  const emails = [...new Set(state.cashiers.filter(c=>isLoginRole(c.role) && c.email).map(c=>c.email.trim().toLowerCase()))];
+  state.accountStatusLoading = true;
+  const res = emails.length ? await accountsApi({accion:'estado', emails}) : {ok:true, cuentas:{}};
+  state.accountStatusLoading = false;
+  state.accountStatus = res.ok ? (res.cuentas||{}) : {};
+  state.accountApiError = res.ok ? '' : (res.mensaje || 'No se pudo revisar las cuentas.');
+  if(state.adminTab==='cajeros') render();
+}
+function accountBadge(c){
+  if(!isLoginRole(c.role)) return '';
+  const b = (bg, fg, t) => `<span class="status-badge" style="background:${bg};color:${fg};">${t}</span>`;
+  const myEmail = ((state.user&&state.user.email)||'').trim().toLowerCase();
+  const key = (c.email||'').trim().toLowerCase();
+  if(!key) return b('var(--rose)','#fff','Falta su correo: no puede entrar');
+  if(key===myEmail) return b('var(--green-ink,#3F6B12)','#fff','Eres tú');
+  const st = state.accountStatus && state.accountStatus[key];
+  if(!st) return '';
+  if(!st.existe) return b('var(--rose)','#fff','Sin cuenta: edítalo y ponle contraseña');
+  if(st.acceso==='ninguno') return b('var(--rose)','#fff','Sin permiso para entrar');
+  if(st.acceso!==c.role) return b('var(--amber)','#2B1620','Permiso distinto: ábrelo y guarda');
+  if(!st.codigo) return b('var(--amber)','#2B1620','Puede entrar · falta activar su código');
+  return b('var(--green-ink,#3F6B12)','#fff','Puede entrar');
+}
+function genTempPassword(){
+  const words = ['Casa','Luna','Rosa','Sol','Mar','Coral','Jade','Miel','Nube','Lila'];
+  const a = new Uint32Array(3); crypto.getRandomValues(a);
+  return words[a[0]%words.length] + '-' + String(1000 + a[1]%9000) + '-' + words[a[2]%words.length].toLowerCase();
+}
+function fillTempPassword(){
+  const el = document.getElementById('cash-pass'); if(!el) return;
+  el.value = genTempPassword(); state.cashierModal.pass = el.value; el.focus(); el.select();
+}
 async function syncStaffPermissions(email, permissions, oldEmail){
   const clean = (email||'').trim().toLowerCase();
   const oldClean = (oldEmail||'').trim().toLowerCase();
@@ -6112,47 +6165,72 @@ async function saveCashierForm(btn){
   const email = document.getElementById('cash-email').value.trim();
   const role = document.getElementById('cash-role').value;
   const pin = document.getElementById('cash-pin').value.trim();
+  const passEl = document.getElementById('cash-pass');
+  const pass = passEl ? passEl.value.trim() : '';
   if(!name){ showToast('Ponle un nombre'); return; }
   const prevForPin = state.cashierModal.id ? state.cashiers.find(c=>c.id===state.cashierModal.id) : null;
   if(role==='cajero' && !pin && !(prevForPin && (prevForPin.pinHash||prevForPin.pin))){ showToast('Los cajeros necesitan un PIN para el Punto de Venta'); return; }
   if(pin && !/^\d{4,6}$/.test(pin)){ showToast('El PIN debe tener de 4 a 6 números'); return; }
-  if(role==='colaborador' && !email){ showToast('Los colaboradores necesitan el correo con el que van a iniciar sesión'); return; }
-  if(role==='colaborador' && (state.user.email||'').trim().toLowerCase()===email.trim().toLowerCase()){ showToast('No puedes usar tu propio correo — te quedarías sin acceso completo'); return; }
   const emailKey = email.trim().toLowerCase();
+  const myEmail = ((state.user&&state.user.email)||'').trim().toLowerCase();
+  const isMe = !!emailKey && emailKey===myEmail;
+  if(isLoginRole(role) && !email){ showToast('Escribe el correo con el que va a iniciar sesión'); return; }
+  if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ showToast('El correo no es válido'); return; }
+  if(isMe && role!=='administrador'){ showToast('No puedes quitarte tu propio acceso de administrador'); return; }
+  if(isLoginRole(role) && !isMe && pass && pass.length<8){ showToast('La contraseña debe tener al menos 8 caracteres'); return; }
   if(emailKey && state.cashiers.some(x=>x.id!==state.cashierModal.id && (x.email||'').trim().toLowerCase()===emailKey)){ showToast('Ya hay otro usuario con ese correo'); return; }
   const notify = state.cashierModal.notify || {};
   const permissions = role==='colaborador' ? (state.cashierModal.permissions||{}) : {};
   const existing = state.cashierModal.id ? state.cashiers.find(c=>c.id===state.cashierModal.id) : null;
   const oldEmail = existing ? existing.email : null;
+  const oldKey = (oldEmail||'').trim().toLowerCase();
+  const hadLogin = !!(existing && isLoginRole(existing.role) && oldKey && oldKey!==myEmail);
   const pinEff = pin || (existing && !existing.pinHash ? (existing.pin||'') : '');
   const c = existing ? {...existing, name, email, role, pin:pinEff, notify, permissions} : {name, email, role, pin:pinEff, notify, permissions, active:true};
   state.savingCashier = true;
   const btnText = btn ? btn.textContent : '';
   if(btn){ btn.disabled = true; btn.textContent = 'Guardando…'; }
-  let permsOk = true;
+  const fail = msg => { showToast(msg); if(btn){ btn.disabled = false; btn.textContent = btnText; } state.savingCashier = false; };
+  let permsOk = true, created = false, warn = '';
   try{
-  await saveCashierDoc(c);
-  // El acceso real siempre lo decide "staffPermissions", no la lista de cajeros: si el
-  // rol dejó de ser "colaborador" o se cambió el correo, hay que revocar el correo anterior.
-  permsOk = await syncStaffPermissions(role==='colaborador' ? email : '', role==='colaborador' ? permissions : {}, oldEmail);
-  if(!existing){
-    logAdminAction('alta_personal', 'persona', name, role==='colaborador' ? `Colaborador · ${email}` : 'Cajero');
-  }else if(role==='colaborador'){
-    const changed = permissionsDiffSummary(existing.permissions||{}, permissions);
-    if(changed) logAdminAction('cambio_permisos', 'persona', name, changed);
-  }
-  if(!existing) state.cashiers.push(c);
-  else{ Object.assign(existing, c); delete existing.pin; }
-  if(state.user && (state.user.email||'').trim().toLowerCase()===(email||'').trim().toLowerCase()) computeMyPermissions();
+    // 1) La cuenta real para entrar (antes que la ficha: si falla, no queda una ficha que "parece" lista).
+    if(isLoginRole(role) && !isMe && c.active!==false){
+      const res = await accountsApi({accion:'guardar', email:emailKey, nombre:name, rol:role, contrasena:pass});
+      if(!res.ok){ fail(res.mensaje); return; }
+      created = !!res.creada;
+      state.accountStatus = Object.assign({}, state.accountStatus||{}, {[emailKey]: Object.assign({}, (state.accountStatus||{})[emailKey]||{}, {existe:true, acceso:role})});
+    }
+    // 2) Si antes entraba con otro correo, o ya no es un rol con cuenta, se le quita el acceso viejo.
+    if(hadLogin && (!isLoginRole(role) || oldKey!==emailKey)){
+      const r2 = await accountsApi({accion:'quitar', email:oldKey});
+      if(!r2.ok) warn = ' Ojo: no se pudo quitar el acceso del correo anterior (' + r2.mensaje + ')';
+    }
+    await saveCashierDoc(c);
+    // El permiso fino de colaborador vive en "staffPermissions"; si dejó de ser colaborador o cambió
+    // de correo, se revoca el anterior.
+    permsOk = await syncStaffPermissions(role==='colaborador' ? email : '', role==='colaborador' ? permissions : {}, oldEmail);
+    if(!existing){
+      logAdminAction('alta_personal', 'persona', name, role==='colaborador' ? `Colaborador · ${email}` : role==='administrador' ? `Administrador · ${email}` : 'Cajero');
+    }else if(role==='colaborador'){
+      const changed = permissionsDiffSummary(existing.permissions||{}, permissions);
+      if(changed) logAdminAction('cambio_permisos', 'persona', name, changed);
+    }
+    if(existing && existing.role!==role) logAdminAction('cambio_permisos', 'persona', name, `Rol: ${existing.role||'cajero'}→${role}`);
+    if(!existing) state.cashiers.push(c);
+    else{ Object.assign(existing, c); delete existing.pin; }
+    if(myEmail===emailKey) computeMyPermissions();
   }catch(e){
     console.error(e);
-    showToast('No se pudo guardar el usuario: ' + fsErrMsg(e));
-    if(btn){ btn.disabled = false; btn.textContent = btnText; }
+    fail('No se pudo guardar el usuario: ' + fsErrMsg(e));
     return;
   }finally{ state.savingCashier = false; }
   state.cashierModal=null;
-  showToast(permsOk ? 'Guardado' : 'Se guardó el usuario, pero no sus permisos. Vuelve a abrirlo y guarda otra vez.');
+  if(!permsOk) showToast('Se guardó el usuario, pero no sus permisos. Vuelve a abrirlo y guarda otra vez.');
+  else if(created) showToast(`Cuenta creada. ${name} ya puede entrar con su correo y la contraseña; la primera vez activará su código de 6 dígitos.` + warn);
+  else if(isLoginRole(role) && pass && !isMe) showToast('Guardado. La contraseña nueva ya funciona y se cerraron sus sesiones abiertas.' + warn);
+  else showToast('Guardado' + warn);
   render();
+  loadAccountStatus(true);
 }
 function permissionsDiffSummary(oldPerms, newPerms){
   const changes = [];
@@ -6165,6 +6243,13 @@ function permissionsDiffSummary(oldPerms, newPerms){
 async function toggleCashierActive(id){
   const c = state.cashiers.find(x=>x.id===id); if(!c) return;
   const next = !c.active;
+  const key = (c.email||'').trim().toLowerCase(), myEmail = ((state.user&&state.user.email)||'').trim().toLowerCase();
+  if(key && key===myEmail && !next){ showToast('No puedes desactivarte a ti misma'); return; }
+  // Pausar a alguien con cuenta le quita el permiso real y cierra sus sesiones; reactivarlo se lo regresa.
+  if(isLoginRole(c.role) && key && key!==myEmail){
+    const res = await accountsApi(next ? {accion:'guardar', email:key, nombre:c.name, rol:c.role} : {accion:'quitar', email:key});
+    if(!res.ok){ showToast((next?'No se pudo reactivar: ':'No se pudo pausar: ') + res.mensaje); return; }
+  }
   try{ await saveCashierDoc({...c, active:next}); }
   catch(e){ console.error(e); showToast('No se pudo cambiar: ' + fsErrMsg(e)); return; }
   c.active = next;
@@ -6176,12 +6261,19 @@ async function toggleCashierActive(id){
 }
 async function deleteCashier(id){
   const c = state.cashiers.find(x=>x.id===id);
+  const key = c ? (c.email||'').trim().toLowerCase() : '', myEmail = ((state.user&&state.user.email)||'').trim().toLowerCase();
+  if(key && key===myEmail){ showToast('No puedes eliminar tu propio usuario'); return; }
+  if(c && isLoginRole(c.role) && key){
+    const res = await accountsApi({accion:'quitar', email:key});
+    if(!res.ok){ showToast('No se pudo quitar su acceso, así que no lo eliminé: ' + res.mensaje); return; }
+  }
   try{
     await deleteCashierDoc(id);
     // Igual que al desactivar: si era colaborador, hay que revocarle el acceso real,
     // no solo quitarlo de esta lista.
     if(c && c.role==='colaborador' && c.email) await syncStaffPermissions('', {}, c.email);
     if(c) logAdminAction('eliminacion_personal', 'persona', c.name);
+    if(state.accountStatus && key) delete state.accountStatus[key];
     state.cashiers = state.cashiers.filter(c=>c.id!==id);
     showToast('Eliminado'); render();
   }catch(e){ console.error(e); showToast('No se pudo eliminar: ' + (e.message||'error desconocido')); }
@@ -10504,7 +10596,8 @@ function renderCajeros(){
         <button class="btn-add-new" onclick="state.cashierModal={role:'cajero',notify:{},permissions:{}};render()">+ Nuevo usuario</button>
       </div>
     </div>
-    <div class="note-box intro-note" title="Toca para leer completo" onclick="this.classList.toggle('open')" style="margin-bottom:14px;">Cajeros (Punto de Venta con PIN), colaboradores con acceso limitado al panel y quién recibe qué avisos. La cuenta de acceso de administradores y colaboradores se crea en la consola de Firebase; aquí defines qué pueden ver y hacer.</div>
+    <div class="note-box intro-note" title="Toca para leer completo" onclick="this.classList.toggle('open')" style="margin-bottom:14px;">Cajeros (Punto de Venta con PIN), colaboradores con acceso limitado al panel, administradores y quién recibe qué avisos. Al guardar un administrador o colaborador se crea su cuenta para entrar con la contraseña que le pongas; la primera vez activa su código de 6 dígitos.</div>
+    ${(loadAccountStatus(), state.accountApiError) ? `<div class="note-box" style="margin-bottom:14px;background:#FDECEF;color:#7A2E45;">${icon('alert-triangle',14)} ${escDescHtml(state.accountApiError)} <button class="btn-tertiary" onclick="state.accountStatus=null;loadAccountStatus(true)">Reintentar</button></div>` : ''}
     ${state.cashiers.length===0 ? `<div class="empty-state">Aún no has agregado a nadie.</div>` :
       state.cashiers.map(c=>`
         <div class="list-row" style="${c.active?'':'opacity:.6;'}">
@@ -10514,6 +10607,7 @@ function renderCajeros(){
             <div class="row-sub">${escDescHtml(c.email||'Sin email')} · PIN: ${(c.pinHash||c.pin)?'configurado':'—'}</div>
             <div class="cust-tags">
               <span class="status-badge" style="background:var(--primary);">${ROLE_LABEL[c.role]||'Cajero'}</span>
+              ${c.active ? accountBadge(c) : ''}
               ${c.role==='colaborador' ? PERMISSION_DEFS.filter(p=>c.permissions&&c.permissions[p.key]).map(p=>`<span class="status-badge" style="background:var(--teal);color:#2B1620;">${p.label.split(' (')[0]}</span>`).join('') : ''}
               ${Object.entries(c.notify||{}).filter(([,v])=>v).map(([k])=>`<span class="status-badge" style="background:var(--amber);color:#2B1620;">${NOTIF_LABEL[k]||k}</span>`).join('')}
             </div>
@@ -10563,6 +10657,11 @@ function renderCashierModal(){
   const c = state.cashierModal;
   const NOTIF_OPTIONS = [{key:'ventas',label:'Ventas nuevas (Punto de Venta)'},{key:'pedidos',label:'Pedidos nuevos (tienda online)'},{key:'stockBajo',label:'Alertas de stock bajo'}];
   const isColaborador = c.role==='colaborador';
+  const isLogin = isLoginRole(c.role);
+  const myEmail = ((state.user&&state.user.email)||'').trim().toLowerCase();
+  const isMe = !!c.email && c.email.trim().toLowerCase()===myEmail;
+  const acct = c.email && state.accountStatus ? state.accountStatus[c.email.trim().toLowerCase()] : null;
+  const hasAccount = !!(acct && acct.existe);
   const sw = (checked, onchange, label)=>`
     <label class="pm-switch" style="margin-top:8px;">
       <span class="pm-switch-txt">${label}</span>
@@ -10571,12 +10670,21 @@ function renderCashierModal(){
   const secPerson = pmSection('cash_persona','Datos del usuario',{icon:'user', body:`
       <div class="form-field"><label>Nombre</label><input id="cash-name" value="${c.name||''}" oninput="state.cashierModal.name=this.value"></div>
       <div class="two-col">
-        <div class="form-field"><label>Email ${isColaborador?'(con el que inicia sesión)':'(opcional)'}</label><input id="cash-email" type="email" value="${c.email||''}" oninput="state.cashierModal.email=this.value"></div>
-        <div class="form-field"><label>PIN del Punto de Venta</label><input id="cash-pin" inputmode="numeric" maxlength="6" placeholder="${(c.pinHash||c.pin)?'Vacío = conservar el actual':'4 a 6 dígitos'}" value="${c.pinHash ? (c.pin||'') : ''}" oninput="state.cashierModal.pin=this.value"></div>
-      </div>`});
+        <div class="form-field"><label>Email ${isLogin?'(con el que inicia sesión) *':'(opcional)'}</label><input id="cash-email" type="email" autocomplete="off" value="${c.email||''}" oninput="state.cashierModal.email=this.value"></div>
+        <div class="form-field"><label>PIN del Punto de Venta${c.role==='cajero'?'':' (opcional)'}</label><input id="cash-pin" inputmode="numeric" maxlength="6" placeholder="${(c.pinHash||c.pin)?'Vacío = conservar el actual':'4 a 6 dígitos'}" value="${c.pinHash ? (c.pin||'') : ''}" oninput="state.cashierModal.pin=this.value"></div>
+      
+      ${isLogin && !isMe ? `<div class="form-field" style="margin-top:4px;">
+        <label>Contraseña para entrar al panel ${hasAccount?'<small style="font-weight:500;">(vacío = no cambiarla)</small>':'*'}</label>
+        <div style="display:flex;gap:8px;">
+          <input id="cash-pass" type="text" autocomplete="new-password" spellcheck="false" style="flex:1;min-width:0;" placeholder="${hasAccount?'Escribe una nueva solo si quieres cambiarla':'Mínimo 8 caracteres'}" value="${escDescHtml(c.pass||'')}" oninput="state.cashierModal.pass=this.value">
+          <button type="button" class="btn-tertiary" onclick="fillTempPassword()">Generar</button>
+        </div>
+        <div class="panel-sub" style="margin:6px 0 0;">Compártela en persona. La primera vez que entre le pedirá activar su código de 6 dígitos con una app como Google Authenticator.</div>
+      </div>` : ''}
+      ${isMe ? `<div class="note-box" style="margin-top:4px;">Este usuario eres tú. Tu contraseña y tu código se manejan desde tu propia cuenta.</div>` : ''}</div>`});
   const secAccess = pmSection('cash_acceso','Acceso',{icon:'shield', hint:'Qué puede hacer esta persona', body:`
       <div class="form-field" style="margin-bottom:0;"><label>Tipo de usuario</label>
-        <select id="cash-role" onchange="setCashierRole(this.value)">
+        <select id="cash-role" onchange="setCashierRole(this.value)" ${isMe?'disabled title="No puedes cambiar tu propio rol"':''}>
           <option value="cajero" ${c.role!=='administrador'&&c.role!=='colaborador'?'selected':''}>Cajero (solo Punto de Venta)</option>
           <option value="colaborador" ${c.role==='colaborador'?'selected':''}>Colaborador (acceso limitado y personalizable al panel)</option>
           <option value="administrador" ${c.role==='administrador'?'selected':''}>Administrador (acceso total al panel)</option>
@@ -10589,8 +10697,10 @@ function renderCashierModal(){
       </div>
       <div class="note-box" style="margin:12px 0 0;">
         Un colaborador nunca puede administrar Usuarios ni darse permisos a sí mismo.<br><br>
-        Antes de que pueda entrar, crea su cuenta en la consola de Firebase (Authentication → Add user) con este mismo correo — aquí solo defines qué puede ver y hacer, no se crea la cuenta.
-      </div>` : ''}`});
+        Al guardar se crea (o actualiza) su cuenta para entrar con su correo y la contraseña de arriba.
+      </div>` : ''}
+      ${c.role==='administrador' ? `<div class="note-box" style="margin:12px 0 0;">Un administrador ve y cambia todo el panel, igual que tú, incluidos Usuarios. Al guardar se crea su cuenta para entrar con su correo y la contraseña de arriba.</div>` : ''}
+      ${c.role!=='administrador' && c.role!=='colaborador' ? `<div class="note-box" style="margin:12px 0 0;">Un cajero no entra al panel: solo usa su PIN en el Punto de Venta.</div>` : ''}`});
   const secNotify = pmSection('cash_avisos','Notificaciones',{icon:'bell', collapsible:true, open:!!(c.notify&&Object.values(c.notify).some(Boolean)), badge:'Opcional', hint:'Qué avisos recibe esta persona', body:`
       ${NOTIF_OPTIONS.map(n=>sw(c.notify&&c.notify[n.key], `toggleCashierNotify('${n.key}',this.checked)`, n.label)).join('')}
       <div class="note-box" style="margin:12px 0 0;">Los avisos se envían por el robot de WhatsApp/Slack que configuramos aparte (se activa cuando retomes ese pendiente) — aquí solo defines quién debe recibir cuáles.</div>`});
