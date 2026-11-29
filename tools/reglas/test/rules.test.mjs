@@ -105,7 +105,9 @@ await t('colaborador lee su propio documento de permisos', getDoc(doc(colab,'sta
 await t('colaborador NO lee permisos de otro', getDoc(doc(colab,'staffPermissions/cajero@example.com')), false);
 await t('colaborador NO lista permisos', getDocs(collection(colab,'staffPermissions')), false);
 await t('colaborador NO cambia sus permisos', setDoc(doc(colab,'staffPermissions/colab@example.com'),{permissions:{config:true}}), false);
-await t('colaborador NO lee cajeros', getDocs(collection(colab,'cashiers')), false);
+await t('colaborador sin Caja NO lee cajeros', getDocs(collection(colab,'cashiers')), false);
+await t('colaborador con Caja lee cajeros (Punto de Venta)', getDocs(collection(vendedor,'cashiers')), true);
+await t('colaborador con Caja NO cambia cajeros', setDoc(doc(vendedor,'cashiers/x'),{name:'X'}), false);
 await t('equipo lee centros', getDocs(collection(colab,'distributionCenters')), true);
 await t('colaborador sin permiso NO crea centros', setDoc(doc(colab,'distributionCenters/x'),{name:'X'}), false);
 await t('anónimo NO lee centros', getDocs(collection(anon,'distributionCenters')), false);

@@ -113,7 +113,10 @@ service cloud.firestore {
     }
 
     match /cashiers/{docId} {
-      allow read, write: if isUnrestricted();
+      // Leer: también quien tiene permiso de Caja, para elegir cajera y validar su PIN en el
+      // Punto de Venta (los PIN se guardan solo como huella con sal). Escribir: solo admin.
+      allow read: if isUnrestricted() || hasPerm('caja');
+      allow write: if isUnrestricted();
     }
 
     match /staffPermissions/{docId} {
