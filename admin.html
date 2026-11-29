@@ -1012,6 +1012,9 @@ document.addEventListener('wheel', function(e){
 .audit-done{min-width:0;font-size:12.5px;font-weight:800;color:#3E7D10;white-space:nowrap;}
 .audit-done:empty{display:none;}
 .audit-list-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--surface);border-bottom:1px solid var(--border);font-size:12.5px;font-weight:600;color:var(--ink-soft);}
+.loc-sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;max-height:150px;overflow-y:auto;padding:8px;border:1px solid var(--border);border-radius:10px;background:var(--surface);box-shadow:0 10px 24px -14px rgba(0,0,0,.35);}
+.loc-sug[hidden]{display:none;}
+.loc-chip{border:1px solid #E3C9D8;background:#FBF4F8;color:#5C1F49;border-radius:999px;padding:6px 11px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;}
 .audit-next-btn{border:1px solid #993477;background:#fff;color:#993477;border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit;}
 </style>
 </head>
@@ -15383,7 +15386,7 @@ function auditCountControls(key, n){
 // No re-renderiza al guardar para que la fila no salte de lugar (la lista se ordena por ubicación).
 // Se guarda al salir del campo, con Enter o al elegir de la lista; lleva id para que un redibujado no borre lo escrito.
 function auditLocInput(p){
-  return `<div style="flex-basis:100%;display:flex;align-items:center;gap:6px;">${icon('map-pin',14)}<input list="audit-loc-list" id="audit-loc-${p.id}" data-audit-loc="${p.id}" aria-label="Ubicación en almacén de ${escapeHtmlAudit(p.name||'')}" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" onblur="setProductLocationAudit('${p.id}', this.value)" placeholder="Ubicación en almacén (ej. Estante B, repisa 3)" value="${escapeHtmlAudit(p.location||'')}" maxlength="80" style="flex:1;min-width:0;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-size:13px;" onchange="setProductLocationAudit('${p.id}', this.value)"></div>`;
+  return `<div style="flex-basis:100%;display:flex;align-items:center;gap:6px;">${icon('map-pin',14)}<div class="loc-wrap" style="flex:1;min-width:0;position:relative;"><input id="audit-loc-${p.id}" data-audit-loc="${p.id}" autocomplete="off" onfocus="locSugOpen(this)" oninput="locSugOpen(this)" aria-label="Ubicación en almacén de ${escapeHtmlAudit(p.name||'')}" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" onblur="locSugClose(this);setProductLocationAudit('${p.id}', this.value)" placeholder="Ubicación en almacén (ej. Estante B, repisa 3)" value="${escapeHtmlAudit(p.location||'')}" maxlength="80" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-size:13px;" onchange="setProductLocationAudit('${p.id}', this.value)"><div class="loc-sug" hidden></div></div></div>`;
 }
 async function setProductLocationAudit(id, v){
   const p = state.products.find(x=>x.id===id); if(!p) return;
@@ -15394,6 +15397,28 @@ async function setProductLocationAudit(id, v){
   try{ await db.collection('products').doc(id).update({location: v}); showToast(v ? 'Ubicación guardada' : 'Ubicación quitada'); logAdminAction('editar','producto',p.name,`Ubicación: "${old}" → "${v}" (auditoría)`, id); }
   catch(e){ console.error(e); p.location = old; showToast('No se pudo guardar la ubicación'); render(); }
 }
+/* Sugerencias de ubicación propias (29 nov 2026): la lista nativa del navegador (<datalist>) casi no
+   aparece en celular y en computadora solo con la flechita. Al tocar el campo se muestran las
+   ubicaciones ya usadas como botones; se filtran al escribir y al tocar una se llena el campo. */
+function locAll(){ return [...new Set(state.products.map(p=>(p.location||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es',{numeric:true})); }
+function locNorm(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+function locSugOpen(inp){
+  const box = inp.parentElement && inp.parentElement.querySelector('.loc-sug'); if(!box) return;
+  const q = locNorm(inp.value.trim());
+  const list = locAll().filter(l=> !q || locNorm(l).includes(q)).filter(l=>l!==inp.value.trim());
+  if(!list.length){ box.hidden = true; box.innerHTML=''; return; }
+  box.innerHTML = list.map(l=>`<button type="button" class="loc-chip" onmousedown="event.preventDefault()" onclick="locSugPick(this)">${escapeHtmlAudit(l)}</button>`).join('');
+  box.hidden = false;
+}
+function locSugPick(btn){
+  const box = btn.parentElement, inp = box.parentElement.querySelector('input'); if(!inp) return;
+  inp.value = btn.textContent;
+  inp.dispatchEvent(new Event('input', {bubbles:true}));
+  inp.dispatchEvent(new Event('change', {bubbles:true}));
+  box.hidden = true;
+  inp.blur();
+}
+function locSugClose(inp){ const box = inp.parentElement && inp.parentElement.querySelector('.loc-sug'); if(box) setTimeout(()=>{ box.hidden = true; }, 150); }
 function auditLocDatalist(){
   const set = [...new Set(state.products.map(p=>(p.location||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
   return `<datalist id="audit-loc-list">${set.map(l=>`<option value="${escapeHtmlAudit(l)}">`).join('')}</datalist>`;
@@ -15494,7 +15519,6 @@ function renderAuditContar(){
           <div class="audit-list" style="max-height:min(64vh,560px);overflow-y:auto;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;">
             <div class="audit-list-head"><span id="audit-progress">${(()=>{ let t=0,d=0; candidates.forEach(p=>{ (auditHasVars(p)?p.variants.map(v=>auditKey(p,v)):[p.id]).forEach(k=>{ t++; if(state.auditCounts[k]!==undefined) d++; }); }); return `${d} de ${t} contados en esta lista`; })()}</span>
               <button class="audit-next-btn" onmousedown="event.preventDefault()" onclick="auditGoNext((document.activeElement&&document.activeElement.classList.contains('audit-count-input'))?document.activeElement.id.slice(12):'', true)">Siguiente sin contar ↓</button></div>
-            ${auditLocDatalist()}
             ${candidates.map(p=>auditCandBlock(p, showSys)).join('')}
           </div>
           ${hasMore ? `<div style="text-align:center;margin-bottom:14px;"><button class="btn-outline" data-audit-more onclick="state.auditListLimit+=20;render()">Ver más productos</button></div>` : ''}
@@ -17708,7 +17732,7 @@ function renderProductModal(){
           </div>
         </div>
         <div class="form-field"><label>Ubicación en almacén</label>
-          <input id="pf-location" list="audit-loc-list" autocomplete="off" placeholder="Ej. Pasillo 2, Estante C" value="${escapeHtmlAudit(p.location||'')}" oninput="state.productModal.location=this.value">${auditLocDatalist()}
+          <div class="loc-wrap" style="position:relative;"><input id="pf-location" autocomplete="off" placeholder="Ej. Pasillo 2, Estante C" value="${escapeHtmlAudit(p.location||'')}" onfocus="locSugOpen(this)" onblur="locSugClose(this)" oninput="state.productModal.location=this.value;locSugOpen(this)"><div class="loc-sug" hidden></div></div>
         </div>
         <div class="form-field"><label>Proveedor</label>
           <select id="pf-supplier" onchange="state.productModal.supplierId=this.value">
