@@ -1502,6 +1502,7 @@ const DEFAULT_SETTINGS = {
     "¿Hay algo que podamos mejorar?",
   ],
   seasonCustomEvents: [], seasonHidden: [],
+  seasonBlock: {on:false, title:'Regalos para intercambio', sub:'', min:100, max:300, until:''},
   repurchaseProductIds: [], repurchaseDays: 45, repurchaseNotified: {},
   churnRiskDays: 60, churnRiskMinPurchases: 2, churnRiskNotified: {},
   storePaused: false, storePausedMessage: "Estamos en pausa temporalmente y no podemos tomar pedidos nuevos en este momento. ¡Vuelve pronto! Si ya tienes una duda, escríbenos por WhatsApp.",
@@ -2434,7 +2435,7 @@ const SETTINGS_FIELD_LABELS = {
   storeAddress:'Dirección de origen', deliveryWhatsapp:'WhatsApp del repartidor', slackWebhookUrl:'Webhook de notificaciones',
   shareTemplate:'Mensaje al compartir productos', shareTemplateMulti:'Mensaje al compartir varios productos', quickReplies:'Respuestas rápidas', shippingNote:'Nota de envío', localShippingCity:'Ciudad de envío local', localShippingCost:'Costo de envío local', checkoutReminderCategories:'Categorías de venta complementaria', checkoutReminderTitle:'Título de venta complementaria', checkoutReminderText:'Texto de venta complementaria', wholesaleTiers:'Precios de mayoreo', coupons:'Cupones', promotions:'Promociones',
   logoUrl:'Logo', salesGoalMonthly:'Meta de venta mensual', checkoutReminderProducts:'Productos sugeridos al pagar',
-  faqItems:'Preguntas frecuentes', seasonCustomEvents:'Temporadas personalizadas', seasonHidden:'Temporadas ocultas',
+  faqItems:'Preguntas frecuentes', seasonCustomEvents:'Temporadas personalizadas', seasonHidden:'Temporadas ocultas', seasonBlock:'Bloque de temporada',
   theme:'Apariencia (colores/tipografía)', deliverySurveyQuestions:'Preguntas de la encuesta post-entrega',
   repurchaseProductIds:'Productos de recordatorio de recompra', repurchaseDays:'Días para recordatorio de recompra',
   churnRiskDays:'Días para clientes en riesgo de fuga', churnRiskMinPurchases:'Compras mínimas para riesgo de fuga',
@@ -15485,6 +15486,7 @@ const DESIGN_SUBPANEL_GROUPS = [
     {key:"announce", icon:icon('bell'), label:"Barra de anuncio (horario y avisos)"},
     {key:"header", icon:icon('arrow-up'), label:"Encabezado"},
     {key:"hero", icon:icon('message-circle'), label:"Mensaje de bienvenida"},
+    {key:"season", icon:icon('calendar'), label:"Bloque de temporada (Navidad, intercambios…)"},
     {key:"categories", icon:icon('folder'), label:"Categorías principales"},
     {key:"promo", icon:icon('image'), label:"Banner promocional"},
     {key:"featured", icon:icon('star'), label:"Productos destacados"},
@@ -15563,15 +15565,74 @@ function sectionDrop(e, idx){
 }
 
 function renderDesignSubpanel(key){
-  const back = `<button class="subpanel-back" onclick="state.designSubpanel=null;render()">‹ Volver a Diseño de la tienda</button>`;
+  const back = `<button class="subpanel-back" onclick="state.designSubpanel=null;state.seasonDraft=null;render()">‹ Volver a Diseño de la tienda</button>`;
   const map = {
     brand: renderBrandSubpanel, appearance: renderAppearanceSubpanel, hero: renderHeroSubpanel, header: renderHeaderSubpanel,
     categories: renderCategoriesSubpanel, promo: renderPromoSubpanel, featured: renderFeaturedSubpanel,
-    testimonials: renderTestimonialsSubpanel, footer: renderFooterSubpanel, announce: renderAnnounceSubpanel, css: renderCssSubpanel, faq: renderFaqSubpanel, sinonimos: renderSynonymsSubpanel,
+    testimonials: renderTestimonialsSubpanel, footer: renderFooterSubpanel, announce: renderAnnounceSubpanel, css: renderCssSubpanel, faq: renderFaqSubpanel, sinonimos: renderSynonymsSubpanel, season: renderSeasonBlockSubpanel,
   };
   return back + (map[key] ? map[key]() : '');
 }
 
+
+/* ============== BLOQUE DE TEMPORADA ==============
+   Fila especial en la portada de la tienda (debajo de la bienvenida) con productos reales dentro de
+   un rango de precio, p. ej. "Regalos para intercambio · Todo por menos de $300". Se prende y se
+   apaga aquí; si pones fecha, se apaga sola después de ese día. La tienda elige los productos sola
+   (con existencia, con foto y sin lo explícito), así que no hay que mantener ninguna lista. */
+const SEASON_PRESETS = [
+  {title:'Regalos para intercambio', min:100, max:300},
+  {title:'Detalles para San Valentín', min:150, max:500},
+  {title:'Regalos de Navidad', min:200, max:600},
+];
+function seasonDraft(){ return state.seasonDraft || (state.seasonDraft = {...DEFAULT_SETTINGS.seasonBlock, ...(state.settings.seasonBlock||{})}); }
+function seasonCountPreview(d){
+  const skipC = ['Dildos y arneses','Anal','Masturbadores','Bondage','Anillos y fundas','Condones y cuidado'];
+  const skipN = /dildo|anal|pene|vagina|masturbad|arn[eé]s|plug|retard|desensibiliz|semen|bomba/i;
+  const max = Number(d.max)||300, min = Math.max(0, Number(d.min)||0);
+  return (state.products||[]).filter(p=>!p.deletedAt && !p.hidden && (p.stock||0)>0 && (p.images||[]).length && !p.isMysteryBox
+    && Number(p.price)>=min && Number(p.price)<=max && !((p.categories&&p.categories.length?p.categories:[p.cat]).some(c=>skipC.includes(c))) && !skipN.test(p.name||'')).length;
+}
+function renderSeasonBlockSubpanel(){
+  const d = seasonDraft();
+  const n = seasonCountPreview(d);
+  const esc = v => String(v==null?'':v).replace(/"/g,'&quot;');
+  const expired = d.on && d.until && Date.now() > new Date(d.until+'T23:59:59').getTime();
+  return `
+  <div class="panel">
+    <div class="panel-title">Bloque de temporada</div>
+    <div class="panel-sub">Una fila especial en tu portada, justo debajo de la bienvenida, con productos dentro de un precio. La tienda elige sola los productos: con existencia, con foto y sin lo explícito. Primero salen las tarjetas de regalo que entren en el precio.</div>
+    <label class="checkbox-row">
+      <input type="checkbox" ${d.on?'checked':''} onchange="seasonDraft().on=this.checked;render()">
+      <span>${d.on ? 'Encendido: se ve en la tienda' : 'Apagado: no se ve en la tienda'}</span>
+    </label>
+    ${expired ? `<div class="note-box" style="margin-top:8px;">Ya pasó la fecha para apagarse: no se está mostrando. Cambia o borra la fecha.</div>` : ''}
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;">
+      ${SEASON_PRESETS.map((p,i)=>`<button class="btn-tertiary" onclick="Object.assign(seasonDraft(),{title:SEASON_PRESETS[${i}].title,min:SEASON_PRESETS[${i}].min,max:SEASON_PRESETS[${i}].max,sub:''});render()">${p.title} (hasta $${p.max})</button>`).join('')}
+    </div>
+    <div class="form-field"><label>Título</label>
+      <input maxlength="40" value="${esc(d.title)}" oninput="seasonDraft().title=this.value" placeholder="Regalos para intercambio"></div>
+    <div class="form-field"><label>Subtítulo <small style="font-weight:500;">(opcional)</small></label>
+      <input maxlength="60" value="${esc(d.sub)}" oninput="seasonDraft().sub=this.value" placeholder="Todo por menos de $${esc(d.max||300)}">
+      <div style="font-size:12px;color:var(--ink-soft);margin-top:4px;">Si lo dejas vacío dice "Todo por menos de" y el precio máximo.</div></div>
+    <div style="display:flex;gap:10px;">
+      <div class="form-field" style="flex:1;"><label>Precio mínimo</label><input type="number" inputmode="numeric" min="0" value="${esc(d.min||0)}" onchange="seasonDraft().min=Math.max(0,Number(this.value)||0);render()"></div>
+      <div class="form-field" style="flex:1;"><label>Precio máximo</label><input type="number" inputmode="numeric" min="1" value="${esc(d.max||300)}" onchange="seasonDraft().max=Math.max(1,Number(this.value)||300);render()"></div>
+    </div>
+    <div class="note-box" style="margin:0 0 12px;">${n} productos entran hoy en ese rango.${n<3?' Se necesitan al menos 3 para que el bloque aparezca.':''}</div>
+    <div class="form-field"><label>Apagar solo después del día <small style="font-weight:500;">(opcional)</small></label>
+      <input type="date" value="${esc(d.until)}" onchange="seasonDraft().until=this.value;render()">
+      <div style="font-size:12px;color:var(--ink-soft);margin-top:4px;">Ej. 24 de diciembre. Vacío = se queda hasta que lo apagues.</div></div>
+    <button class="btn-primary" onclick="saveSeasonBlock()">Guardar</button>
+  </div>`;
+}
+async function saveSeasonBlock(){
+  const d = seasonDraft();
+  const max = Math.max(1, Number(d.max)||300), min = Math.max(0, Number(d.min)||0);
+  if(min >= max){ showToast('El precio mínimo debe ser menor que el máximo'); return; }
+  await saveSettingsForm({seasonBlock:{on:!!d.on, title:String(d.title||'').trim().slice(0,40) || 'Regalos para intercambio', sub:String(d.sub||'').trim().slice(0,60), min, max, until:String(d.until||'')}});
+  state.seasonDraft = null; render();
+}
 
 /* ============== BARRA DE ANUNCIO ==============
    Franja arriba de la tienda. Por defecto muestra el horario ("Atendemos {horario}"); el texto,

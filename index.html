@@ -1089,6 +1089,20 @@
   .drawer-foot .dw-foot-note{margin-top:6px;}
 
 
+
+/* ===== BLOQUE DE TEMPORADA ===== */
+.sz-block{margin:18px 12px 4px;padding:18px 0 16px;border-radius:20px;color:#fff;overflow:hidden;
+  background:radial-gradient(90% 120% at 100% 0%, rgba(32,183,202,.35) 0%, rgba(32,183,202,0) 60%), linear-gradient(160deg,#0A4A5B 0%,#083A48 100%);}
+.sz-head{display:flex;align-items:center;gap:12px;padding:0 16px 12px;}
+.sz-art{width:56px;height:56px;flex:0 0 auto;}
+.sz-title{font-family:var(--font-heading);font-size:21px;line-height:1.1;font-weight:700;color:#fff;margin:0;}
+.sz-sub{margin-top:3px;font-size:13.5px;font-weight:600;color:#FBD38D;}
+.sz-row{padding:0 16px 6px !important;scroll-padding-inline:16px;}
+.sz-row .rel-card{flex:0 0 146px;border:0;color:var(--ink,#1F1F1F);}
+.sz-row .rel-name{color:#1F1F1F;}
+.sz-all{display:flex;align-items:center;justify-content:center;gap:4px;margin:10px 16px 0;width:calc(100% - 32px);min-height:46px;border-radius:14px;cursor:pointer;
+  background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.5);font-family:inherit;font-size:14.5px;font-weight:600;}
+@media(min-width:768px){ .sz-block{max-width:1200px;margin:26px auto 6px;padding:24px 0 20px;} .sz-head,.sz-row{padding-left:24px !important;padding-right:24px !important;} .sz-all{width:auto;margin:12px 24px 0;padding:0 22px;display:inline-flex;} }
 /* ===== PORTADA LIMPIA + TARJETAS PAREJAS (nov 2026) ===== */
 .cat-cta{margin:26px 16px 8px;padding:22px 18px;border-radius:18px;background:#fff;border:1px solid #EBDDE5;text-align:center;box-shadow:0 14px 30px -24px rgba(82,28,62,.45);}
 .cat-cta-t{font-family:var(--font-heading);font-size:20px;font-weight:700;color:#5C1F49;}
@@ -2360,12 +2374,12 @@ function clampCartToStock(){
 function removeFromCart(key){ delete state.cart[key]; saveCart(); render(); }
 
 function scrollToId(id){ const el=document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); }
-function goHome(){ state.showAllCatalog=false; state.searchQuery=''; state.activeCat='Todos'; state.activeNeed=null; state.activeBestSellers=false; render(); window.scrollTo({top:0, behavior:'smooth'}); }
+function goHome(){ state.showAllCatalog=false; state.activeSeason=false; state.searchQuery=''; state.activeCat='Todos'; state.activeNeed=null; state.activeBestSellers=false; render(); window.scrollTo({top:0, behavior:'smooth'}); }
 // "Ver más vendidos" ya no lleva a una sección fija de la página — filtra el catálogo para
 // mostrar solo esos productos, igual que al elegir una categoría, con un botón claro para
 // quitar el filtro y ver todo de nuevo (ver renderGridSection).
 function goToFeatured(){
-  state.showAllCatalog = true; state.activeBestSellers = true; state.activeCat = 'Todos'; state.activeNeed = null; state.searchQuery = ''; state.gridRenderLimit = 20;
+  state.showAllCatalog = true; state.activeSeason = false; state.activeBestSellers = true; state.activeCat = 'Todos'; state.activeNeed = null; state.searchQuery = ''; state.gridRenderLimit = 20;
   render();
   requestAnimationFrame(()=>scrollToId('catalogo'));
 }
@@ -2425,8 +2439,8 @@ function detailTouchEnd(e){
   if(Math.abs(delta) < 40) return;
   if(delta < 0) detailNextImage(); else detailPrevImage();
 }
-function goToCatalog(cat){ state.showAllCatalog=true; state.activeBestSellers=false; state.activeCat=cat||'Todos'; state.activeNeed=null; state.searchQuery=''; state.gridRenderLimit=20; render(); requestAnimationFrame(()=>scrollToId('catalogo')); }
-function filterByNeed(key){ state.showAllCatalog=true; state.activeBestSellers=false; state.activeNeed=key; state.activeCat='Todos'; state.searchQuery=''; state.gridRenderLimit=20; render(); requestAnimationFrame(()=>scrollToId('catalogo')); }
+function goToCatalog(cat){ state.showAllCatalog=true; state.activeSeason=false; state.activeBestSellers=false; state.activeCat=cat||'Todos'; state.activeNeed=null; state.searchQuery=''; state.gridRenderLimit=20; render(); requestAnimationFrame(()=>scrollToId('catalogo')); }
+function filterByNeed(key){ state.showAllCatalog=true; state.activeSeason=false; state.activeBestSellers=false; state.activeNeed=key; state.activeCat='Todos'; state.searchQuery=''; state.gridRenderLimit=20; render(); requestAnimationFrame(()=>scrollToId('catalogo')); }
 // Búsquedas sin resultado: cuando alguien escribe algo en el buscador, se espera a que deje de
 // teclear; si con el catálogo COMPLETO ya cargado no coincide con ningún producto, se guarda solo
 // el texto (anónimo, sin ningún dato de la persona) para que en el panel veas qué te piden y no
@@ -4218,8 +4232,51 @@ function renderRecentRow(){
 // masturbadores, bondage, anillos, condones y retardantes, y nada de menos de $150.
 const GIFT_SKIP_CATS = ['Dildos y arneses','Anal','Masturbadores','Bondage','Anillos y fundas','Condones y cuidado'];
 const GIFT_SKIP_NAME = /dildo|anal|pene|vagina|masturbad|arn[eé]s|plug|retard|desensibiliz|semen|bomba/i;
-function giftFriendly(p){
-  return (Number(p.price)||0) >= 150 && !productCats(p).some(c=>GIFT_SKIP_CATS.includes(c)) && !GIFT_SKIP_NAME.test(p.name||'');
+function giftLooksFriendly(p){ return !productCats(p).some(c=>GIFT_SKIP_CATS.includes(c)) && !GIFT_SKIP_NAME.test(p.name||''); }
+function giftFriendly(p){ return (Number(p.price)||0) >= 150 && giftLooksFriendly(p); }
+
+/* ============== BLOQUE DE TEMPORADA (nov 2026) ==============
+   Ej. "Regalos para intercambio · Todo por menos de $300". Se prende, se apaga y se edita en el
+   admin (Diseño → Bloque de temporada), sin tocar código; puede apagarse solo en una fecha. Muestra
+   productos reales con existencia y foto dentro del rango de precio, sin lo explícito: primero las
+   tarjetas de regalo que entren en el precio, luego los favoritos y el resto en el orden del día. */
+function seasonCfg(){
+  const b = state.settings.seasonBlock || {};
+  if(!b.on) return null;
+  if(b.until){ const end = new Date(b.until+'T23:59:59'); if(!isNaN(end) && Date.now() > end.getTime()) return null; }
+  const max = Number(b.max)||300, min = (b.min==null || b.min==='') ? 100 : Math.max(0, Number(b.min)||0);
+  return { title: String(b.title||'Regalos para intercambio').trim(), sub: String(b.sub||'').trim() || `Todo por menos de ${money(max)}`, max, min };
+}
+function seasonItems(c){
+  const feat = featuredPidSet();
+  const isCard = p=>productCats(p).includes('Tarjetas de regalo');
+  return dailyShuffledProducts().filter(p=>p.stock>0 && !p.hidden && (p.images||[]).length && !p.isMysteryBox
+      && Number(p.price)>=c.min && Number(p.price)<=c.max && giftLooksFriendly(p))
+    .map((p,i)=>({p,i})).sort((a,b)=>(isCard(b.p)-isCard(a.p)) || (feat.has(b.p.id)-feat.has(a.p.id)) || a.i-b.i).map(x=>x.p);
+}
+function seeSeasonAll(){
+  const c = seasonCfg(); if(!c) return;
+  goToCatalog('Todos'); state.activeSeason = true; render(); requestAnimationFrame(()=>scrollToId('catalogo'));
+}
+function seasonGiftArt(){
+  return `<svg class="sz-art" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+    <rect x="22" y="50" width="76" height="56" rx="8" fill="#F6A030"/><rect x="16" y="38" width="88" height="20" rx="6" fill="#ED7578"/>
+    <rect x="54" y="38" width="12" height="68" fill="#fff" opacity=".9"/>
+    <path d="M60 38c-10-16-28-18-30-8-2 9 16 10 30 8Zm0 0c10-16 28-18 30-8 2 9-16 10-30 8Z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+    <circle cx="14" cy="22" r="3" fill="#F6A030"/><circle cx="104" cy="18" r="2.5" fill="#fff"/><circle cx="110" cy="70" r="2" fill="#ED7578"/></svg>`;
+}
+function renderSeasonBlock(){
+  const c = seasonCfg(); if(!c || !homeIsClean()) return '';
+  const items = seasonItems(c).slice(0,12);
+  if(items.length<3) return '';
+  return `<section class="sz-block" id="temporada" aria-label="${escHtml(c.title)}">
+    <div class="sz-head">
+      ${seasonGiftArt()}
+      <div class="sz-txt"><h2 class="sz-title">${escHtml(c.title)}</h2><div class="sz-sub">${escHtml(c.sub)}</div></div>
+    </div>
+    <div class="best-row sz-row">${items.map(p=>renderMiniCard(p,{})).join('')}</div>
+    <button class="sz-all" onclick="seeSeasonAll()">Ver todos los de menos de ${money(c.max)} ${icon('chevron-right',15)}</button>
+  </section>`;
 }
 function giftNeed(){ return (state.settings.needs||DEFAULT_NEEDS).find(n=>/regal/i.test(n.label||'')); }
 function renderGiftRow(){
@@ -4428,7 +4485,7 @@ function renderPriceFilterDrawer(){
    secciones elegidas (más vendidos, categorías, novedades, regalos) y este botón. El catálogo
    completo aparece al tocar "Ver catálogo", una categoría, "¿Para quién es?" o al buscar. */
 function homeIsClean(){
-  return !state.showAllCatalog && !state.activeBestSellers && !state.searchQuery.trim() && !state.activeNeed
+  return !state.showAllCatalog && !state.activeSeason && !state.activeBestSellers && !state.searchQuery.trim() && !state.activeNeed
     && !(state.activeCat && state.activeCat!=='Todos') && !priceFilterActive();
 }
 function renderCatalogCta(){
@@ -4446,7 +4503,12 @@ function renderGridSection(){
   let showClearBtn = false;
   let similarMode = false;
   let emptyMsg = `No encontramos productos que coincidan. Prueba con otra búsqueda o <a style="color:var(--primary);font-weight:700;cursor:pointer;" onclick="openQuiz()">haz el quiz y encuentra tu producto ideal</a>.`;
-  if(state.activeBestSellers){
+  const seasonC = state.activeSeason ? seasonCfg() : null;
+  if(seasonC){
+    filtered = seasonItems(seasonC);
+    heading = escHtml(seasonC.title);
+    emptyMsg = `Por ahora no hay regalos en ese precio. <a style="color:var(--primary);font-weight:700;cursor:pointer;" onclick="goToCatalog('Todos')">Mira todo el catálogo</a>.`;
+  } else if(state.activeBestSellers){
     const manualIds = featuredRefsValid();
     const idsList = manualIds.length ? manualIds : (state.settings.bestSellerProductIds||[]);
     filtered = idsList.map(id=>refResolve(id)).filter(Boolean);
@@ -4493,7 +4555,7 @@ function renderGridSection(){
   const hasMore = filtered.length > shown.length;
   // Cuando hay cualquier filtro (quiz, categoría, "para quién", precio, búsqueda, más vendidos), se
   // dice cuántos se ven de cuántos hay y cómo volver a todo el catálogo.
-  const narrowed = state.activeBestSellers || state.searchQuery.trim() || state.activeNeed || (state.activeCat && state.activeCat!=='Todos') || priceFilterActive();
+  const narrowed = !!seasonC || state.activeBestSellers || state.searchQuery.trim() || state.activeNeed || (state.activeCat && state.activeCat!=='Todos') || priceFilterActive();
   const total = state.products.length;
   const filterBar = narrowed && !similarMode && filtered.length && filtered.length < total
     ? `<div class="filter-scope">${icon('grid',14)} <span>Estás viendo <b>${filtered.length} de ${total}</b> productos.</span> <button onclick="clearAllCatalogFilters()">Ver todo el catálogo</button></div>` : '';
@@ -5272,8 +5334,8 @@ function renderStore(){
   // Orden pensado para vender: promesa + 2 botones → ofertas relámpago → para quién → lo más
   // vendido (prueba social) → categorías y catálogo → "¿no te decides?" (quiz) → confianza → pie.
   // La franja de 3 íconos (compra segura/empaque/pago) se quitó: ya lo dicen la barra de arriba y el hero.
-  const after = { hero: ['flash','needs','bestrow'], grid: ['recent'], testimonials: ['discretion','faqfix'] };
-  const FIXED = { flash: renderFlashSection, trust: renderTrustBar, needs: renderNeedsSection, bestrow: renderBestRow, newrow: renderNewRow, giftrow: renderGiftRow, recent: renderRecentRow, firsttime: renderFirstTimeSection, kits: renderKitsSection, discretion: renderDiscretionSection, faqfix: renderFaqSection };
+  const after = { hero: ['flash','needs','season','bestrow'], grid: ['recent'], testimonials: ['discretion','faqfix'] };
+  const FIXED = { flash: renderFlashSection, trust: renderTrustBar, needs: renderNeedsSection, bestrow: renderBestRow, newrow: renderNewRow, giftrow: renderGiftRow, season: renderSeasonBlock, recent: renderRecentRow, firsttime: renderFirstTimeSection, kits: renderKitsSection, discretion: renderDiscretionSection, faqfix: renderFaqSection };
 
   const searching = state.searchQuery.trim().length>0;
   let body = '';
@@ -5450,7 +5512,7 @@ window.addEventListener('resize', adjustTopbarSpacer);
 // habían apagado porque la primera opción quedaba cortada a la izquierda; ahora cada fila espera
 // quieta unos segundos al aparecer y al llegar a cada orilla, así la primera opción siempre se ve
 // completa antes de que empiece a moverse.
-const AUTOSCROLL_SELECTORS = ['.hx-needs-row', '#destacados .best-row', '.cat-tiles'];
+const AUTOSCROLL_SELECTORS = ['.hx-needs-row', '#destacados .best-row', '.cat-tiles', '.sz-row'];
 const AUTOSCROLL_START_WAIT = 2500, AUTOSCROLL_EDGE_WAIT = 1800;
 const autoScrollSeen = new WeakSet();
 const autoScrollDir = {};
