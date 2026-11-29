@@ -101,6 +101,16 @@ await t('colaborador de productos escribe costos', setDoc(doc(colab,'productCost
 await t('colaborador de productos lee pedidos', getDoc(doc(colab,'orders/o1')), false);
 await t('staff sin documento de permisos lee costos', getDoc(doc(staffSinDoc,'productCosts/p1')), false);
 await t('admin lee y escribe todo lo nuevo', Promise.all([getDoc(doc(admin,'productCosts/p1')), setDoc(doc(admin,'settingsPrivate/x'),{a:1}), getDoc(doc(admin,'settings/syncTombstones')), getDocs(collection(admin,'couponClaims')), getDoc(doc(admin,'settings/store'))]), true);
+await t('colaborador lee su propio documento de permisos', getDoc(doc(colab,'staffPermissions/colab@example.com')), true);
+await t('colaborador NO lee permisos de otro', getDoc(doc(colab,'staffPermissions/cajero@example.com')), false);
+await t('colaborador NO lista permisos', getDocs(collection(colab,'staffPermissions')), false);
+await t('colaborador NO cambia sus permisos', setDoc(doc(colab,'staffPermissions/colab@example.com'),{permissions:{config:true}}), false);
+await t('colaborador sin Caja NO lee cajeros', getDocs(collection(colab,'cashiers')), false);
+await t('colaborador con Caja lee cajeros (Punto de Venta)', getDocs(collection(vendedor,'cashiers')), true);
+await t('colaborador con Caja NO cambia cajeros', setDoc(doc(vendedor,'cashiers/x'),{name:'X'}), false);
+await t('equipo lee centros', getDocs(collection(colab,'distributionCenters')), true);
+await t('colaborador sin permiso NO crea centros', setDoc(doc(colab,'distributionCenters/x'),{name:'X'}), false);
+await t('anónimo NO lee centros', getDocs(collection(anon,'distributionCenters')), false);
 await t('admin crea pedido manual con cualquier forma', setDoc(doc(admin,'orders/m1'),{...order, source:'manual', status:'Entregado', stockDeducted:true}), true);
 const lines = R; for (let i=0;i<lines.length;i+=8) console.log('::notice::'+lines.slice(i,i+8).join(' ‖ '));
 console.log(R.join('\n'));

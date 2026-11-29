@@ -113,11 +113,16 @@ service cloud.firestore {
     }
 
     match /cashiers/{docId} {
-      allow read, write: if isUnrestricted();
+      // Leer: también quien tiene permiso de Caja, para elegir cajera y validar su PIN en el
+      // Punto de Venta (los PIN se guardan solo como huella con sal). Escribir: solo admin.
+      allow read: if isUnrestricted() || hasPerm('caja');
+      allow write: if isUnrestricted();
     }
 
     match /staffPermissions/{docId} {
       allow read, write: if isUnrestricted();
+      // Cada colaborador lee SOLO su propio documento para saber qué secciones ve el panel.
+      allow get: if isStaff() && docId == request.auth.token.email.lower();
     }
 
     // security_totp: verificación anterior (solo en el navegador), reemplazada por el MFA de Firebase.
@@ -155,7 +160,9 @@ service cloud.firestore {
     }
 
     match /distributionCenters/{docId} {
-      allow read, write: if hasPerm('centros');
+      // Nombres de los centros: el equipo los necesita para ver existencias de productos.
+      allow read: if isTeam();
+      allow write: if hasPerm('centros');
     }
 
     match /suppliers/{docId} {
