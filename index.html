@@ -1090,6 +1090,20 @@
 
 
 
+
+/* ===== VENTA CRUZADA EN EL CARRITO ===== */
+.cart-extras{margin:12px 0 4px;}
+.cart-extras-t{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);margin-bottom:8px;}
+.cart-extras .reminder-row{padding:8px 10px;}
+.cart-extras .cart-item-swatch,.cart-complement .cart-item-swatch{object-fit:contain;background:#fff;width:46px !important;height:46px !important;flex:0 0 46px;border-radius:10px;}
+.cart-complement .reminder-row,.cart-extras .reminder-row{padding:7px 8px !important;gap:10px;margin-bottom:6px;}
+.cart-complement .r-name,.cart-extras .r-name{font-size:13px !important;line-height:1.25;}
+.r-nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.cart-complement .r-price,.cart-extras .r-price{font-size:13.5px !important;}
+.cart-complement .reminder-add,.cart-extras .reminder-add{height:34px !important;padding:0 12px;font-size:12.5px;}
+.cart-complement{padding:10px 10px 4px !important;}
+.cart-complement-t{font-size:14.5px !important;}
+.cart-complement-s{margin:0 0 8px !important;font-size:12.5px !important;}
 /* ===== BLOQUE DE TEMPORADA ===== */
 .sz-block{margin:18px 12px 4px;padding:18px 0 16px;border-radius:20px;color:#fff;overflow:hidden;
   background:radial-gradient(90% 120% at 100% 0%, rgba(32,183,202,.35) 0%, rgba(32,183,202,0) 60%), linear-gradient(160deg,#0A4A5B 0%,#083A48 100%);}
@@ -1684,6 +1698,7 @@ function icon(name, size){
   size = size || 16;
   const P = {
     x:'<path d="M18 6 6 18"/><path d="M6 6l12 12"/>',
+    droplet:'<path d="M12 2.7s6 6.4 6 11.3a6 6 0 0 1-12 0c0-4.9 6-11.3 6-11.3Z"/>',
     heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/>',
     user:'<path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/>',
     bag:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
@@ -2118,18 +2133,62 @@ function cartCoversReminder(){
 }
 function reminderTitle(){ return state.settings.checkoutReminderTitle || '¿Ya tienes lubricante?'; }
 function reminderText(){ return state.settings.checkoutReminderText || 'La mayoría lo lleva junto con su pedido. Agrégalo con un toque.'; }
+/* ============== VENTA CRUZADA EN EL CARRITO (nov 2026) ==============
+   1) "¿Ya tienes lubricante?": solo si el carrito lleva un juguete y NINGÚN lubricante. Siempre se
+      sugiere lubricante A BASE DE AGUA (el de silicón daña los juguetes de silicón): el más barato y
+      uno mejor (si lleva algo anal, uno anal a base de agua).
+   2) "Complementa tu pedido": 2 o 3 cosas baratas (hasta $150) que no lleve, según lo que trae:
+      limpiador si lleva juguete, condones, y detalles sensuales económicos.
+   Todo sale de productos reales con existencia; nada de lo que ya está en el carrito. */
+const TOY_CATS = ['Vibradores','Succionadores','Dildos y arneses','Anal','Masturbadores','Anillos y fundas','Bondage'];
+function cartProducts(){ return Object.keys(state.cart).map(k=>parseCartKey(k).p).filter(Boolean); }
+function sellable(p){ return p && p.stock>0 && !p.hidden && !p.isMysteryBox && !(p.variantGroups && p.variantGroups.length); }
+function cartSuggestions(){
+  const inCart = cartProducts(), ids = new Set(inCart.map(p=>p.id));
+  const hasCat = c => inCart.some(p=>productCats(p).includes(c));
+  const hasToy = inCart.some(p=>productCats(p).some(c=>TOY_CATS.includes(c)));
+  const hasLube = hasCat('Lubricantes');
+  const pool = state.products.filter(p=>sellable(p) && !ids.has(p.id));
+  let lubes = [];
+  if(hasToy && !hasLube){
+    const water = pool.filter(p=>productCats(p).includes('Lubricantes') && /agua/i.test(p.name||'')).sort((a,b)=>effectivePrice(a)-effectivePrice(b));
+    if(water.length){
+      lubes.push(water[0]);
+      const anal = hasCat('Anal') && water.find(p=>p!==water[0] && /anal/i.test(p.name));
+      const better = anal || water.find(p=>p!==water[0] && effectivePrice(p)>=150 && effectivePrice(p)<=300) || water[1];
+      if(better) lubes.push(better);
+    }
+  }
+  const used = new Set(lubes.map(p=>p.id));
+  const cheap = pool.filter(p=>!used.has(p.id) && effectivePrice(p)>=20 && effectivePrice(p)<=150);
+  const pick = (test, sort) => { const c = cheap.filter(p=>!used.has(p.id) && test(p)); if(sort) c.sort(sort); const p = c[0]; if(p) used.add(p.id); return p; };
+  const extras = [];
+  if(hasToy) extras.push(pick(p=>/limpiador/i.test(p.name)));
+  // Condones: de preferencia un paquete (nombre que empieza con número, p. ej. "3 condones…").
+  if(!inCart.some(p=>/cond[oó]n/i.test(p.name))) extras.push(pick(p=>/^\d+\s*cond[oó]n/i.test(p.name)) || pick(p=>/cond[oó]n/i.test(p.name) && effectivePrice(p)>=50) || pick(p=>/cond[oó]n/i.test(p.name)));
+  extras.push(pick(p=>/vibrador l[ií]quido/i.test(p.name), (a,b)=>effectivePrice(a)-effectivePrice(b)));
+  extras.push(pick(p=>/multiorg[aá]smico/i.test(p.name), (a,b)=>(b.stock||0)-(a.stock||0)));
+  return { lubes, extras: extras.filter(Boolean).slice(0, lubes.length ? 2 : 3) };
+}
+function suggestRowHtml(p, after){
+  return `<div class="reminder-row">
+      ${p.images&&p.images.length ? `<img class="cart-item-swatch" src="${thumbSrc(p.images[0])}" alt="" loading="lazy">` : `<div class="cart-item-swatch" style="background:${catColor(p.cat)};display:flex;align-items:center;justify-content:center;">${catIcon(p.cat)}</div>`}
+      <div class="r-name"><span class="r-nm">${escHtml(p.name)}</span><div class="r-price">${money(effectivePrice(p))}</div></div>
+      <button class="reminder-add" onclick="addToCart('${p.id}');${after||''}">+ Agregar</button>
+    </div>`;
+}
 function renderCartComplement(){
-  const items = reminderProductsNotInCart().slice(0,3);
-  if(!items.length) return '';
-  return `<div class="cart-complement">
-    <div class="cart-complement-t">${icon('gift',16)} ${escHtml(reminderTitle())}</div>
-    <div class="cart-complement-s">${escHtml(reminderText())}</div>
-    ${items.map(p=>`<div class="reminder-row">
-      ${p.images&&p.images.length ? `<img class="cart-item-swatch" src="${thumbSrc(p.images[0])}" alt="${escHtml(p.name)}" loading="lazy">` : `<div class="cart-item-swatch" style="background:${catColor(p.cat)};display:flex;align-items:center;justify-content:center;">${catIcon(p.cat)}</div>`}
-      <div class="r-name">${escHtml(p.name)}<div class="r-price">${money(effectivePrice(p))}</div></div>
-      <button class="reminder-add" onclick="addToCart('${p.id}'${p._fv?`,'${p._fv}'`:''})">+ Agregar</button>
-    </div>`).join('')}
-  </div>`;
+  const {lubes, extras} = cartSuggestions();
+  if(!lubes.length && !extras.length) return '';
+  return `${lubes.length ? `<div class="cart-complement">
+      <div class="cart-complement-t">${icon('droplet',16)} ¿Ya tienes lubricante?</div>
+      <div class="cart-complement-s">A base de agua: va con todos tus juguetes.</div>
+      ${lubes.map(p=>suggestRowHtml(p)).join('')}
+    </div>` : ''}
+    ${extras.length ? `<div class="cart-extras">
+      <div class="cart-extras-t">Complementa tu pedido</div>
+      ${extras.map(p=>suggestRowHtml(p)).join('')}
+    </div>` : ''}`;
 }
 function reminderProductsNotInCart(){
   if(cartCoversReminder()) return [];
@@ -2156,15 +2215,12 @@ function addReminderProductToCart(id, vid){
   render();
 }
 function renderCheckoutAddOns(){
-  const items = reminderProductsNotInCart().slice(0,3);
+  const {lubes, extras} = cartSuggestions();
+  const items = (lubes.length ? lubes.slice(0,1) : []).concat(extras.slice(0,1));
   if(!items.length) return '';
   return `<div class="dw-card" style="padding:10px 12px;">
-    <div class="dw-card-t" style="margin-bottom:6px;">${escHtml(reminderTitle())}</div>
-    ${items.map(p=>`<div class="reminder-row" style="padding:6px 0;">
-      ${p.images&&p.images.length ? `<img class="cart-item-swatch" src="${thumbSrc(p.images[0])}" alt="${escHtml(p.name)}" loading="lazy">` : `<div class="cart-item-swatch" style="background:${catColor(p.cat)};display:flex;align-items:center;justify-content:center;">${catIcon(p.cat)}</div>`}
-      <div class="r-name">${escHtml(p.name)}<div class="r-price">${money(effectivePrice(p))}</div></div>
-      <button class="reminder-add" onclick="addToCart('${p.id}'${p._fv?`,'${p._fv}'`:''});render()">+ Agregar</button>
-    </div>`).join('')}
+    <div class="dw-card-t" style="margin-bottom:6px;">${lubes.length ? '¿Ya tienes lubricante?' : 'Antes de terminar'}</div>
+    ${items.map(p=>suggestRowHtml(p,'render()')).join('')}
   </div>`;
 }
 function continueCheckoutWithoutReminder(){
