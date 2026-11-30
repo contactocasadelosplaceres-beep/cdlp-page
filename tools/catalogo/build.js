@@ -108,6 +108,25 @@ async function countBuildsThisMonth() {
   return { count: n, month: since.slice(0, 7) };
 }
 
+// Si se llenó el espacio para fotos sin convertir (MAX_BASE64_TOTAL), lanza "Fotos de productos a archivos webp"
+// en modo automático (solo lee los productos que cambiaron). Al terminar, ese proceso pide publicar de nuevo y las
+// fotos que quedaron fuera aparecen en la tienda en la siguiente revisión (máx. ~20 min). No lanza otra si ya hay una en curso.
+async function requestPhotoConversion() {
+  const repo = env.GITHUB_REPOSITORY, token = env.GITHUB_TOKEN;
+  if (!repo || !token || typeof fetch !== 'function') return;
+  const h = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' };
+  try {
+    for (const status of ['queued', 'in_progress']) {
+      const r = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/fotos.yml/runs?status=${status}&per_page=1`, { headers: h });
+      if (r.ok && ((await r.json()).total_count || 0) > 0) { console.log('La conversión de fotos ya está en curso; no se lanza otra.'); return; }
+    }
+    const r = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/fotos.yml/dispatches`, {
+      method: 'POST', headers: { ...h, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ref: env.GITHUB_REF_NAME || 'main', inputs: { dry_run: '0', limit: '0', auto: '1' } }) });
+    console.log(`Se lanzó la conversión de fotos a webp: ${r.status}`);
+  } catch (e) { console.log('No se pudo lanzar la conversión de fotos:', e.message); }
+}
+
 async function requestPagesBuild() {
   const repo = env.GITHUB_REPOSITORY, token = env.GITHUB_TOKEN;
   if (!repo || !token || typeof fetch !== 'function') return;
@@ -220,6 +239,7 @@ async function main() {
   const kb = Math.round(Buffer.byteLength(stable(body)) / 1024);
   console.log(`Tamaño del JSON: ${kb} KB · ${same ? 'idéntico al publicado' : 'hay cambios'}`);
   if (DRY_RUN) { console.log('DRY_RUN: no se escribe nada.'); return; }
+  if (budget.dropped) await requestPhotoConversion();
 
   if (!same) {
     fs.writeFileSync(OUT, JSON.stringify({ generatedAt: startedAt, ...body }));

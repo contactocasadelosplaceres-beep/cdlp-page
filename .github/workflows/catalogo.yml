@@ -25,6 +25,7 @@ on:
 permissions:
   contents: write
   pages: write
+  actions: write   # para lanzar la conversión de fotos cuando ya no caben más sin convertir
 concurrency:
   group: catalogo
   cancel-in-progress: false
