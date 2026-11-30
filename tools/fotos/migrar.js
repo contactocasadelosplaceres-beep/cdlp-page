@@ -28,7 +28,7 @@ const THUMB_DIR = 'img/p/t';
 const env = process.env;
 let DRY_RUN = env.DRY_RUN !== '0';
 const AUTO = env.AUTO === '1';
-const AUTO_MAX = 20;
+const AUTO_MAX = Math.max(1, parseInt(env.AUTO_MAX, 10) || 20);
 // 0, vacío o "todos" = sin límite
 const LIMIT = (() => { const n = parseInt(String(env.LIMIT || '').trim(), 10); return Number.isFinite(n) && n > 0 ? n : 0; })();
 const ONLY_IDS = (env.ONLY_IDS || '').split(',').map(s => s.trim()).filter(Boolean);

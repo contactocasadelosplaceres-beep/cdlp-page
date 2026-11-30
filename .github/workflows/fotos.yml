@@ -17,6 +17,10 @@ on:
         description: 'Solo estos productos (ids separados por coma, opcional)'
         default: ''
         required: false
+      auto:
+        description: '1 = corrida automática (la lanza el catálogo cuando ya no caben fotos sin convertir)'
+        default: '0'
+        required: false
       clean_orphans:
         description: '1 = borrar archivos que ya ningún producto usa (solo corrida completa)'
         default: '0'
@@ -49,9 +53,10 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Corrida automática (cada hora): solo convierte fotos nuevas. Si hay más de 20 productos
           # pendientes (la migración inicial aún no se hace) solo reporta. Manual: lo que se elija.
-          AUTO: ${{ github.event_name == 'schedule' && '1' || '0' }}
-          DRY_RUN: ${{ github.event_name == 'schedule' && '0' || inputs.dry_run }}
-          LIMIT: ${{ github.event_name == 'schedule' && '' || inputs.limit }}
+          AUTO: ${{ (github.event_name == 'schedule' || inputs.auto == '1') && '1' || '0' }}
+          AUTO_MAX: ${{ inputs.auto == '1' && '80' || '20' }}
+          DRY_RUN: ${{ (github.event_name == 'schedule' || inputs.auto == '1') && '0' || inputs.dry_run }}
+          LIMIT: ${{ (github.event_name == 'schedule' || inputs.auto == '1') && '' || inputs.limit }}
           ONLY_IDS: ${{ inputs.only_ids }}
           CLEAN_ORPHANS: ${{ inputs.clean_orphans }}
           BACKUP_DIR: ${{ runner.temp }}/respaldo-fotos
