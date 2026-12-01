@@ -3853,6 +3853,18 @@ function quizGoalOk(p, a){ a = a || state.quizAnswers; const g = quizGoal(a); re
 // experiencia, lo más completo. Solo se pregunta en metas de juguetes.
 const QUIZ_BEGIN_RX = /principiante|iniciacion|iniciar|\bmini\b|basico|pequen|small|starter|chico|suave|delgad|bolsillo/;
 const QUIZ_PRO_RX = /\bxl\b|grande|gigante|jumbo|avanzad|large|grueso|doble|realista|aplicacion|control remoto|premium|recargable/;
+// Productos intensos o muy grandes (mano, puño, 25 cm o más, doble penetración, mordaza, castidad…):
+// siguen saliendo, pero nunca arriba para quien empieza ni para quien no dijo su nivel. Dic 2026: el
+// "Dildo mano" salía como recomendación principal de "Explorar lo anal".
+const QUIZ_EXTREME_RX = /\bmano\b|\bpuno\b|fisting|africano|maquina sexual|gigante|jumbo|doble penetracion|castidad|\bgag\b|mordaza|\b(2[5-9]|[3-9]\d) cm\b/;
+// En metas de juguetes los accesorios (lubricantes, enemas, limpiadores…) acompañan en el kit, no son
+// la recomendación principal (antes salía un lubricante desensibilizante como #1 de "anal, primera vez").
+const QUIZ_ACCESSORY_RX = /lubric|lubrigel|enema|ducha|limpiador|desensibiliz|\bgel\b|spray|condon|preservativo|toallita/;
+// Productos nuevos (los que llevan la etiqueta "Nuevo" en la tienda) suben en el quiz para que se vean.
+const QUIZ_NEW_BOOST = 1.5;
+// "Primera vez / con experiencia" solo tiene sentido en juguetes: en ropa, "chico", "básico" o "mini"
+// son tallas o modelos (antes un suspensorio "Talla Chico" salía como "Ideal para empezar").
+function quizLevelApplies(p, goal){ return (!goal || goal.toy) && !productCats(p).some(c=>c==='Lencería' || c==='Ropa para él'); }
 function openQuiz(){ state.quizAnswers = {need:null, cat:null, level:null, extra:null, budget:null}; state.quizStep = 0; state.quizShown = 6; state.quizLogged = false; state.quizOpen = true; render(); }
 function closeQuiz(){ state.quizOpen = false; render(); }
 function quizSteps(a){
@@ -3900,18 +3912,47 @@ const QUIZ_EXTRAS = [
     ['grande','Grande o avanzado', p=>/grande|xl|large|gigante|jumbo|avanzad|talla l\b/.test(quizName(p))]]},
   {cat:/lubric|gel|aceite/, title:'¿Qué tipo de lubricante buscas?', opts:[
     ['agua','Base agua', p=>/base agua|a base de agua|water/.test(quizName(p)+' '+quizDesc(p))],
-    ['sili','Base silicona', p=>/base silicona|a base de silicona|silicone/.test(quizName(p)+' '+quizDesc(p))],
+    ['sili','Base silicona', p=>/silicon/.test(quizName(p)) || /base (de )?silicon|silicone/.test(quizDesc(p))],
     ['sabor','Con sabor', p=>/sabor|comestible/.test(quizName(p))]]},
 ];
+/* Tallas: de las variantes con existencia y, si el producto no tiene variantes de talla, de su nombre
+   ("talla XL", "Negro M", "(3XL-4XL)", "XL Asiática / L México" → L, "unitalla"…). Antes solo se leían
+   las variantes, así que la ropa nueva con la talla en el nombre nunca salía al elegir una talla, y la
+   lencería de ella ni siquiera tenía la pregunta. Se agrupan en CH, M, L, XL y 2XL o más. */
+const QUIZ_SIZE_ORDER = ['CH','M','L','XL','2XL o más'];
+function quizSizeNorm(v){
+  const s = normalizeSearchTerm(String(v||'')).replace(/[\s.]+/g,'');
+  if(/^(xs|s|ch|chica|chico|small|p|pequena|pequeno)$/.test(s)) return 'CH';
+  if(/^(m|mediana|mediano|medium)$/.test(s)) return 'M';
+  if(/^(l|g|large)$/.test(s)) return 'L';
+  if(/^(xl|eg|extragrande)$/.test(s)) return 'XL';
+  if(/^(xxl|xxxl|[2-6]xl)$/.test(s)) return '2XL o más';
+  return null;
+}
+function quizNameSizes(p){
+  const n = normalizeSearchTerm(p.name).replace(/[–—]/g,'-');
+  if(/unitalla|talla unica/.test(n)) return ['CH','M','L'];
+  const out = new Set(), add = t=>{ const z = quizSizeNorm(t); if(z) out.add(z); };
+  const mx = n.match(/\b([a-z0-9]{1,4}) mexico\b/);            // "XL Asiática / L México": manda la de México
+  if(mx){ add(mx[1]); return [...out]; }
+  if(/\btallas grandes\b/.test(n)){ out.add('XL'); out.add('2XL o más'); }
+  else if(/\btalla grande\b/.test(n)){ out.add('L'); out.add('XL'); }
+  (n.match(/\btallas?\s+[a-z0-9]+(\s*(a|al|y|-|\/)\s*[a-z0-9]+)?/g)||[]).forEach(m=>m.replace(/^tallas?\s+/,'').split(/\s*(?:\ba\b|\bal\b|\by\b|-|\/)\s*/).forEach(add));
+  (n.match(/\(([^)]*)\)/g)||[]).forEach(m=>m.replace(/[()]/g,'').split(/[\s\-\/,]+/).forEach(add));
+  const tail = n.match(/(?:^|[\s-])([a-z0-9]{1,4})$/); if(tail) add(tail[1]);  // "Jockstrap Calvin Klein - Negro XL"
+  const dash = n.match(/-\s*([a-z0-9]{1,4})\b/g); (dash||[]).forEach(m=>add(m.replace(/^-\s*/,'')));
+  return [...out];
+}
 function quizSizeOpts(pool){
-  const set = new Map();
+  const set = new Map(), put = (z,id)=>set.set(z, (set.get(z)||new Set()).add(id));
   pool.forEach(p=>{
-    (p.variantGroups||[]).forEach(g=>{
-      if(!/talla|size|tamano|tamaño/i.test(g.name||'')) return;
-      (p.variants||[]).forEach(v=>{ const val = v.combo && v.combo[g.name]; if(val && (v.stock==null || v.stock>0)) set.set(String(val), (set.get(String(val))||new Set()).add(p.id)); });
-    });
+    const groups = (p.variantGroups||[]).filter(g=>/talla|size|tamano|tamaño/i.test(g.name||''));
+    if(groups.length){
+      groups.forEach(g=>(p.variants||[]).forEach(v=>{ const val = v.combo && v.combo[g.name]; if(val && (v.stock==null || v.stock>0)) put(quizSizeNorm(val) || String(val), p.id); }));
+    } else quizNameSizes(p).forEach(z=>put(z, p.id));
   });
-  return [...set.entries()].map(([val,ids])=>({k:'t:'+val, label:'Talla '+val, count:ids.size, fn:p=>ids.has(p.id)}));
+  const ord = z=>{ const i = QUIZ_SIZE_ORDER.indexOf(z); return i<0 ? 99 : i; };
+  return [...set.entries()].sort((x,y)=>ord(x[0])-ord(y[0])).map(([val,ids])=>({k:'t:'+val, label:'Talla '+val, count:ids.size, fn:p=>ids.has(p.id)}));
 }
 function quizColorOpts(pool){
   const set = new Map();
@@ -3983,12 +4024,23 @@ function quizResults(){
   const pop = realBestSellerSet();
   const mid = b ? (b.max==null ? b.min*1.3 : (b.min+b.max)/2) : null;
   const level = a.level || (a.need==='empezando' ? 'nuevo' : null);
+  const goal = quizGoal(a);
+  // Penalizaciones de coherencia: lo intenso no va arriba si no dijo "Ya tengo experiencia", y en metas
+  // de juguetes los accesorios no desplazan a los juguetes. Lo nuevo sube un poco (menos que un más vendido).
+  const extremeOf = p=>QUIZ_EXTREME_RX.test(quizName(p));
+  const accessoryOf = p=>!!(goal && goal.toy && QUIZ_ACCESSORY_RX.test(quizName(p)));
+  const memo = new Map();
   const score = p=>{
+    if(memo.has(p.id)) return memo.get(p.id);
     const pr = productDisplayPrice(p).price, n = quizName(p);
     let lv = 0;
-    if(level==='nuevo') lv = (QUIZ_BEGIN_RX.test(n)?2.5:0) - (QUIZ_PRO_RX.test(n)?2:0) - (mid?0:Math.min(pr,1500)/1000);
+    if(!quizLevelApplies(p, goal)) {}
+    else if(level==='nuevo') lv = (QUIZ_BEGIN_RX.test(n)?2.5:0) - (QUIZ_PRO_RX.test(n)?2:0) - (mid?0:Math.min(pr,1500)/1000);
     else if(level==='exp') lv = (QUIZ_PRO_RX.test(n)?1.5:0) - (QUIZ_BEGIN_RX.test(n)?1:0);
-    return (pop.has(p.id)?2:0) + ((p.images&&p.images.length)?1:0) + (p.desc?0.3:0) - (mid?Math.abs(pr-mid)/mid:0) + lv;
+    const ext = extremeOf(p) ? (level==='exp' ? 0 : level==='nuevo' ? -3 : -1.5) : 0;
+    const acc = accessoryOf(p) ? -2.5 : 0;
+    const s = (pop.has(p.id)?2:0) + ((p.images&&p.images.length)?1:0) + (p.desc?0.3:0) - (mid?Math.abs(pr-mid)/mid:0) + lv + ext + acc + (isNewProduct(p)?QUIZ_NEW_BOOST:0);
+    memo.set(p.id, s); return s;
   };
   const rank = (x,y)=>score(y)-score(x);
   const catTxt = quizGoal(a) ? quizGoal(a).label.toLowerCase() : 'la tienda';
@@ -3999,15 +4051,31 @@ function quizResults(){
     {f:p=>quizInBudget(p,b,0.25), note:a.need?`Aún hay pocos productos de ${catTxt} marcados para esa ocasión; te mostramos otros que cumplen lo demás.`:null},
     {f:p=>true, note:a.cat?`Mostramos lo que tenemos para "${quizGoal(a).label}", sin importar el presupuesto.`:null},
   ];
-  const items = []; let exact = 0, note = null;
+  const items = []; let exact = 0, exactOk = 0, note = null;
   levels.forEach((lv,li)=>{
     if(items.length>=60) return;
-    if(li>0 && exact>=3) return;     // con 3 o más coincidencias exactas no se mezclan aproximadas
+    if(li>0 && exactOk>=3) return;   // con 3 o más coincidencias exactas (y coherentes) no se mezclan aproximadas
     const r = base.filter(p=>lv.f(p) && !items.some(i=>i.id===p.id)).sort(rank);
-    if(li===0) exact = r.length;
+    if(li===0){ exact = r.length; exactOk = r.filter(p=>!(extremeOf(p) && level!=='exp')).length; }
     if(r.length && li>0 && items.length<3 && !note) note = lv.note;
     r.forEach(p=>{ if(items.length<60) items.push(p); });
   });
+  // Si entre lo que cumple hay algo nuevo y no quedó en lo primero que se ve (recomendación + 6),
+  // el mejor de los nuevos pasa al 3er lugar. Solo uno que sea coherente (ni intenso para quien no
+  // tiene experiencia ni un accesorio en una meta de juguetes).
+  const fitNew = p=>isNewProduct(p) && !(extremeOf(p) && level!=='exp') && !accessoryOf(p);
+  if(items.length>7 && !items.slice(0,7).some(isNewProduct)){
+    const i = items.findIndex(fitNew);
+    if(i>6){ const [nw] = items.splice(i,1); items.splice(2,0,nw); }
+  }
+  // La recomendación principal tampoco puede ser algo intenso (si no dijo "Ya tengo experiencia") ni un
+  // accesorio, aunque sea lo único exacto: si hay otra opción coherente en la lista, esa va primero.
+  // Para "primera vez", lo intenso que sí coincide se va al final de la lista (sigue ahí, pero no entre lo primero).
+  if(level==='nuevo'){ const soft = items.filter(p=>!extremeOf(p)), hard = items.filter(extremeOf); items.length = 0; items.push(...soft, ...hard); }
+  if(items.length>1 && ((extremeOf(items[0]) && level!=='exp') || accessoryOf(items[0]))){
+    const j = items.findIndex(p=>!(extremeOf(p) && level!=='exp') && !accessoryOf(p));
+    if(j>0){ const [ok] = items.splice(j,1); items.unshift(ok); }
+  }
   const none = !a.need && !a.cat && !a.budget && !a.extra;
   if(none) note = 'Como no elegiste filtros, te mostramos nuestros favoritos.';
   return {items, exact, note: (exact>=3 && !none) ? null : note, total: items.length, pop};
@@ -4016,6 +4084,7 @@ function quizTags(p, r){
   const a = state.quizAnswers, tags = [];
   const d = a.extra ? quizExtraDef(a) : null, o = d && d.opts.find(x=>x.k===a.extra);
   if(o) tags.push(o.label);
+  if(isNewProduct(p)) tags.push('Nuevo');
   if(r.pop.has(p.id)) tags.push('Más vendido');
   if(productDisplayPrice(p).was) tags.push('En promoción');
   return tags.slice(0,2);
@@ -4099,11 +4168,12 @@ function formatDesc(d){
 }
 // Por qué se recomienda: solo razones ciertas (lo que eligió y datos reales del producto).
 function quizReasons(p, r){
-  const a = state.quizAnswers, out = [], n = quizName(p), b = quizBudgetOf(a.budget);
-  if((a.level==='nuevo' || a.need==='empezando') && QUIZ_BEGIN_RX.test(n)) out.push('Ideal para empezar');
-  if(a.level==='exp' && QUIZ_PRO_RX.test(n)) out.push('De los más completos');
+  const a = state.quizAnswers, out = [], n = quizName(p), b = quizBudgetOf(a.budget), lvOk = quizLevelApplies(p, quizGoal(a));
+  if(lvOk && (a.level==='nuevo' || a.need==='empezando') && QUIZ_BEGIN_RX.test(n)) out.push('Ideal para empezar');
+  if(lvOk && a.level==='exp' && QUIZ_PRO_RX.test(n)) out.push('De los más completos');
   const d = a.extra ? quizExtraDef(a) : null, o = d && d.opts.find(x=>x.k===a.extra);
   if(o && o.fn(p)) out.push(o.label);
+  if(isNewProduct(p)) out.push('Nuevo en la tienda');
   if(r.pop.has(p.id)) out.push('De los más vendidos');
   if(productDisplayPrice(p).was) out.push('En promoción');
   if(b && quizInBudget(p,b,0)) out.push('Dentro de tu presupuesto');
@@ -4115,7 +4185,19 @@ function quizReasons(p, r){
 function quizKit(top){
   if(!top) return [];
   const myCats = productCats(top), cap = Math.max(150, productDisplayPrice(top).price);
-  const add = relatedProducts(top, 8).filter(x=>!(x.variantGroups||[]).length && !productCats(x).some(c=>myCats.includes(c)) && x.stock>0 && productDisplayPrice(x).price<=cap).slice(0,2);
+  const gen = state.quizOpen ? quizGenderOf() : null;   // el kit respeta el "para quién" del quiz
+  // A quien empieza no se le arma el kit con un lubricante desensibilizante (adormece y oculta molestias).
+  const beginner = state.quizOpen && (state.quizAnswers.level==='nuevo' || state.quizAnswers.need==='empezando');
+  const fits = x=>!(beginner && /desensibiliz/.test(quizName(x))) && !(x.variantGroups||[]).length && !productCats(x).some(c=>myCats.includes(c)) && x.stock>0 && !x.isMysteryBox && productDisplayPrice(x).price<=cap && quizGenderOk(x, gen);
+  const add = relatedProducts(top, 8).filter(fits).slice(0,2);
+  // Un juguete siempre va con lubricante en el kit (si hay uno que quepa); para lo anal, uno anal.
+  const isToy = myCats.some(c=>['Vibradores','Succionadores','Dildos y arneses','Anal','Masturbadores'].includes(c));
+  if(isToy && !add.some(x=>productCats(x).includes('Lubricantes'))){
+    const anal = myCats.includes('Anal'), pop = realBestSellerSet();
+    const lubs = state.products.filter(x=>productCats(x).includes('Lubricantes') && fits(x) && !/comestible|sabor|semen/.test(quizName(x)) && !(beginner && /termic|calor|frio|hormigueo/.test(quizName(x))) && (!anal || /anal/.test(quizName(x))) && (anal || !/anal/.test(quizName(x))));
+    lubs.sort((x,y)=>(pop.has(y.id)?1:0)-(pop.has(x.id)?1:0) || productDisplayPrice(x).price-productDisplayPrice(y).price);
+    if(lubs[0]){ add.unshift(lubs[0]); if(add.length>2) add.length = 2; }
+  }
   if(!add.length) return [];
   return (top.variantGroups||[]).length ? add : [top, ...add];
 }
