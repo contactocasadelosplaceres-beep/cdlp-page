@@ -886,16 +886,33 @@
   .dw-policy p{margin:0 0 8px;}
   .dw-policy ul{margin:0 0 8px;padding-left:18px;}
   .dw-policy li{margin-bottom:3px;}
-  /* quiz */
-  .drawer .quiz-dots i{width:28px;}
-  .drawer .quiz-dots i.on{background:#993477;}
-  .drawer .quiz-q{color:#521C3E;}
-  .drawer .quiz-opt{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1.5px solid #EAEAEA;border-radius:12px;}
-  .drawer .quiz-opt svg{color:#C9B6C2;flex-shrink:0;}
-  .drawer .quiz-opt:hover{border-color:#D9B9CD;}
-  .drawer .quiz-opt:active,.drawer .quiz-opt.active{border-color:#993477;background:#FBF4F8;color:#993477;}
-  .drawer .quiz-skip{border-style:dashed;justify-content:center;}
+  /* quiz (dic 2026: sin emojis; íconos de línea, barra de avance y tarjetas sobrias) */
+  .drawer .quiz-progress{display:block;margin:2px 0 18px;}
+  .drawer .quiz-step-lbl{display:flex;justify-content:space-between;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#8A7682;margin-bottom:8px;}
+  .drawer .quiz-bar{height:4px;border-radius:4px;background:#EFE6EB;overflow:hidden;}
+  .drawer .quiz-bar i{display:block;height:100%;border-radius:4px;background:#993477;transition:width .25s ease;}
+  .drawer .quiz-q{color:#3A1530;font-size:22px;font-weight:700;letter-spacing:-.01em;margin:0 0 6px;}
+  .drawer .quiz-help{font-size:13.5px;color:var(--ink-soft);margin:0 0 16px;line-height:1.45;}
+  .drawer .quiz-opts{gap:8px;}
+  .drawer .quiz-opt{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:12px 14px;border:1px solid #E7E0E4;border-radius:12px;background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(58,21,48,.04);transition:border-color .15s,background .15s;}
+  .drawer .quiz-opt > svg{color:#B9A6B2;flex-shrink:0;}
+  .drawer .quiz-opt > span:first-child{flex:1;min-width:0;}
+  .drawer .quiz-opt:hover{border-color:#CFAFC2;}
+  .drawer .quiz-opt:active,.drawer .quiz-opt.active{border-color:#993477;background:#FBF6F9;}
+  .drawer .quiz-opt .qo-ico{width:40px;height:40px;border-radius:10px;background:#F6EEF2;color:#993477;display:flex;align-items:center;justify-content:center;flex:none;}
+  .drawer .quiz-opt .qo-ico svg{color:#993477;}
+  .drawer .quiz-opt .qo-txt b{font-weight:600;font-size:15px;color:#2B1424;}
+  .drawer .quiz-opt .qo-count{font-size:12px;font-weight:600;color:#8A7682;background:#F6F1F4;border-radius:999px;padding:3px 9px;white-space:nowrap;}
+  .drawer .quiz-skip{min-height:44px;border:none;box-shadow:none;background:transparent;justify-content:center;color:#7A6672;font-weight:500;font-size:14px;text-decoration:underline;text-underline-offset:3px;}
+  .drawer .quiz-skip:hover{background:transparent;color:#993477;}
   .drawer .quiz-skip svg{display:none;}
+  .drawer .quiz-back{display:inline-flex;align-items:center;gap:4px;margin-top:10px;background:none;border:none;padding:8px 0;font:inherit;font-size:14px;font-weight:600;color:#5A4652;cursor:pointer;}
+  .drawer .quiz-back svg{transform:rotate(180deg);}
+  .drawer .quiz-top{border:1px solid #E7E0E4;box-shadow:0 2px 10px rgba(58,21,48,.06);}
+  .drawer .quiz-top-lbl{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:#993477;}
+  .drawer .quiz-top-why{color:#3E6B1F;font-weight:500;}
+  .drawer .quiz-top-why span{display:flex;align-items:center;gap:5px;}
+  .drawer .quiz-top-why svg{color:#5E9A2A;flex:none;}
   /* comparar */
   .cmp-grid{display:grid;gap:8px;}
   .cmp-card{position:relative;background:#fff;border:1px solid #EAEAEA;border-radius:14px;padding:8px;text-align:center;}
@@ -3811,23 +3828,42 @@ const QUIZ_BUDGETS = [
 const QUIZ_GOALS = [
   // Desde nov 2026 cada meta sale de las categorías nuevas (Vibradores, Succionadores, Anal…), que ya
   // clasifican bien cada producto; el nombre solo afina casos puntuales.
-  {k:'ext',   ico:'✨', label:'Estimulación externa', sub:'Para ella: vibradores, balas, succionadores', toy:true, extraCat:'Juguetes', catalogCat:'Vibradores',
+  {k:'ext',   ico:'waves', label:'Estimulación externa', sub:'Para ella: vibradores, balas, succionadores', toy:true, extraCat:'Juguetes', catalogCat:'Vibradores',
     fn:p=>{ const n=quizName(p), c=productCats(p); return (c.includes('Vibradores')||c.includes('Succionadores')) && !c.includes('Dildos y arneses') && !c.includes('Anal') && !/kegel|bolas chinas|\bpene\b|masculin|testic/.test(n); }},
-  {k:'pen',   ico:'💗', label:'Penetración', sub:'Dildos y vibradores con forma', toy:true, extraCat:'Dildos', catalogCat:'Dildos y arneses',
+  {k:'pen',   ico:'heart', label:'Penetración', sub:'Dildos y vibradores con forma', toy:true, extraCat:'Dildos', catalogCat:'Dildos y arneses',
     fn:p=>{ const n=quizName(p), c=productCats(p); return c[0]!=='Anal' && !/arnes para dildo/.test(n) && (c.includes('Dildos y arneses') || (c.includes('Vibradores') && /punto g|conejo|realista|dildo|consolador|curvo|doble|retractil/.test(n))); }},
-  {k:'el',    ico:'🔥', label:'Algo para él', sub:'Masturbadores, anillos, fundas', toy:true, extraCat:'Masturbadores', catalogCat:'Masturbadores',
+  {k:'el',    ico:'mars', label:'Algo para él', sub:'Masturbadores, anillos, fundas', toy:true, extraCat:'Masturbadores', catalogCat:'Masturbadores',
     fn:p=>{ const n=quizName(p), c=productCats(p); return c.includes('Masturbadores') || c.includes('Anillos y fundas') || (c.includes('Anal') && /prostat/.test(n)); }},
-  {k:'anal',  ico:'🍑', label:'Explorar lo anal', sub:'Plugs, bolas, dilatadores', toy:true, extraCat:'Plugs', catalogCat:'Anal',
+  {k:'anal',  ico:'target', label:'Explorar lo anal', sub:'Plugs, bolas, dilatadores', toy:true, extraCat:'Plugs', catalogCat:'Anal',
     fn:p=>productCats(p).includes('Anal')},
-  {k:'pareja',ico:'💞', label:'Jugar en pareja', sub:'Juegos, esposas, aceites, control remoto', extraCat:null, catalogCat:'Juegos y despedidas',
+  {k:'pareja',ico:'users', label:'Jugar en pareja', sub:'Juegos, esposas, aceites, control remoto', extraCat:null, catalogCat:'Juegos y despedidas',
     fn:p=>{ const n=quizName(p), c=productCats(p); return c.includes('Juegos y despedidas') || c.includes('Bondage') || (c[0]==='Masaje y seducción') || ((c.includes('Vibradores')||c.includes('Succionadores')||c.includes('Anillos y fundas')) && /control remoto|aplicacion|\bapp\b|pareja/.test(n)); }},
-  {k:'lenc',  ico:'👙', label:'Sorprender con lencería', sub:'Ropa sexy para ella o para él', extraCat:'Ropa femenina', catalogCat:'Lencería',
+  {k:'lenc',  ico:'hanger', label:'Sorprender con lencería', sub:'Ropa sexy para ella o para él', extraCat:'Ropa femenina', catalogCat:'Lencería',
     fn:p=>{ const c=productCats(p); return c.includes('Lencería') || c.includes('Ropa para él'); }},
-  {k:'durar', ico:'⏱️', label:'Durar más o sentir más', sub:'Retardantes, potenciadores, geles', extraCat:null, catalogCat:'Estimulantes y retardantes',
+  {k:'durar', ico:'clock', label:'Durar más o sentir más', sub:'Retardantes, potenciadores, geles', extraCat:null, catalogCat:'Estimulantes y retardantes',
     fn:p=>{ const n=quizName(p), c=productCats(p); return (c.includes('Estimulantes y retardantes') && !/anal|garganta/.test(n)) || (c.includes('Anillos y fundas') && /retard/.test(n)); }},
-  {k:'lub',   ico:'💧', label:'Lubricar y cuidar', sub:'Lubricantes, limpiadores, condones', extraCat:'Lubricantes', catalogCat:'Lubricantes',
+  {k:'lub',   ico:'droplet', label:'Lubricar y cuidar', sub:'Lubricantes, limpiadores, condones', extraCat:'Lubricantes', catalogCat:'Lubricantes',
     fn:p=>{ const c=productCats(p); return c.includes('Lubricantes') || c.includes('Condones y cuidado'); }},
 ];
+// Íconos de línea propios del quiz (mismo trazo que icon()); sustituyen a los emojis.
+const QUIZ_ICON_PATHS = {
+  venus:'<circle cx="12" cy="9" r="5"/><path d="M12 14v7"/><path d="M9 18h6"/>',
+  mars:'<circle cx="10" cy="14" r="5"/><path d="M13.5 10.5 20 4"/><path d="M15 4h5v5"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.2A5 5 0 0 1 21 19"/>',
+  gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
+  leaf:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.4 5.1-6"/>',
+  star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/>',
+  waves:'<path d="M2 9c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-2 5-1"/><path d="M2 15c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-2 5-1"/>',
+  heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  hanger:'<path d="M10 6a2 2 0 1 1 2 2v1.5"/><path d="M12 9.5 3 16.5c-.8.6-.4 1.5.6 1.5h16.8c1 0 1.4-.9.6-1.5Z"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  droplet:'<path d="M12 2.7 6.3 8.4a8 8 0 1 0 11.4 0Z"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  tag:'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="8" cy="8" r="1.5"/>',
+  wallet:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M16 15h2"/>',
+};
+function quizIco(name, size){ size = size||20; return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${QUIZ_ICON_PATHS[name]||QUIZ_ICON_PATHS.tag}</svg>`; }
 function quizGoal(a){ a = a || state.quizAnswers; return QUIZ_GOALS.find(g=>g.k===a.cat) || null; }
 /* Coherencia de género. Si eligió "Para ella" nunca salen productos de uso masculino (ni la opción
    "Algo para él"), y con "Para él" no salen productos de uso femenino ni "Estimulación externa".
@@ -4212,13 +4248,13 @@ function renderQuizTopPick(p, r){
   const img = (p.images||[])[0];
   const kitTotal = kit.reduce((s,x)=>s+productDisplayPrice(x).price, 0);
   return `<div class="quiz-top">
-    <div class="quiz-top-lbl">★ Nuestra recomendación para ti</div>
+    <div class="quiz-top-lbl">Nuestra recomendación para ti</div>
     <div class="quiz-top-row" onclick="state.quizOpen=false;openProductDetail('${p.id}')">
       ${img ? `<img src="${img}" alt="" loading="lazy">` : ''}
       <div class="quiz-top-info">
         <div class="quiz-top-name">${escHtml(p.name)}</div>
         <div class="quiz-top-price">${money(pr.price)}${pr.was?` <s>${money(pr.was)}</s>`:''}</div>
-        ${why.length ? `<div class="quiz-top-why">${why.map(w=>`<span>✓ ${w}</span>`).join('')}</div>` : ''}
+        ${why.length ? `<div class="quiz-top-why">${why.map(w=>`<span>${quizIco('check',14)} ${w}</span>`).join('')}</div>` : ''}
       </div>
     </div>
     <div class="quiz-top-act">
@@ -4240,21 +4276,23 @@ function renderQuizDrawer(){
     const field = steps[step], needs = state.settings.needs || DEFAULT_NEEDS;
     let Q;
     // Íconos y una línea de ayuda: "Para mi pareja" (regalo) y "Para compartir en pareja" (usar juntos) se confundían.
-    const NEED_UI = {'para-mi':['🙋','Algo para disfrutar tú'], 'para-pareja':['🎁','Un detalle para sorprender a alguien'], 'para-ella':['👩','Productos para mujer'], 'para-el':['👨','Productos para hombre'], 'compartir-pareja':['💞','Para usar juntos'], 'empezando':['🌱','Opciones sencillas para tu primera vez']};
-    if(field==='need') Q = {title:'¿Para quién es?', opts:needs.map(n=>{ const u = NEED_UI[n.key]; return [n.key, u ? `<span class="qo-ico">${u[0]}</span><span class="qo-txt"><b>${escHtml(n.label)}</b><small>${u[1]}</small></span>` : escHtml(n.label)]; }), skip:'Muéstrame los favoritos'};
-    else if(field==='cat') Q = {title:'¿Qué te gustaría?', opts:quizCatOptions(a.need).map(x=>[x[0].k,`<span class="qo-ico">${x[0].ico}</span><span class="qo-txt"><b>${x[0].label}</b><small>${x[0].k==='lenc' && QUIZ_NEED_GENDER[a.need] ? (QUIZ_NEED_GENDER[a.need]==='f'?'Ropa sexy para ella':'Ropa sexy para él') : x[0].sub}</small></span>`]), skip:'Sorpréndeme con lo más popular'};
-    else if(field==='level') Q = {title:'¿Es tu primera vez con algo así?', opts:[['nuevo','<span class="qo-ico">🌱</span><span class="qo-txt"><b>Sí, es mi primera vez</b><small>Te mostramos opciones sencillas y fáciles de usar</small></span>'],['exp','<span class="qo-ico">⭐</span><span class="qo-txt"><b>Ya tengo experiencia</b><small>Te mostramos lo más completo</small></span>']], skip:'Prefiero no decir'};
-    else if(field==='extra'){ const d = quizExtraDef(a); Q = {title:d.title, opts:d.opts.map(o=>[o.k,`${o.label} (${o.count})`]), skip:'Me da igual'}; }
-    else Q = {title:'¿Cuánto quieres invertir?', opts:quizBudgetOptions(a).map(x=>[x[0].k,`${x[0].label} (${x[1]})`]), skip:'Sin presupuesto definido'};
+    const NEED_UI = {'para-mi':['heart','Algo para disfrutar tú'], 'para-pareja':['gift','Un detalle para sorprender a alguien'], 'para-ella':['venus','Productos para mujer'], 'para-el':['mars','Productos para hombre'], 'compartir-pareja':['users','Para usar juntos'], 'empezando':['leaf','Opciones sencillas para tu primera vez']};
+    const opt = (ic, title, sub, count)=>`<span class="qo-ico">${quizIco(ic)}</span><span class="qo-txt"><b>${title}</b>${sub?`<small>${sub}</small>`:''}</span>${count!=null?`<span class="qo-count">${count} ${count===1?'opción':'opciones'}</span>`:''}`;
+    if(field==='need') Q = {title:'¿Para quién es?', help:'Así elegimos productos que de verdad le queden.', opts:needs.map(n=>{ const u = NEED_UI[n.key] || ['tag','']; return [n.key, opt(u[0], escHtml(n.label), u[1])]; }), skip:'Muéstrame los favoritos'};
+    else if(field==='cat') Q = {title:'¿Qué te gustaría?', help:'Elige lo que más se acerque; después afinamos.', opts:quizCatOptions(a.need).map(x=>[x[0].k, opt(x[0].ico, x[0].label, x[0].k==='lenc' && QUIZ_NEED_GENDER[a.need] ? (QUIZ_NEED_GENDER[a.need]==='f'?'Ropa sexy para ella':'Ropa sexy para él') : x[0].sub)]), skip:'Sorpréndeme con lo más popular'};
+    else if(field==='level') Q = {title:'¿Es tu primera vez con algo así?', help:'Ajustamos el tamaño y la intensidad de lo que te sugerimos.', opts:[['nuevo', opt('leaf','Sí, es mi primera vez','Opciones sencillas y fáciles de usar')],['exp', opt('star','Ya tengo experiencia','Lo más completo')]], skip:'Prefiero no decir'};
+    else if(field==='extra'){ const d = quizExtraDef(a); Q = {title:d.title, help:'Solo te mostramos opciones con existencia.', opts:d.opts.map(o=>[o.k, opt('tag', escHtml(o.label), '', o.count)]), skip:'Me da igual'}; }
+    else Q = {title:'¿Cuánto quieres invertir?', help:'Precios con promociones ya aplicadas.', opts:quizBudgetOptions(a).map(x=>[x[0].k, opt('wallet', x[0].label, '', x[1])]), skip:'Sin presupuesto definido'};
     return `${head}
     <div class="drawer-body">
-      <div class="quiz-progress"><span>Pregunta ${step+1}</span><div class="quiz-dots">${steps.map((_,i)=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div></div>
+      <div class="quiz-progress"><div class="quiz-step-lbl"><span>Pregunta ${step+1}</span></div><div class="quiz-bar"><i style="width:${Math.max(6,Math.round((step+1)/steps.length*100))}%"></i></div></div>
       <h3 class="quiz-q">${Q.title}</h3>
+      ${Q.help ? `<p class="quiz-help">${Q.help}</p>` : ''}
       <div class="quiz-opts">
         ${Q.opts.map(o=>`<button class="quiz-opt ${a[field]===o[0]?'active':''}" onclick="quizAnswer('${field}','${sel(o[0])}')"><span>${o[1]}</span>${icon('chevron-right',18)}</button>`).join('')}
         <button class="quiz-opt quiz-skip" onclick="quizAnswer('${field}',null)">${Q.skip}</button>
       </div>
-      ${step>0 ? `<button class="btn-tertiary" style="margin-top:14px;" onclick="quizBack()">‹ Pregunta anterior</button>` : ''}
+      ${step>0 ? `<button class="quiz-back" onclick="quizBack()">${icon('chevron-right',16)} Pregunta anterior</button>` : ''}
     </div>`;
   }
   const r = quizResults(), {items, exact, note} = r;
