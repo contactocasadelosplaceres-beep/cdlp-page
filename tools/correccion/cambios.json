@@ -1,19 +1,29 @@
 {
- "_nota": "Fotos y descripción de la jaula en espiral",
- "borrarProductos": [],
+ "_nota": "Unificar jaula Be Loving con la publicada",
+ "borrarProductos": [
+  {
+   "id": "kVsW8iqn7r7y1NON1efp",
+   "nombre": "Jaula de castidad de acero con candado",
+   "motivo": "Duplicado de Jaula de castidad de metal (CTt8CnkgujIu0SncgVpN)"
+  }
+ ],
  "borrarProveedores": [],
- "costos": [],
+ "costos": [
+  {
+   "id": "CTt8CnkgujIu0SncgVpN",
+   "nombre": "Jaula de castidad de metal",
+   "costo": 249
+  }
+ ],
  "productos": [
   {
-   "id": "fxvedFdsjbiJwMKrDaIA",
-   "nombre": "Jaula de castidad metálica en espiral con candado 45 mm",
+   "id": "CTt8CnkgujIu0SncgVpN",
+   "nombre": "Jaula de castidad de metal",
    "set": {
-    "name": "Jaula de castidad metálica en espiral con candado",
-    "desc": "Un clásico de los juegos de control y negación. Esta jaula de metal en espiral cubre el pene por completo y se cierra con un pequeño candado: quien tiene la llave decide cuándo termina el juego. Su metal pulido no se oxida y es suave al contacto con la piel.\n\n- Jaula de 11.2 cm de largo y 7.7 cm de alto, con diámetro interior de 3.55 cm\n- Incluye 2 anillos base de 4.5 y 5 cm para elegir tu medida\n- Incluye candado con llaves\n- Peso aproximado de 217 g sin anillo\n\nCómo colocarla: pasa el anillo por detrás de los testículos, acomoda el pene hacia adelante a través del anillo, desliza la jaula hasta unirla al anillo y ciérrala con el candado.\n\nAntes de usarla elige el anillo que te quede cómodo. Retírala si sientes dolor, adormecimiento o cambio de color.",
+    "desc": "Jaula de castidad de metal cromado con barras curvas que envuelven el pene de forma segura y con buena ventilación. Se une a un anillo base con bisagra que se cierra con candado: quien guarda la llave tiene el poder. Ideal para juegos de control y negación en pareja.\n\n- Jaula de 10.3 cm de largo, con interior de 3.4 a 4.7 cm\n- Alto total 10 cm\n- Incluye 3 anillos base de 4, 4.5 y 5 cm para elegir tu medida\n- Incluye candado con llaves\n- Libre de látex y fácil de limpiar\n\nAntes de usarla elige el anillo que te quede cómodo. Retírala si sientes dolor, adormecimiento o cambio de color.",
     "images": [
-     "img/p/fxvedFdsjbiJwMKrDaIA-0-3b74987ff2.webp",
-     "img/p/fxvedFdsjbiJwMKrDaIA-1-6337ee4fdd.webp",
-     "img/p/fxvedFdsjbiJwMKrDaIA-2-957bb26591.webp"
+     "img/p/kVsW8iqn7r7y1NON1efp-0-37bbc00f74.webp",
+     "img/p/kVsW8iqn7r7y1NON1efp-1-acf5f0452f.webp"
     ]
    }
   }
