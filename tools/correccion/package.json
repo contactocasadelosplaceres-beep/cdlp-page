@@ -1,0 +1,7 @@
+{
+  "name": "cdlp-correccion",
+  "private": true,
+  "description": "Correcciones puntuales",
+  "type": "commonjs",
+  "dependencies": { "firebase-admin": "^12.1.0" }
+}

@@ -1,0 +1,21 @@
+{
+ "_nota": "Correcciones puntuales",
+ "borrarProductos": [
+  {
+   "id": "qhczyY7yoKRldidDg0xL",
+   "nombre": "Jaula de castidad compacta de acero inoxidable",
+   "motivo": "Duplicado de Dispositivo de castidad masculina (JUG-DISP-BR6M)"
+  }
+ ],
+ "borrarProveedores": [
+  "Mercado Libre"
+ ],
+ "costos": [
+  {
+   "id": "SflwaGXYkrCxenZPqwow",
+   "nombre": "Dispositivo de castidad masculina",
+   "costo": 222.99
+  }
+ ],
+ "productos": []
+}
