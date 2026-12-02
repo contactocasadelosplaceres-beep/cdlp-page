@@ -1,26 +1,174 @@
 {
-  "_nota": "Altas de productos VISIBLES con existencias iniciales. Cada uno se crea una sola vez (si ya existe su id, su SKU o un producto con el mismo nombre, se brinca).",
+  "_nota": "Altas de productos con existencias iniciales (oculto: true = se crean ocultos). Cada uno se crea una sola vez.",
   "productos": [
     {
-      "id": "HmSMvrAvkFJHVnqiB00t",
-      "sku": "LUB-PROD-S5RM",
-      "name": "Lubricante híbrido After Dark Essentials 120 ml",
-      "price": 399,
-      "cost": 198,
-      "proveedor": "ST",
-      "existencias": 5,
-      "cat": "Lubricantes",
+      "id": "rGGX97heuGcpximKei9d",
+      "sku": "ANA-VIBR-Y6BA",
+      "name": "Vibrador de próstata con bolitas progresivas",
+      "price": 449,
+      "cost": 228,
+      "proveedor": "Mercado Libre",
+      "existencias": 1,
+      "oculto": true,
+      "cat": "Anal",
       "categories": [
-        "Lubricantes"
+        "Anal",
+        "Vibradores"
+      ],
+      "needs": [
+        "para-el",
+        "compartir-pareja",
+        "para-pareja"
+      ],
+      "desc": "Diseñado para estimular la próstata con precisión. Su forma curva con bolitas progresivas se acomoda de forma natural y la base evita que se deslice de más, para que disfrutes sin preocupaciones.\n\n- Forma anatómica con bolitas progresivas\n- Varios modos de vibración\n- Base de seguridad para uso anal\n- Material suave al tacto y fácil de limpiar\n\nUsa siempre lubricante a base de agua.",
+      "images": []
+    },
+    {
+      "id": "WPIE0GhTN8BJOF91aTnU",
+      "sku": "ANA-ELEC-KLWV",
+      "name": "Plug anal de electroestimulación con control de intensidad",
+      "price": 399,
+      "cost": 169.22,
+      "proveedor": "Mercado Libre",
+      "existencias": 1,
+      "oculto": true,
+      "cat": "Anal",
+      "categories": [
+        "Anal",
+        "Bondage"
+      ],
+      "needs": [
+        "para-el",
+        "compartir-pareja",
+        "para-pareja"
+      ],
+      "desc": "Para quienes buscan sensaciones nuevas e intensas. Este plug de bolitas metálicas se conecta a una caja de control que envía pequeños pulsos eléctricos; tú decides el modo y la intensidad, desde un cosquilleo suave hasta contracciones más profundas.\n\n- Plug de bolitas metálicas conductoras\n- Caja de control con varios modos e intensidad ajustable\n- Ideal para juegos de pareja y de dominación\n\nImportante: empieza siempre en la intensidad más baja. No se use si tienes marcapasos, problemas del corazón, epilepsia o estás embarazada, y nunca lo coloques arriba de la cintura. Usa lubricante a base de agua.",
+      "images": []
+    },
+    {
+      "id": "fxvedFdsjbiJwMKrDaIA",
+      "sku": "BON-JAUL-RLRR",
+      "name": "Jaula de castidad metálica en espiral con candado 45 mm",
+      "price": 399,
+      "cost": 236.55,
+      "proveedor": "Mercado Libre",
+      "existencias": 1,
+      "oculto": true,
+      "cat": "Bondage",
+      "categories": [
+        "Bondage"
+      ],
+      "needs": [
+        "para-el",
+        "compartir-pareja",
+        "para-pareja"
+      ],
+      "desc": "Un clásico de los juegos de control y negación. Esta jaula de metal en espiral cubre el pene y se cierra con un pequeño candado: quien tiene la llave decide cuándo termina el juego.\n\n- Metal plateado de diseño en espiral\n- Anillo de 45 mm de diámetro\n- Incluye candado con llaves\n\nAntes de usarla mide tu contorno en la base para asegurarte de que el anillo te quede cómodo. Retírala si sientes dolor, adormecimiento o cambio de color.",
+      "images": []
+    },
+    {
+      "id": "qhczyY7yoKRldidDg0xL",
+      "sku": "BON-JAUL-FQ7G",
+      "name": "Jaula de castidad compacta de acero inoxidable",
+      "price": 449,
+      "cost": 222.99,
+      "proveedor": "Mercado Libre",
+      "existencias": 1,
+      "oculto": true,
+      "cat": "Bondage",
+      "categories": [
+        "Bondage"
+      ],
+      "needs": [
+        "para-el",
+        "compartir-pareja",
+        "para-pareja"
+      ],
+      "desc": "Una jaula de castidad corta y discreta, hecha en acero inoxidable. Su diseño compacto la hace más cómoda para usarla por más tiempo y casi no se nota debajo de la ropa. Se asegura con su cerradura integrada.\n\n- Acero inoxidable resistente y fácil de limpiar\n- Diseño compacto y discreto\n- Cerradura integrada con llaves\n\nRevisa que el anillo sea de tu medida antes de usarla. Retírala si sientes dolor, adormecimiento o cambio de color.",
+      "images": []
+    },
+    {
+      "id": "WQXKgsHuDfmldiaHTHc6",
+      "sku": "BON-FUST-U2XV",
+      "name": "Fusta de cuero para juegos de dominación",
+      "price": 229,
+      "cost": 115.43,
+      "proveedor": "Mercado Libre",
+      "existencias": 1,
+      "oculto": true,
+      "cat": "Bondage",
+      "categories": [
+        "Bondage"
       ],
       "needs": [
         "compartir-pareja",
-        "para-mi"
+        "para-pareja"
       ],
-      "desc": "Lo mejor de dos mundos en una sola botella. After Dark Essentials Hybrid, de CalExotics, mezcla agua y silicona: se desliza tan suave y dura tanto como un lubricante de silicona, pero se quita fácil con agua, como uno a base de agua. Así puedes disfrutar sin interrupciones y sin sentirte pegajosa.\n\n- Fórmula híbrida: dura más que uno a base de agua\n- Textura sedosa que no se siente pegajosa\n- Se quita fácil con agua tibia y jabón\n- Botella de 120 ml que rinde mucho\n- Hecho en EE. UU.",
-      "images": [
-        "img/p/HmSMvrAvkFJHVnqiB00t-0-712770e49d.webp"
-      ]
+      "desc": "Una fusta estilo equitación para darle un toque de poder a sus juegos. Su punta plana de cuero permite desde caricias suaves hasta golpecitos que hacen sonar la piel, y el mango firme da buen control en cada movimiento.\n\n- Punta plana de cuero\n- Mango firme con correa para la muñeca\n- Perfecta para juegos de dominación y sumisión\n\nAcuerden una palabra de seguridad antes de empezar y eviten golpear zonas delicadas como la columna o los riñones.",
+      "images": []
+    },
+    {
+      "id": "RhdJ2I6RDe5uvEVQsIJY",
+      "sku": "BON-KIT-XAZS",
+      "name": "Kit de bondage rojo de 10 piezas",
+      "price": 599,
+      "cost": 290.99,
+      "proveedor": "Mercado Libre",
+      "existencias": 1,
+      "oculto": true,
+      "cat": "Bondage",
+      "categories": [
+        "Bondage"
+      ],
+      "needs": [
+        "compartir-pareja",
+        "para-pareja",
+        "empezando"
+      ],
+      "desc": "Todo lo necesario para explorar el bondage en pareja en un solo kit. Sus piezas en color rojo se combinan entre sí para crear juegos de sujeción, sensaciones y control, ideal tanto para quienes empiezan como para quienes quieren completar su colección.\n\n- 10 piezas en color rojo\n- Accesorios de sujeción, sensación y control\n- Ajustables para distintas medidas\n\nAcuerden una palabra de seguridad y revisen que nada quede demasiado apretado.",
+      "images": []
+    },
+    {
+      "id": "kVsW8iqn7r7y1NON1efp",
+      "sku": "BON-JAUL-MZF0",
+      "name": "Jaula de castidad de acero con candado",
+      "price": 449,
+      "cost": 249,
+      "proveedor": "Mercado Libre",
+      "existencias": 1,
+      "oculto": true,
+      "cat": "Bondage",
+      "categories": [
+        "Bondage"
+      ],
+      "needs": [
+        "para-el",
+        "compartir-pareja",
+        "para-pareja"
+      ],
+      "desc": "Jaula de castidad de acero con barras curvas que envuelven el pene de forma segura, unida a un anillo base que se cierra con candado. Ideal para juegos de control y negación en pareja: quien guarda la llave tiene el poder.\n\n- Acero resistente y fácil de limpiar\n- Diseño de barras con buena ventilación\n- Incluye candado con llaves\n\nAntes de usarla verifica que el anillo base sea de tu medida. Retírala si sientes dolor, adormecimiento o cambio de color.",
+      "images": []
+    },
+    {
+      "id": "4jIEAsAG1XxtB3iMUdEl",
+      "sku": "BON-JAUL-FXGF",
+      "name": "Jaula de castidad ligera rosa",
+      "price": 399,
+      "cost": 219.18,
+      "proveedor": "Mercado Libre",
+      "existencias": 1,
+      "oculto": true,
+      "cat": "Bondage",
+      "categories": [
+        "Bondage"
+      ],
+      "needs": [
+        "para-el",
+        "compartir-pareja",
+        "para-pareja"
+      ],
+      "desc": "Una jaula de castidad ligera en color rosa, pensada para quien quiere usarla por más tiempo sin sentir el peso del metal. Su material liviano y su diseño discreto la hacen cómoda y fácil de llevar, con un toque divertido para los juegos de pareja.\n\n- Material ligero y fácil de limpiar\n- Color rosa\n\nVerifica que el anillo sea de tu medida antes de usarla. Retírala si sientes dolor, adormecimiento o cambio de color.",
+      "images": []
     }
   ]
 }
