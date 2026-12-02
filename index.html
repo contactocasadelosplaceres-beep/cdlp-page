@@ -1306,27 +1306,6 @@ body{background:#fff;}
 .b4:active{transform:scale(.98);}
 .b4-fill{background:#993477;color:#fff;border:1.5px solid #993477;}
 .b4-line{background:#fff;color:#993477;border:1.5px solid #993477;}
-/* Hero */
-.hx4{background:#FBF8FA;padding:26px 20px 24px;overflow:hidden;}
-.hx4-in{max-width:640px;}
-.hx4-title{font-family:var(--font-heading);font-size:33px;line-height:1.05;font-weight:700;color:var(--ink-strong);letter-spacing:-.015em;margin:6px 0 0;text-wrap:balance;}
-.hx4-title span{color:#993477;}
-.hx4-sub{margin:12px 0 0;font-size:14.5px;color:#5F4E58;line-height:1.5;}
-.hx4-actions{display:flex;flex-direction:column;gap:10px;margin-top:20px;}
-.hx4-needs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:16px -20px 0;padding:0 20px 2px;}
-.hx4-needs::-webkit-scrollbar{display:none;}
-.hx4-pill{flex:0 0 auto;min-height:38px;padding:0 15px;border-radius:999px;background:#fff;border:1px solid #E4DAE0;color:var(--ink-strong);font-size:13.5px;font-weight:500;cursor:pointer;font-family:inherit;}
-.hx4-pill.active{background:#993477;border-color:#993477;color:#fff;}
-.hx4-arch{position:relative;margin:20px auto 0;height:110px;max-width:560px;border-radius:200px 200px 22px 22px;background:linear-gradient(160deg,#5C1F49,#993477 70%,#BC355C);overflow:hidden;}
-.hx4-arch .hx-art{position:absolute;inset:auto;left:50%;top:50%;width:420px;transform:translate(-45%,-50%);opacity:1;z-index:0;}
-@media(min-width:768px){
-  .hx4{padding:52px 24px 44px;display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center;max-width:1160px;margin:0 auto;box-shadow:0 0 0 100vmax #FBF8FA;clip-path:inset(0 -100vmax);}
-  .hx4-title{font-size:48px;}
-  .hx4-actions{flex-direction:row;}
-  .hx4-actions .b4{flex:1 1 0;white-space:nowrap;}
-  .hx4-needs{flex-wrap:wrap;margin:16px 0 0;padding:0;}
-  .hx4-arch{height:340px;margin:0;}
-}
 /* Temporada en ciruela */
 .sz4{background:#993477 !important;margin-top:26px !important;padding:24px 0 22px !important;}
 .sz4 .k4{color:#F6D0E0;}
@@ -4376,36 +4355,17 @@ function renderHeroNeeds(){
       <div class="hx-needs-row">${(state.settings.needs||DEFAULT_NEEDS).map(n=>`<button class="hx-pill ${state.activeNeed===n.key?'active':''}" aria-pressed="${state.activeNeed===n.key}" onclick="filterByNeed('${n.key}')">${n.label}</button>`).join('')}</div>
     </div>`;
 }
-/* Hero dic 2026 (diseño de la propuesta de Figma): fondo claro, título grande con la segunda
-   mitad en el color de la marca, una línea corta con cuántos productos hay, dos botones del mismo
-   tamaño (catálogo relleno, quiz con contorno), los atajos "¿Para quién es?" y un arco con el
-   dibujo abstracto de la marca. Nada explícito y sin fotos pesadas. */
-const HERO_FIGMA_TITLE = 'Placer con confianza, privacidad y cuidado.';
-function heroTitleHtml(){
-  const t0 = String(state.settings.heroTitle||'').trim();
-  const t = (!t0 || HERO_OLD_TITLES.includes(t0) || t0===HERO_NEW_TITLE) ? HERO_FIGMA_TITLE : t0;
-  const i = t.indexOf(',');
-  return i>0 && i<t.length-2 ? `${escHtml(t.slice(0,i+1))} <span>${escHtml(t.slice(i+1).trim())}</span>` : escHtml(t);
-}
-function heroCountText(){
-  const n = state.products.length;
-  if(n>=100) return `Más de ${Math.floor(n/50)*50} productos.`;
-  return n ? `${n} productos.` : '';
-}
 function renderHeroSection(){
   return `
-  <section class="hx4" aria-label="Bienvenida">
-    <div class="hx4-in">
-      <div class="k4">Bienestar íntimo, a tu manera</div>
-      <h1 class="hx4-title">${heroTitleHtml()}</h1>
-      <p class="hx4-sub">${heroCountText()} Recíbelos con total discreción.</p>
-      <div class="hx4-actions">
-        <button class="b4 b4-fill" onclick="goToCatalog('Todos')"><span>Ver productos</span>${icon('chevron-right',18)}</button>
-        <button class="b4 b4-line" onclick="openQuiz()"><span>Encuentra tu ideal en 1 minuto</span>${icon('chevron-right',18)}</button>
+  <section class="hx" aria-label="Bienvenida">
+    <div class="hx-in">
+      <h1 class="hx-title">${escHtml(heroTitleText())}</h1>
+      <div class="hx-actions">
+        <button class="hx-cta" onclick="openQuiz()"><span>Encuentra tu ideal en 1 minuto</span>${icon('chevron-right',18)}</button>
+        <button class="hx-ghost" onclick="goToCatalog('Todos')"><span>Ver catálogo</span>${icon('chevron-right',18)}</button>
       </div>
-      <div class="hx4-needs" role="group" aria-label="¿Para quién es?">${(state.settings.needs||DEFAULT_NEEDS).map(n=>`<button class="hx4-pill ${state.activeNeed===n.key?'active':''}" aria-pressed="${state.activeNeed===n.key}" onclick="filterByNeed('${n.key}')">${n.label}</button>`).join('')}</div>
+      ${renderHeroNeeds()}
     </div>
-    <div class="hx4-arch" aria-hidden="true">${heroSilkArt()}</div>
   </section>`;
 }
 
