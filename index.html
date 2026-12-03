@@ -1332,8 +1332,8 @@ body{background:#fff;}
 @media(min-width:768px){ .quiz4{text-align:center;box-shadow:0 0 0 100vmax #993477;clip-path:inset(0 -100vmax);} .quiz4 p,.quiz4-card{margin-left:auto;margin-right:auto;} }
 /* Privacidad */
 .priv4{margin:30px 0 0;background:#4A1838;color:#fff;padding:20px 20px 26px;}
-.priv4-img{background:#fff;border-radius:18px;overflow:hidden;height:210px;display:flex;align-items:center;justify-content:center;}
-.priv4-img img{height:92%;width:auto;object-fit:contain;}
+.priv4-img{border-radius:18px;overflow:hidden;aspect-ratio:4/3;}
+.priv4-img .bag4{display:block;width:100%;height:100%;}
 .priv4-in{margin-top:20px;}
 .priv4 .k4{color:#F3B6C8;}
 .priv4 .k4::before{display:none;}
@@ -1357,7 +1357,8 @@ body{background:#fff;}
 /* Barra inferior (solo celular) */
 .nav4{position:fixed;left:0;right:0;bottom:0;z-index:35;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px -14px rgba(0,0,0,.3);}
 .nav4 button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:#7A6872;background:none;border:0;padding:4px 0;min-height:48px;cursor:pointer;font-family:inherit;}
-.nav4 button.on{color:#993477;}
+.nav4 button.on,.nav4 button:has(.nav4-n){color:#993477;}
+.nav4 button:has(.nav4-n)>span:last-child{font-weight:800;}
 .nav4-ic{position:relative;display:flex;}
 .nav4-n{position:absolute;top:-6px;right:-10px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#993477;color:#fff;font-style:normal;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff;}
 .nav4-spacer{height:calc(66px + env(safe-area-inset-bottom));}
@@ -1663,7 +1664,7 @@ function shareProduct(id){
   shareLink(productShareUrl(id), p.name, `${p.name} — ${money(automaticDiscountedPrice(p))} en ${state.settings.storeName||'La Casa de los Placeres'}`);
 }
 function shareCategory(){
-  const need = state.activeNeed ? ((state.settings.needs||DEFAULT_NEEDS).find(n=>n.key===state.activeNeed)||{}).label : '';
+  const need = state.activeNeed ? needLabelOf(state.activeNeed) : '';
   const name = [need, state.activeCat!=='Todos'?state.activeCat:''].filter(Boolean).join(' · ');
   shareLink(categoryShareUrl(), name, `Mira ${name} en ${state.settings.storeName||'La Casa de los Placeres'}`);
 }
@@ -1677,7 +1678,7 @@ async function openProductFromURL(){
   const catParam = params.get('categoria'), paraParam = params.get('para');
   if(catParam || paraParam){
     const match = catParam ? visibleCategories().find(c=>c.toLowerCase()===catParam.toLowerCase()) : null;
-    const need = paraParam ? (state.settings.needs||DEFAULT_NEEDS).find(n=>n.key===paraParam) : null;
+    const need = paraParam && needKeys(paraParam).every(k=>(state.settings.needs||DEFAULT_NEEDS).some(n=>n.key===k)) ? {key:paraParam} : null;
     if(need){ filterByNeed(need.key); if(match){ state.activeCat = match; render(); } }
     else if(match) goToCatalog(match);
     else showToast('Esa categoría ya no está disponible');
@@ -2683,6 +2684,11 @@ function detailTouchEnd(e){
   if(delta < 0) detailNextImage(); else detailPrevImage();
 }
 function goToCatalog(cat){ state.showAllCatalog=true; state.activeSeason=false; state.activeBestSellers=false; state.activeCat=cat||'Todos'; state.activeNeed=null; state.searchQuery=''; state.gridRenderLimit=20; render(); requestAnimationFrame(()=>scrollToId('catalogo')); }
+/* Varias etiquetas a la vez ("a+b"), p. ej. el arco "Para parejas y regalos" = En pareja + Para regalar. */
+function needKeys(k){ return String(k||'').split('+').filter(Boolean); }
+function needLabelOf(k){ const all = state.settings.needs||DEFAULT_NEEDS, ks = needKeys(k);
+  if(ks.length>1){ const names = ks.map(x=>(all.find(n=>n.key===x)||{}).label).filter(Boolean); return /pareja/i.test(names.join(' ')) && /regal/i.test(names.join(' ')) ? 'Para parejas y regalos' : names.join(' y '); }
+  return (all.find(n=>n.key===k)||{}).label || ''; }
 function filterByNeed(key){ state.showAllCatalog=true; state.activeSeason=false; state.activeBestSellers=false; state.activeNeed=key; state.activeCat='Todos'; state.searchQuery=''; state.gridRenderLimit=20; render(); requestAnimationFrame(()=>scrollToId('catalogo')); }
 // Búsquedas sin resultado: cuando alguien escribe algo en el buscador, se espera a que deje de
 // teclear; si con el catálogo COMPLETO ya cargado no coincide con ningún producto, se guarda solo
@@ -4557,13 +4563,13 @@ function renderCategoriesSection(){
   const tile = (c, label, img, n, active) => `<button class="cat-tile ${active?'active':''}" aria-pressed="${active}" onclick="goToCatalog('${c.replace(/'/g,"\\'")}')">
       <span class="cat-tile-img">${img ? `<img src="${img}" alt="" loading="lazy">` : icon('grid',22)}</span>
       <span class="cat-tile-name">${label}</span><span class="cat-tile-n">${n}</span></button>`;
-  const gift = giftNeed();
+  const gift = giftNeed(), couple = (state.settings.needs||DEFAULT_NEEDS).find(n=>/pareja/i.test(n.label||'') && !/regal/i.test(n.label||''));
   const arch = (label, ic, cls, js) => `<button class="arch4 ${cls}" onclick="${js}"><span class="arch4-ic">${icon(ic,22)}</span><span class="arch4-name">${label}</span><span class="arch4-go">${icon('chevron-right',16)}</span></button>`;
   const has = c => cats.includes(c);
   const arches = [
     has('Vibradores') ? arch('Juguetes y vibradores','heart','a1',"goToCatalog('Vibradores')") : '',
     has('Lubricantes') ? arch('Lubricantes y cuidado','droplet','a2',"goToCatalog('Lubricantes')") : '',
-    gift ? arch('Para parejas y regalos','gift','a3',`filterByNeed('${gift.key}')`) : '',
+    gift ? arch(couple ? 'Para parejas y regalos' : gift.label,'gift','a3',`filterByNeed('${couple ? couple.key+'+'+gift.key : gift.key}')`) : '',
   ].join('');
   return `<div class="cats-block">
     <div class="cats-head"><div><div class="k4">Explora a tu manera</div><h2 class="section-heading" style="margin:0;">Categorías</h2></div><span class="cats-hint">Desliza ›</span></div>
@@ -4769,8 +4775,8 @@ function renderGridSection(){
       if(filtered.length){ similarMode = true; heading = `Te puede interesar`; }
     }
   } else if(state.activeNeed){
-    const need = (state.settings.needs||DEFAULT_NEEDS).find(n=>n.key===state.activeNeed);
-    filtered = filtered.filter(p=>(p.needs||[]).includes(state.activeNeed));
+    const nks = needKeys(state.activeNeed), need = needLabelOf(state.activeNeed) ? {label:needLabelOf(state.activeNeed)} : null;
+    filtered = filtered.filter(p=>(p.needs||[]).some(x=>nks.includes(x)));
     if(state.activeCat && state.activeCat!=='Todos') filtered = filtered.filter(p=>productCats(p).includes(state.activeCat));
     heading = (need ? need.label : 'Catálogo completo') + (state.activeCat && state.activeCat!=='Todos' ? ' · '+state.activeCat : '');
     emptyMsg = `Aún no hemos elegido productos para esta opción. Prueba otra categoría o <a style="color:var(--primary);font-weight:700;cursor:pointer;" onclick="openQuiz()">haz el quiz y encuentra tu producto ideal</a>.`;
@@ -5018,13 +5024,49 @@ function renderDiscretionSection(){
   if(!homeIsClean()) return '';
   return `
   <section class="priv4" aria-label="Tu privacidad">
-    <div class="priv4-img"><img src="assets/empaque-bolsa.webp" alt="Empaque sin marcas en el que enviamos tu pedido" loading="lazy" width="700" height="705"></div>
+    <div class="priv4-img"><svg class="bag4" viewBox="0 0 400 300" role="img" aria-label="Bolsa de papel kraft sin logos, como la que usamos para tu pedido">
+  <defs>
+    <linearGradient id="bag4bgA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8EDF2"/><stop offset="1" stop-color="#F2DFE8"/></linearGradient>
+    <linearGradient id="bag4kF" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C99D6B"/><stop offset=".45" stop-color="#D4AB7A"/><stop offset="1" stop-color="#C0925F"/></linearGradient>
+    <linearGradient id="bag4kS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9F7447"/><stop offset="1" stop-color="#B48655"/></linearGradient>
+    <linearGradient id="bag4kT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7C5935"/><stop offset="1" stop-color="#946B42"/></linearGradient>
+    <radialGradient id="bag4sh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#5C1F49" stop-opacity=".30"/><stop offset="1" stop-color="#5C1F49" stop-opacity="0"/></radialGradient>
+    <filter id="bag4soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#5C1F49" flood-opacity=".18"/></filter>
+  </defs>
+  <rect width="400" height="300" fill="url(#bag4bgA)"/>
+  <path d="M96 300 V156 a104 104 0 0 1 208 0 V300 Z" fill="#EBCBDA"/>
+  <circle cx="330" cy="70" r="5" fill="#ED7578"/><circle cx="70" cy="96" r="3.5" fill="#993477" opacity=".5"/><circle cx="346" cy="214" r="3" fill="#F6A030"/>
+  <rect x="0" y="262" width="400" height="38" fill="#EED2DE"/>
+  <ellipse cx="200" cy="263" rx="120" ry="11" fill="url(#bag4sh)"/>
+  <g filter="url(#bag4soft)">
+    <!-- asa trasera -->
+    <path d="M178 124 v-30 a9 9 0 0 1 9 -9 h30 a9 9 0 0 1 9 9 v30" fill="none" stroke="#8E6740" stroke-width="11" stroke-linejoin="round"/>
+    <!-- abertura -->
+    <polygon points="138,124 254,124 276,112 160,112" fill="url(#bag4kT)"/>
+    <!-- fuelle -->
+    <polygon points="254,124 276,112 284,250 262,262" fill="url(#bag4kS)"/>
+    <polygon points="254,124 276,112 270,180" fill="#000" opacity=".08"/>
+    <!-- frente (trapecio, más ancho abajo) -->
+    <polygon points="138,124 254,124 262,262 128,262" fill="url(#bag4kF)"/>
+    <polygon points="138,124 254,124 254.6,136 137.4,136" fill="#000" opacity=".07"/>
+    <!-- asa delantera plana -->
+    <path d="M176 134 v-36 a11 11 0 0 1 11 -11 h28 a11 11 0 0 1 11 11 v36" fill="none" stroke="#B88A58" stroke-width="12" stroke-linejoin="round"/>
+    <path d="M176 134 v-36 a11 11 0 0 1 11 -11 h28 a11 11 0 0 1 11 11 v36" fill="none" stroke="#E0BC90" stroke-width="2" stroke-linejoin="round" opacity=".6"/>
+  </g>
+  <!-- etiqueta -->
+  <g transform="translate(232 54)">
+    <rect x="0" y="0" width="150" height="34" rx="17" fill="#fff"/>
+    <circle cx="17" cy="17" r="10" fill="#993477"/>
+    <path d="M12.5 17.2l3 3 6-6.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="33" y="21.5" font-family="League Spartan, Inter, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#24151E">Sin logos ni marcas</text>
+  </g>
+</svg></div>
     <div class="priv4-in">
       <div class="k4">Tu privacidad es primero</div>
       <h2>Lo que compras es sólo asunto tuyo.</h2>
       <p>Cuidamos tus datos, tus mensajes y tu entrega.</p>
       <ul>
-        <li><span>${icon('shield',18)}</span><div><b>Mensajes confidenciales</b><small>Tu información solo se usa para tu pedido.</small></div></li>
+        <li><span>${icon('shield',18)}</span><div><b>Mensajes confidenciales</b><small>Tu información solo se usa para atenderte.</small></div></li>
         <li><span>${icon('package',18)}</span><div><b>Empaque sin marcas</b><small>Sin logos ni pistas del contenido.</small></div></li>
         <li><span>${icon('credit-card',18)}</span><div><b>Aceptamos tarjeta y transferencia</b><small>Y también efectivo al recibir.</small></div></li>
       </ul>
@@ -5569,7 +5611,7 @@ function renderBottomNav(){
     ${it('Inicio','home','goHome()',home)}
     ${it('Buscar','search','navSearch()',false)}
     ${it('Quiz','sparkle','openQuiz()',state.quizOpen)}
-    ${it('Carrito','bag','state.cartOpen=true;render()',state.cartOpen, n?`<i class="nav4-n">${n}</i>`:'')}
+    ${it(n ? money(cartTotal()) : 'Carrito','bag','state.cartOpen=true;render()',state.cartOpen, n?`<i class="nav4-n">${n}</i>`:'')}
   </nav>`;
 }
 function dlgAttrs(open, label){ return open ? `role="dialog" aria-modal="true" aria-label="${label}"` : 'inert aria-hidden="true"'; }
