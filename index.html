@@ -1346,8 +1346,20 @@ body{background:#fff;}
 .adv4>svg{color:#993477;flex:0 0 auto;}
 @media(min-width:768px){ .adv4{max-width:720px;margin:18px auto 0;} }
 /* Botón flotante de WhatsApp (se esconde con cualquier panel abierto para no tapar "Agregar al carrito") */
-.wa4{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:36;width:52px;height:52px;border-radius:50%;background:#7AB71A;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 22px -10px rgba(0,0,0,.45);}
+.wa4{position:fixed;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:36;width:44px;height:44px;border-radius:50%;background:#7AB71A;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 22px -10px rgba(0,0,0,.45);}
 @media(min-width:640px){ .wa4{bottom:22px;right:22px;} }
+/* Opiniones */
+.rev4{padding:28px 0 4px;}
+.rev4-row{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:0 20px 4px;scroll-snap-type:x mandatory;}
+.rev4-row::-webkit-scrollbar{display:none;}
+.rev4-card{flex:0 0 78%;max-width:300px;margin:0;scroll-snap-align:start;background:#FBF6F9;border:1px solid var(--line);border-radius:16px;padding:14px 16px;}
+.rev4-q{display:block;font-family:Georgia,serif;font-size:34px;line-height:.8;color:#BC355C;height:18px;}
+.rev4-card blockquote{margin:6px 0 0;font-size:14.5px;line-height:1.45;color:var(--ink-strong);}
+.rev4-card figcaption{margin-top:10px;font-size:12px;font-weight:600;color:#8A7782;}
+@media(min-width:768px){ .rev4-row{max-width:1160px;margin:0 auto;} .rev4-card{flex:1 1 0;max-width:none;} }
+/* Apartado en la ficha */
+.apt4{display:block;margin:12px 0 4px;font-size:13.5px;color:#5F4E58;text-decoration:none;}
+.apt4 b{color:#993477;text-decoration:underline;text-underline-offset:3px;}
 /* Barra inferior (solo celular) */
 .nav4{position:fixed;left:0;right:0;bottom:0;z-index:35;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px -14px rgba(0,0,0,.3);}
 .nav4 button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:#7A6872;background:none;border:0;padding:4px 0;min-height:48px;cursor:pointer;font-family:inherit;}
@@ -3292,6 +3304,7 @@ function renderProductDetailDrawer(){
           <div class="assure-row"><span class="ic">${icon('truck',20)}</span><span><b>Envío ${money(localShippingCost())}</b> en ${escHtml(localShippingCity())}</span></div>
           <div class="assure-row"><span class="ic">${icon('banknote',20)}</span><span><b>Pagas al recibir</b></span></div>
         </div>` : ''}
+        ${!isKioskMode() && state.settings.whatsapp && !p.isMysteryBox ? `<a class="apt4" href="${waLink('Hola, me interesa apartar: '+p.name)}" target="_blank" rel="noopener">¿Lo quieres después? <b>Pregunta por apartado</b></a>` : ''}
         ${renderRelatedBlock(p)}
       </div>
     </div>
@@ -4552,7 +4565,7 @@ function renderCategoriesSection(){
       <span class="cat-tile-img">${img ? `<img src="${img}" alt="" loading="lazy">` : icon('grid',22)}</span>
       <span class="cat-tile-name">${label}</span><span class="cat-tile-n">${n}</span></button>`;
   return `<div class="cats-block">
-    <div class="cats-head"><div><h2 class="section-heading" style="margin:0;">Categorías</h2></div><span class="cats-hint">Desliza ›</span></div>
+    <div class="cats-head"><div><h2 class="section-heading" style="margin:0;">Categorías</h2></div></div>
     <div class="cat-tiles">${tile('Todos','Todo',null,state.products.length,allActive)}${cats.map(c=>tile(c,c,categoryCoverImg(c),count(c), state.activeCat===c && !state.searchQuery && !state.activeNeed)).join('')}</div>
   </div>`;
 }
@@ -4721,9 +4734,8 @@ function homeIsClean(){
 }
 function renderCatalogCta(){
   const n = state.products.length;
-  return `<div id="catalogo" class="cat-cta">
-    <button class="cat-cta-btn" onclick="goToCatalog('Todos')">Ver los ${n} productos ${icon('chevron-right',16)}</button>
-  </div>`;
+  // Dic 2026: sin botón aquí (ya están "Ver catálogo", "Ver todos" y Buscar); queda el ancla.
+  return `<div id="catalogo"></div>`;
 }
 function renderGridSection(){
   if(homeIsClean()) return renderCatalogCta();
@@ -5048,6 +5060,22 @@ function renderDiscretionSection(){
         <li><span>${icon('credit-card',18)}</span><b>Efectivo, tarjeta o transferencia</b></li>
       </ul>
     </div>
+  </section>`;
+}
+/* Opiniones reales de clientes (dic 2026, recibidas por WhatsApp). Si en el panel se cargan
+   testimonios, se usan esos; si no, estas tres. Sin estrellas ni nombres inventados. */
+const REVIEWS_DEFAULT = [
+  'Llegó rápido y tal como lo pedí. Muy buena atención.',
+  'Me daba pena preguntar algunas cosas, pero me atendieron muy bien. Todo llegó discreto.',
+  'Todo bien y en buen estado. Me gustó que pude pagar cuando me lo entregaron.',
+];
+function renderReviews4(){
+  if(!homeIsClean()) return '';
+  const own = (state.settings.testimonials||[]).map(t=>t && t.text).filter(Boolean);
+  const list = own.length ? own : REVIEWS_DEFAULT;
+  return `<section class="rev4" aria-label="Opiniones de clientes">
+    <h2 class="section-heading" style="margin:0 20px 12px;">Lo que dicen nuestros clientes</h2>
+    <div class="rev4-row">${list.map(t=>`<figure class="rev4-card"><span class="rev4-q" aria-hidden="true">“</span><blockquote>${escHtml(t)}</blockquote><figcaption>Cliente de la tienda</figcaption></figure>`).join('')}</div>
   </section>`;
 }
 /* Asesoría: un solo cuadro discreto, después de las preguntas frecuentes. */
@@ -5617,8 +5645,8 @@ function renderStore(){
   // Orden pensado para vender: promesa + 2 botones → ofertas relámpago → para quién → lo más
   // vendido (prueba social) → categorías y catálogo → "¿no te decides?" (quiz) → confianza → pie.
   // La franja de 3 íconos (compra segura/empaque/pago) se quitó: ya lo dicen la barra de arriba y el hero.
-  const after = { hero: ['flash','needs','bestrow','season'], categories: ['discretion'], grid: ['faqfix','advice','recent'] };
-  const FIXED = { flash: renderFlashSection, trust: renderTrustBar, needs: renderNeedsSection, bestrow: renderBestRow, newrow: renderNewRow, giftrow: renderGiftRow, season: renderSeasonBlock, recent: renderRecentRow, firsttime: renderFirstTimeSection, kits: renderKitsSection, discretion: renderDiscretionSection, faqfix: renderFaqSection, advice: renderAdviceBox };
+  const after = { hero: ['flash','needs','bestrow','recent','season'], categories: ['discretion','reviews'], grid: ['faqfix','advice'] };
+  const FIXED = { flash: renderFlashSection, trust: renderTrustBar, needs: renderNeedsSection, bestrow: renderBestRow, newrow: renderNewRow, giftrow: renderGiftRow, season: renderSeasonBlock, recent: renderRecentRow, firsttime: renderFirstTimeSection, kits: renderKitsSection, discretion: renderDiscretionSection, faqfix: renderFaqSection, advice: renderAdviceBox, reviews: renderReviews4 };
 
   const searching = state.searchQuery.trim().length>0;
   let body = '';
