@@ -1313,14 +1313,6 @@ body{background:#fff;}
 .sz4 .best-sub{color:#F3DCE7 !important;font-size:14px;}
 .sz4 .best-row-all{color:#fff !important;text-decoration:underline;text-underline-offset:3px;}
 .sz4 .rel-card{border-color:#fff !important;}
-/* Categorías: 3 arcos */
-.arch4-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 20px 16px;}
-.arch4{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;gap:6px;min-height:150px;padding:14px 8px 12px;border-radius:999px 999px 16px 16px;border:0;cursor:pointer;font-family:inherit;}
-.arch4.a1{background:#F3E4EC;color:#993477;} .arch4.a2{background:#E1F2F5;color:#0A4A5B;} .arch4.a3{background:#FBE6E6;color:#BC355C;}
-.arch4-ic{width:46px;height:46px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:auto;margin-top:16px;}
-.arch4-name{font-family:var(--font-heading);font-size:14px;font-weight:700;line-height:1.15;}
-.arch4-go{opacity:.8;}
-@media(min-width:768px){ .arch4-row{max-width:760px;gap:16px;} .arch4{min-height:200px;} .arch4-name{font-size:17px;} }
 /* Quiz a media página */
 .quiz4{margin:30px 0 0;background:#993477;color:#fff;padding:24px 20px;}
 .quiz4-btn{margin-top:14px;background:#fff;color:#5C1F49;border:0;max-width:420px;}
@@ -4559,17 +4551,8 @@ function renderCategoriesSection(){
   const tile = (c, label, img, n, active) => `<button class="cat-tile ${active?'active':''}" aria-pressed="${active}" onclick="goToCatalog('${c.replace(/'/g,"\\'")}')">
       <span class="cat-tile-img">${img ? `<img src="${img}" alt="" loading="lazy">` : icon('grid',22)}</span>
       <span class="cat-tile-name">${label}</span><span class="cat-tile-n">${n}</span></button>`;
-  const gift = giftNeed(), couple = (state.settings.needs||DEFAULT_NEEDS).find(n=>/pareja/i.test(n.label||'') && !/regal/i.test(n.label||''));
-  const arch = (label, ic, cls, js) => `<button class="arch4 ${cls}" onclick="${js}"><span class="arch4-ic">${icon(ic,22)}</span><span class="arch4-name">${label}</span><span class="arch4-go">${icon('chevron-right',16)}</span></button>`;
-  const has = c => cats.includes(c);
-  const arches = [
-    has('Vibradores') ? arch('Juguetes y vibradores','heart','a1',"goToCatalog('Vibradores')") : '',
-    has('Lubricantes') ? arch('Lubricantes y cuidado','droplet','a2',"goToCatalog('Lubricantes')") : '',
-    gift ? arch(couple ? 'Para parejas y regalos' : gift.label,'gift','a3',`filterByNeed('${couple ? couple.key+'+'+gift.key : gift.key}')`) : '',
-  ].join('');
   return `<div class="cats-block">
     <div class="cats-head"><div><h2 class="section-heading" style="margin:0;">Categorías</h2></div><span class="cats-hint">Desliza ›</span></div>
-    ${homeIsClean() && arches ? `<div class="arch4-row">${arches}</div>` : ''}
     <div class="cat-tiles">${tile('Todos','Todo',null,state.products.length,allActive)}${cats.map(c=>tile(c,c,categoryCoverImg(c),count(c), state.activeCat===c && !state.searchQuery && !state.activeNeed)).join('')}</div>
   </div>`;
 }
