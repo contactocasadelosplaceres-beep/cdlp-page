@@ -1368,9 +1368,9 @@ body{background:#fff;}
 .nav4-ic{position:relative;display:flex;}
 .nav4-n{position:absolute;top:-6px;right:-10px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#993477;color:#fff;font-style:normal;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff;}
 .nav4-spacer{height:calc(66px + env(safe-area-inset-bottom));}
-.cmp4-above{bottom:calc(62px + env(safe-area-inset-bottom)) !important;}
+.cmp4-above .mobile-cart-bar{bottom:calc(64px + env(safe-area-inset-bottom)) !important;padding-bottom:12px !important;}
 @media(max-width:639px){ body:has(.nav4) .toast-stack{bottom:calc(76px + env(safe-area-inset-bottom)) !important;} }
-@media(min-width:640px){ .nav4,.nav4-spacer{display:none;} .cmp4-above{bottom:0 !important;} }
+@media(min-width:640px){ .nav4,.nav4-spacer{display:none;} .cmp4-above .mobile-cart-bar{bottom:0 !important;} }
 </style>
 </head>
 <body>
@@ -4997,6 +4997,7 @@ function renderFaqSection(){
   </div>`;
 }
 function renderTestimonialsSection(){
+  return '';   // dic 2026: las opiniones ahora salen en renderReviews4 (usa los testimonios del panel si hay)
   const list = state.settings.testimonials||[];
   if(!list.length) return '';
   return `
