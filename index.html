@@ -1322,9 +1322,11 @@ body{background:#fff;}
 .arch4-go{opacity:.8;}
 @media(min-width:768px){ .arch4-row{max-width:760px;gap:16px;} .arch4{min-height:200px;} .arch4-name{font-size:17px;} }
 /* Quiz a media página */
-.quiz4{margin:30px 0 0;background:#993477;color:#fff;padding:28px 20px 24px;}
+.quiz4{margin:30px 0 0;background:#993477;color:#fff;padding:24px 20px;}
+.quiz4-btn{margin-top:14px;background:#fff;color:#5C1F49;border:0;max-width:420px;}
+@media(min-width:768px){ .quiz4-btn{margin-left:auto;margin-right:auto;} }
 .quiz4-tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:5px 10px;}
-.quiz4 h2{font-family:var(--font-heading);font-size:28px;font-weight:700;margin:12px 0 0;color:#fff;}
+.quiz4 h2{font-family:var(--font-heading);font-size:26px;font-weight:700;margin:0;color:#fff;}
 .quiz4 p{margin:8px 0 0;font-size:14.5px;line-height:1.5;color:#F6E3EC;max-width:420px;}
 .quiz4-card{margin-top:18px;background:#fff;color:var(--ink-strong);border-radius:16px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;max-width:460px;}
 .quiz4-ic{width:42px;height:42px;border-radius:50%;background:#F6EEF2;color:#993477;display:flex;align-items:center;justify-content:center;}
@@ -1339,8 +1341,8 @@ body{background:#fff;}
 .priv4 .k4::before{display:none;}
 .priv4 h2{font-family:var(--font-heading);font-size:27px;line-height:1.1;font-weight:700;color:#fff;margin:4px 0 0;}
 .priv4 p{margin:8px 0 0;color:#E7CEDB;font-size:14px;}
-.priv4 ul{list-style:none;margin:16px 0 0;padding:16px 0 0;border-top:1px solid rgba(255,255,255,.16);display:flex;flex-direction:column;gap:14px;}
-.priv4 li{display:flex;gap:12px;align-items:flex-start;}
+.priv4 ul{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:12px;}
+.priv4 li{display:flex;gap:12px;align-items:center;font-size:15px;}
 .priv4 li>span{flex:0 0 auto;color:#F3B6C8;margin-top:1px;}
 .priv4 li b{display:block;font-size:14.5px;}
 .priv4 li small{display:block;font-size:13px;color:#E0C6D3;margin-top:2px;}
@@ -3294,9 +3296,9 @@ function renderProductDetailDrawer(){
         ${p.desc ? `<div class="detail-desc detail-desc-blocks">${descHtml(p.desc)}</div>` : ''}
         ${!isKioskMode() ? `
         <div class="detail-assure">
-          <div class="assure-row"><span class="ic">${icon('package',20)}</span><span><b>Empaque discreto:</b> sin logotipos ni nada que indique el contenido.</span></div>
-          <div class="assure-row"><span class="ic">${icon('truck',20)}</span><span><b>Envío:</b> ${shippingText()}</span></div>
-          <div class="assure-row"><span class="ic">${icon('banknote',20)}</span><span><b>Pago contra entrega</b> al recibir tu pedido.</span></div>
+          <div class="assure-row"><span class="ic">${icon('package',20)}</span><span><b>Empaque sin marcas</b></span></div>
+          <div class="assure-row"><span class="ic">${icon('truck',20)}</span><span><b>Envío ${money(localShippingCost())}</b> en ${escHtml(localShippingCity())}</span></div>
+          <div class="assure-row"><span class="ic">${icon('banknote',20)}</span><span><b>Pagas al recibir</b></span></div>
         </div>` : ''}
         ${renderRelatedBlock(p)}
       </div>
@@ -4432,7 +4434,7 @@ function renderBestRow(){
   const items = ids.map(id=>refResolve(id)).filter(p=>p && p.stock>0).slice(0,10);
   if(items.length<3) return '';
   return `<div class="best-row-block" id="destacados">
-    <div class="best-row-head"><div><div class="k4">Lo más elegido</div><h2 class="section-heading" style="margin:0;">Nuestros favoritos</h2></div><button class="best-row-all" onclick="goToFeatured()">Ver todos</button></div>
+    <div class="best-row-head"><div><h2 class="section-heading" style="margin:0;">Nuestros favoritos</h2></div><button class="best-row-all" onclick="goToFeatured()">Ver todos</button></div>
     <div class="best-row">${items.map(p=>renderMiniCard(p,{})).join('')}</div>
   </div>`;
 }
@@ -4450,7 +4452,7 @@ function renderNewRow(){
   const items = newArrivals().map((p,i)=>({p,i})).sort((a,b)=>(giftLooksFriendly(b.p)-giftLooksFriendly(a.p)) || a.i-b.i).map(x=>x.p).slice(0,10);
   if(items.length<4) return '';
   return `<div class="best-row-block" id="novedades">
-    <div class="best-row-head"><div><div class="k4">Recién llegados</div><h2 class="section-heading" style="margin:0;">Novedades</h2></div><button class="best-row-all" onclick="state.sortBy='nuevos';goToCatalog('Todos')">Ver todas</button></div>
+    <div class="best-row-head"><div><h2 class="section-heading" style="margin:0;">Novedades</h2></div><button class="best-row-all" onclick="state.sortBy='nuevos';goToCatalog('Todos')">Ver todas</button></div>
     <div class="best-row">${items.map(p=>renderMiniCard(p,{})).join('')}</div>
   </div>`;
 }
@@ -4463,7 +4465,7 @@ function renderRecentRow(){
   const items = loadRecent().map(id=>state.products.find(p=>p.id===id)).filter(p=>p && p.stock>0).slice(0,10);
   if(items.length<2) return '';
   return `<div class="best-row-block">
-    <div class="best-row-head"><div><div class="k4">Retoma donde lo dejaste</div><h2 class="section-heading" style="margin:0;">Vistos recientemente</h2></div></div>
+    <div class="best-row-head"><div><h2 class="section-heading" style="margin:0;">Vistos recientemente</h2></div></div>
     <div class="best-row">${items.map(p=>renderMiniCard(p,{})).join('')}</div>
   </div>`;
 }
@@ -4524,7 +4526,7 @@ function renderGiftRow(){
     .map((p,i)=>({p,i})).sort((a,b)=>(feat.has(b.p.id)-feat.has(a.p.id)) || a.i-b.i).map(x=>x.p).slice(0,10);
   if(items.length<4) return '';
   return `<div class="best-row-block" id="regalos">
-    <div class="best-row-head"><div><div class="k4">Detalles que sí sorprenden</div><h2 class="section-heading" style="margin:0;">Ideas para regalar</h2></div><button class="best-row-all" onclick="filterByNeed('${need.key}')">Ver todas</button></div>
+    <div class="best-row-head"><div><h2 class="section-heading" style="margin:0;">Ideas para regalar</h2></div><button class="best-row-all" onclick="filterByNeed('${need.key}')">Ver todas</button></div>
     <div class="best-row">${items.map(p=>renderMiniCard(p,{})).join('')}</div>
   </div>`;
 }
@@ -4533,14 +4535,8 @@ function renderFirstTimeSection(){
   if(!homeIsClean()) return '';
   return `
   <section class="quiz4" aria-label="Encuentra tu ideal">
-    <div class="quiz4-tag">Recomendador automático</div>
     <h2>¿No sabes qué elegir?</h2>
-    <p>Responde unas preguntas y te recomendamos productos para ti.</p>
-    <div class="quiz4-card">
-      <span class="quiz4-ic">${icon('sparkle',20)}</span>
-      <b>Toma 1 minuto</b>
-      <button class="b4 b4-fill" onclick="openQuiz()"><span>Empezar</span>${icon('chevron-right',18)}</button>
-    </div>
+    <button class="b4 quiz4-btn" onclick="openQuiz()"><span>Haz el quiz · 1 minuto</span>${icon('chevron-right',18)}</button>
   </section>`;
 }
 
@@ -4572,7 +4568,7 @@ function renderCategoriesSection(){
     gift ? arch(couple ? 'Para parejas y regalos' : gift.label,'gift','a3',`filterByNeed('${couple ? couple.key+'+'+gift.key : gift.key}')`) : '',
   ].join('');
   return `<div class="cats-block">
-    <div class="cats-head"><div><div class="k4">Explora a tu manera</div><h2 class="section-heading" style="margin:0;">Categorías</h2></div><span class="cats-hint">Desliza ›</span></div>
+    <div class="cats-head"><div><h2 class="section-heading" style="margin:0;">Categorías</h2></div><span class="cats-hint">Desliza ›</span></div>
     ${homeIsClean() && arches ? `<div class="arch4-row">${arches}</div>` : ''}
     <div class="cat-tiles">${tile('Todos','Todo',null,state.products.length,allActive)}${cats.map(c=>tile(c,c,categoryCoverImg(c),count(c), state.activeCat===c && !state.searchQuery && !state.activeNeed)).join('')}</div>
   </div>`;
@@ -4990,8 +4986,8 @@ function renderFaqSection(){
   const items = faqItemsAll();
   return `
   <div class="section-block faq-block" id="faq">
-    <div class="k4">Preguntas frecuentes</div>
-    <h2 class="section-heading" style="margin-bottom:12px;">Compra con tranquilidad</h2>
+    
+    <h2 class="section-heading" style="margin-bottom:12px;">Preguntas frecuentes</h2>
     <div class="faq-list">
       ${items.map((item,i)=>`
         <div class="faq-item">
@@ -5062,13 +5058,11 @@ function renderDiscretionSection(){
   </g>
 </svg></div>
     <div class="priv4-in">
-      <div class="k4">Tu privacidad es primero</div>
       <h2>Lo que compras es sólo asunto tuyo.</h2>
-      <p>Cuidamos tus datos, tus mensajes y tu entrega.</p>
       <ul>
-        <li><span>${icon('shield',18)}</span><div><b>Mensajes confidenciales</b><small>Tu información solo se usa para atenderte.</small></div></li>
-        <li><span>${icon('package',18)}</span><div><b>Empaque sin marcas</b><small>Sin logos ni pistas del contenido.</small></div></li>
-        <li><span>${icon('credit-card',18)}</span><div><b>Aceptamos tarjeta y transferencia</b><small>Y también efectivo al recibir.</small></div></li>
+        <li><span>${icon('shield',18)}</span><b>Mensajes confidenciales</b></li>
+        <li><span>${icon('package',18)}</span><b>Empaque sin marcas</b></li>
+        <li><span>${icon('credit-card',18)}</span><b>Efectivo, tarjeta o transferencia</b></li>
       </ul>
     </div>
   </section>`;
@@ -5077,7 +5071,7 @@ function renderDiscretionSection(){
 function renderAdviceBox(){
   if(!state.settings.whatsapp || !homeIsClean() || isKioskMode()) return '';
   return `<a class="adv4" href="${waLink('Hola, me gustaría que me asesoraran para elegir un producto.')}" target="_blank" rel="noopener">
-    <span class="adv4-ic">${icon('whatsapp',18)}</span><span><b>¿Prefieres que te asesoremos?</b> Escríbenos por WhatsApp.</span>${icon('chevron-right',16)}</a>`;
+    <span class="adv4-ic">${icon('whatsapp',18)}</span><span><b>¿Te asesoramos?</b> Escríbenos</span>${icon('chevron-right',16)}</a>`;
 }
 
 /* ============== WHATSAPP CTA ============== */
@@ -5108,7 +5102,6 @@ function renderFooterSection(){
     <div class="site-foot-inner foot-4">
       <div class="foot-brand-row">
         <div class="foot-brand-name">${s.storeName}</div>
-        <div class="foot-tagline">Bienestar, confianza y discreción en cada experiencia.</div>
       </div>
       <div class="foot-col">
         <h4>La Casa de los Placeres</h4>
@@ -5148,9 +5141,8 @@ function renderFooterSection(){
       <span class="pay-badge">${icon('banknote',16)} Efectivo contra entrega</span>
       <span class="pay-badge">${icon('credit-card',16)} Tarjeta</span>
       <span class="pay-badge">${icon('shield',16)} Transferencia</span>
-      <span class="pay-badge seal">${icon('lock',16)} Empaque 100% discreto</span>
     </div>
-    <div class="foot-bottom">© ${new Date().getFullYear()} ${s.storeName} · Pedidos con entrega a domicilio y pago contra entrega.</div>
+    <div class="foot-bottom">© ${new Date().getFullYear()} ${s.storeName}</div>
   </footer>`;
 }
 
@@ -5551,8 +5543,8 @@ function renderCheckoutDrawer(){
     <div class="drawer-body">
       <div class="ck-steps" aria-hidden="true"><span class="done">${icon('check',12)} Carrito</span><i></i><span class="on">2 · Entrega</span><i></i><span>3 · Confirmamos por WhatsApp</span></div>
       <div class="ck-pills">
-        <div class="ck-pill"><span class="ic">${icon('banknote',16)}</span><span><b>Pagas al recibir.</b> En efectivo, o con tarjeta/transferencia que coordinamos por WhatsApp.</span></div>
-        <div class="ck-pill"><span class="ic">${icon('package',16)}</span><span><b>Empaque sin marcas.</b> Nadie sabe qué pediste.</span></div>
+        <div class="ck-pill"><span class="ic">${icon('banknote',16)}</span><span><b>Pagas al recibir</b> · efectivo, tarjeta o transferencia</span></div>
+        <div class="ck-pill"><span class="ic">${icon('package',16)}</span><span><b>Empaque sin marcas</b></span></div>
       </div>
       ${renderCheckoutSummary()}
       <div class="dw-card">
@@ -5569,7 +5561,7 @@ function renderCheckoutDrawer(){
       <div class="form-field" style="margin-bottom:0;"><label for="ck-notes">Referencias y notas <small>(opcional)</small></label><textarea id="ck-notes" placeholder="Entre qué calles, color de la casa, horario preferido…" oninput="ckFieldInput('notes')">${escHtml(p.notes||'')}</textarea></div>
       </div>
       ${renderCheckoutAddOns()}
-      <p class="ck-save-note">Guardamos estos datos en nuestro sistema para ayudarte a terminar tu pedido si se interrumpe. Solo los usamos para contactarte sobre esta compra.</p>
+      <p class="ck-save-note">Guardamos tus datos solo para ayudarte con este pedido.</p>
       <div class="ck-hp" aria-hidden="true"><label>Sitio web de tu empresa (déjalo vacío)<input id="ck-company-site" type="text" name="company_site" tabindex="-1" autocomplete="off"></label></div>
       <label class="ck-check" style="color:var(--ink-soft);margin-top:-2px;">
         <input id="ck-remember" type="checkbox" ${p.remember===true?'checked':''} onchange="ckFieldInput('remember')">
@@ -5594,9 +5586,9 @@ function renderSuccess(){
     <div class="mark">${icon('check',26)}</div>
     <h2>¡Pedido recibido!</h2>
     ${state.lastOrderNumber ? `<div style="font-weight:800;color:var(--primary-deep);font-size:15px;margin-bottom:4px;">Pedido ${formatFolio(state.lastOrderNumber)}</div>` : ''}
-    ${state.lastOrderWaMsg ? `<p><b>Tu pedido ya quedó registrado.</b> Te escribimos por WhatsApp para coordinar la entrega. Si quieres que te atendamos más rápido, mándanos el mensaje. Pago contra entrega, empaque discreto.</p>
+    ${state.lastOrderWaMsg ? `<p>Te escribimos por WhatsApp para coordinar la entrega.</p>
     <a class="btn-primary" style="display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;margin-bottom:10px;" href="${waLink(state.lastOrderWaMsg)}" target="_blank" rel="noopener">${icon('whatsapp',18)} Mandar mensaje por WhatsApp (opcional)</a>
-    <button class="btn-link" onclick="state.orderPlaced=false;render()">Seguir explorando el catálogo</button>` : `<p>Te contactaremos por WhatsApp para confirmar tu pedido y coordinar la entrega. Pago contra entrega, empaque discreto.</p>
+    <button class="btn-link" onclick="state.orderPlaced=false;render()">Seguir explorando el catálogo</button>` : `<p>Te escribimos por WhatsApp para coordinar la entrega.</p>
     <button class="btn-primary" style="width:auto;display:inline-block;padding:13px 22px;" onclick="state.orderPlaced=false;render()">Seguir explorando el catálogo</button>`}
   </div></div>`;
 }
