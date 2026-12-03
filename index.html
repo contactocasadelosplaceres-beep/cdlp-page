@@ -1283,6 +1283,94 @@ body{background:#fff;}
   .hx-actions{flex-direction:row !important;justify-content:center;gap:12px !important;max-width:620px;margin:24px auto 0 !important;}
   .hx-cta,.hx-ghost{flex:1 1 0 !important;width:auto !important;min-width:0 !important;white-space:nowrap;}
 }
+
+/* ===== DISEÑO DIC 2026 (propuesta de Figma, con la lógica de siempre) =====
+   Encabezado claro, etiquetas pequeñas sobre cada título, hero claro con arco, 3 arcos de
+   categorías, bloque de temporada en ciruela, quiz a media página, privacidad en ciruela oscuro con
+   la foto del empaque real, un solo cuadro de asesoría, botón flotante de WhatsApp y barra inferior. */
+.topbar{background:#fff !important;color:var(--ink-strong) !important;box-shadow:0 1px 0 var(--line) !important;}
+.topbar .brand-name{color:var(--ink-strong);}
+.topbar .brand-sub{color:#8A7782 !important;}
+.topbar .icon-btn{color:var(--ink-strong) !important;}
+.topbar .icon-btn:hover{background:#F6EEF2 !important;}
+.topbar .cart-btn{background:#F6EEF2 !important;color:#5C1F49 !important;}
+.topbar .cart-count{border-color:#fff !important;background:#993477 !important;color:#fff !important;}
+.topbar .header-nav a{color:var(--ink-strong);}
+.topbar .search-input{background:#fff !important;color:var(--ink-strong) !important;border:1px solid #E4DAE0 !important;}
+.topbar .search-input::placeholder{color:#8A7782 !important;}
+.k4{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#BC355C;margin-bottom:4px;}
+.k4::before{content:'';display:inline-block;width:18px;height:2px;background:#ED7578;vertical-align:middle;margin:-2px 8px 0 0;}
+.best-row-head .k4::before,.cats-head .k4::before,.faq-block .k4::before{display:none;}
+/* Botones */
+.b4{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;padding:0 18px 0 20px;border-radius:14px;font-family:inherit;font-size:15.5px;font-weight:600;cursor:pointer;transition:transform .12s ease;}
+.b4:active{transform:scale(.98);}
+.b4-fill{background:#993477;color:#fff;border:1.5px solid #993477;}
+.b4-line{background:#fff;color:#993477;border:1.5px solid #993477;}
+/* Temporada en ciruela */
+.sz4{background:#993477 !important;margin-top:26px !important;padding:24px 0 22px !important;}
+.sz4 .k4{color:#F6D0E0;}
+.sz4 .section-heading{color:#fff !important;}
+.sz4 .best-sub{color:#F3DCE7 !important;font-size:14px;}
+.sz4 .best-row-all{color:#fff !important;text-decoration:underline;text-underline-offset:3px;}
+.sz4 .rel-card{border-color:#fff !important;}
+/* Quiz a media página */
+.quiz4{margin:30px 0 0;background:#993477;color:#fff;padding:24px 20px;}
+.quiz4-btn{margin-top:14px;background:#fff;color:#5C1F49;border:0;max-width:420px;}
+@media(min-width:768px){ .quiz4-btn{margin-left:auto;margin-right:auto;} }
+.quiz4-tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:5px 10px;}
+.quiz4 h2{font-family:var(--font-heading);font-size:26px;font-weight:700;margin:0;color:#fff;}
+.quiz4 p{margin:8px 0 0;font-size:14.5px;line-height:1.5;color:#F6E3EC;max-width:420px;}
+.quiz4-card{margin-top:18px;background:#fff;color:var(--ink-strong);border-radius:16px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;max-width:460px;}
+.quiz4-ic{width:42px;height:42px;border-radius:50%;background:#F6EEF2;color:#993477;display:flex;align-items:center;justify-content:center;}
+.quiz4-card b{font-family:var(--font-heading);font-size:17px;}
+@media(min-width:768px){ .quiz4{text-align:center;box-shadow:0 0 0 100vmax #993477;clip-path:inset(0 -100vmax);} .quiz4 p,.quiz4-card{margin-left:auto;margin-right:auto;} }
+/* Privacidad */
+.priv4{margin:30px 0 0;background:#4A1838;color:#fff;padding:20px 20px 26px;}
+.priv4-img{border-radius:18px;overflow:hidden;aspect-ratio:4/3;}
+.priv4-img .bag4{display:block;width:100%;height:100%;}
+.priv4-in{margin-top:20px;}
+.priv4 .k4{color:#F3B6C8;}
+.priv4 .k4::before{display:none;}
+.priv4 h2{font-family:var(--font-heading);font-size:27px;line-height:1.1;font-weight:700;color:#fff;margin:4px 0 0;}
+.priv4 p{margin:8px 0 0;color:#E7CEDB;font-size:14px;}
+.priv4 ul{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:12px;}
+.priv4 li{display:flex;gap:12px;align-items:center;font-size:15px;}
+.priv4 li>span{flex:0 0 auto;color:#F3B6C8;margin-top:1px;}
+.priv4 li b{display:block;font-size:14.5px;}
+.priv4 li small{display:block;font-size:13px;color:#E0C6D3;margin-top:2px;}
+@media(min-width:768px){ .priv4{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center;padding:40px 24px;box-shadow:0 0 0 100vmax #4A1838;clip-path:inset(0 -100vmax);} .priv4-img{height:320px;} .priv4-in{margin:0;} }
+/* Asesoría */
+.adv4{display:flex;align-items:center;gap:12px;margin:18px 20px 0;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink-strong);text-decoration:none;font-size:14px;line-height:1.35;}
+.adv4>span:nth-child(2){flex:1;}
+.adv4-ic{color:#5E9614;flex:0 0 auto;display:flex;}
+.adv4>svg{color:#993477;flex:0 0 auto;}
+@media(min-width:768px){ .adv4{max-width:720px;margin:18px auto 0;} }
+/* Botón flotante de WhatsApp (se esconde con cualquier panel abierto para no tapar "Agregar al carrito") */
+.wa4{position:fixed;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:36;width:44px;height:44px;border-radius:50%;background:#7AB71A;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 22px -10px rgba(0,0,0,.45);}
+@media(min-width:640px){ .wa4{bottom:22px;right:22px;} }
+/* Opiniones */
+.rev4{padding:28px 0 4px;}
+.rev4-row{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:0 20px 4px;scroll-snap-type:x mandatory;}
+.rev4-row::-webkit-scrollbar{display:none;}
+.rev4-card{flex:0 0 78%;max-width:300px;margin:0;scroll-snap-align:start;background:#FBF6F9;border:1px solid var(--line);border-radius:16px;padding:14px 16px;}
+.rev4-q{display:block;font-family:Georgia,serif;font-size:34px;line-height:.8;color:#BC355C;height:18px;}
+.rev4-card blockquote{margin:6px 0 0;font-size:14.5px;line-height:1.45;color:var(--ink-strong);}
+.rev4-card figcaption{margin-top:10px;font-size:12px;font-weight:600;color:#8A7782;}
+@media(min-width:768px){ .rev4-row{max-width:1160px;margin:0 auto;} .rev4-card{flex:1 1 0;max-width:none;} }
+/* Apartado en la ficha */
+.apt4{display:block;margin:12px 0 4px;font-size:13.5px;color:#5F4E58;text-decoration:none;}
+.apt4 b{color:#993477;text-decoration:underline;text-underline-offset:3px;}
+/* Barra inferior (solo celular) */
+.nav4{position:fixed;left:0;right:0;bottom:0;z-index:35;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px -14px rgba(0,0,0,.3);}
+.nav4 button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:#7A6872;background:none;border:0;padding:4px 0;min-height:48px;cursor:pointer;font-family:inherit;}
+.nav4 button.on,.nav4 button:has(.nav4-n){color:#993477;}
+.nav4 button:has(.nav4-n)>span:last-child{font-weight:800;}
+.nav4-ic{position:relative;display:flex;}
+.nav4-n{position:absolute;top:-6px;right:-10px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#993477;color:#fff;font-style:normal;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff;}
+.nav4-spacer{height:calc(66px + env(safe-area-inset-bottom));}
+.cmp4-above{bottom:calc(62px + env(safe-area-inset-bottom)) !important;}
+@media(max-width:639px){ body:has(.nav4) .toast-stack{bottom:calc(76px + env(safe-area-inset-bottom)) !important;} }
+@media(min-width:640px){ .nav4,.nav4-spacer{display:none;} .cmp4-above{bottom:0 !important;} }
 </style>
 </head>
 <body>
@@ -1582,7 +1670,7 @@ function shareProduct(id){
   shareLink(productShareUrl(id), p.name, `${p.name} — ${money(automaticDiscountedPrice(p))} en ${state.settings.storeName||'La Casa de los Placeres'}`);
 }
 function shareCategory(){
-  const need = state.activeNeed ? ((state.settings.needs||DEFAULT_NEEDS).find(n=>n.key===state.activeNeed)||{}).label : '';
+  const need = state.activeNeed ? needLabelOf(state.activeNeed) : '';
   const name = [need, state.activeCat!=='Todos'?state.activeCat:''].filter(Boolean).join(' · ');
   shareLink(categoryShareUrl(), name, `Mira ${name} en ${state.settings.storeName||'La Casa de los Placeres'}`);
 }
@@ -1596,7 +1684,7 @@ async function openProductFromURL(){
   const catParam = params.get('categoria'), paraParam = params.get('para');
   if(catParam || paraParam){
     const match = catParam ? visibleCategories().find(c=>c.toLowerCase()===catParam.toLowerCase()) : null;
-    const need = paraParam ? (state.settings.needs||DEFAULT_NEEDS).find(n=>n.key===paraParam) : null;
+    const need = paraParam && needKeys(paraParam).every(k=>(state.settings.needs||DEFAULT_NEEDS).some(n=>n.key===k)) ? {key:paraParam} : null;
     if(need){ filterByNeed(need.key); if(match){ state.activeCat = match; render(); } }
     else if(match) goToCatalog(match);
     else showToast('Esa categoría ya no está disponible');
@@ -2602,6 +2690,11 @@ function detailTouchEnd(e){
   if(delta < 0) detailNextImage(); else detailPrevImage();
 }
 function goToCatalog(cat){ state.showAllCatalog=true; state.activeSeason=false; state.activeBestSellers=false; state.activeCat=cat||'Todos'; state.activeNeed=null; state.searchQuery=''; state.gridRenderLimit=20; render(); requestAnimationFrame(()=>scrollToId('catalogo')); }
+/* Varias etiquetas a la vez ("a+b"), p. ej. el arco "Para parejas y regalos" = En pareja + Para regalar. */
+function needKeys(k){ return String(k||'').split('+').filter(Boolean); }
+function needLabelOf(k){ const all = state.settings.needs||DEFAULT_NEEDS, ks = needKeys(k);
+  if(ks.length>1){ const names = ks.map(x=>(all.find(n=>n.key===x)||{}).label).filter(Boolean); return /pareja/i.test(names.join(' ')) && /regal/i.test(names.join(' ')) ? 'Para parejas y regalos' : names.join(' y '); }
+  return (all.find(n=>n.key===k)||{}).label || ''; }
 function filterByNeed(key){ state.showAllCatalog=true; state.activeSeason=false; state.activeBestSellers=false; state.activeNeed=key; state.activeCat='Todos'; state.searchQuery=''; state.gridRenderLimit=20; render(); requestAnimationFrame(()=>scrollToId('catalogo')); }
 // Búsquedas sin resultado: cuando alguien escribe algo en el buscador, se espera a que deje de
 // teclear; si con el catálogo COMPLETO ya cargado no coincide con ningún producto, se guarda solo
@@ -3207,10 +3300,11 @@ function renderProductDetailDrawer(){
         ${p.desc ? `<div class="detail-desc detail-desc-blocks">${descHtml(p.desc)}</div>` : ''}
         ${!isKioskMode() ? `
         <div class="detail-assure">
-          <div class="assure-row"><span class="ic">${icon('package',20)}</span><span><b>Empaque discreto:</b> sin logotipos ni nada que indique el contenido.</span></div>
-          <div class="assure-row"><span class="ic">${icon('truck',20)}</span><span><b>Envío:</b> ${shippingText()}</span></div>
-          <div class="assure-row"><span class="ic">${icon('banknote',20)}</span><span><b>Pago contra entrega</b> al recibir tu pedido.</span></div>
+          <div class="assure-row"><span class="ic">${icon('package',20)}</span><span><b>Empaque sin marcas</b></span></div>
+          <div class="assure-row"><span class="ic">${icon('truck',20)}</span><span><b>Envío ${money(localShippingCost())}</b> en ${escHtml(localShippingCity())}</span></div>
+          <div class="assure-row"><span class="ic">${icon('banknote',20)}</span><span><b>Pagas al recibir</b></span></div>
         </div>` : ''}
+        ${!isKioskMode() && state.settings.whatsapp && !p.isMysteryBox ? `<a class="apt4" href="${waLink('Hola, me interesa apartar: '+p.name)}" target="_blank" rel="noopener">¿Lo quieres después? <b>Pregunta por apartado</b></a>` : ''}
         ${renderRelatedBlock(p)}
       </div>
     </div>
@@ -4275,10 +4369,6 @@ function renderHeroNeeds(){
     </div>`;
 }
 function renderHeroSection(){
-  const ic = (d)=>`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-  const pkg = ic('<path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/>');
-  const cash = ic('<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>');
-  const pin = ic('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/>');
   return `
   <section class="hx" aria-label="Bienvenida">
     <div class="hx-in">
@@ -4349,7 +4439,7 @@ function renderBestRow(){
   const items = ids.map(id=>refResolve(id)).filter(p=>p && p.stock>0).slice(0,10);
   if(items.length<3) return '';
   return `<div class="best-row-block" id="destacados">
-    <div class="best-row-head"><div><h2 class="section-heading" style="margin:0;">Nuestros favoritos</h2><div class="best-sub">Lo que más recomendamos</div></div><button class="best-row-all" onclick="goToFeatured()">Ver todos</button></div>
+    <div class="best-row-head"><div><h2 class="section-heading" style="margin:0;">Nuestros favoritos</h2></div><button class="best-row-all" onclick="goToFeatured()">Ver todos</button></div>
     <div class="best-row">${items.map(p=>renderMiniCard(p,{})).join('')}</div>
   </div>`;
 }
@@ -4367,7 +4457,7 @@ function renderNewRow(){
   const items = newArrivals().map((p,i)=>({p,i})).sort((a,b)=>(giftLooksFriendly(b.p)-giftLooksFriendly(a.p)) || a.i-b.i).map(x=>x.p).slice(0,10);
   if(items.length<4) return '';
   return `<div class="best-row-block" id="novedades">
-    <div class="best-row-head"><h2 class="section-heading" style="margin:0;">Novedades</h2><button class="best-row-all" onclick="state.sortBy='nuevos';goToCatalog('Todos')">Ver todas</button></div>
+    <div class="best-row-head"><div><h2 class="section-heading" style="margin:0;">Novedades</h2></div><button class="best-row-all" onclick="state.sortBy='nuevos';goToCatalog('Todos')">Ver todas</button></div>
     <div class="best-row">${items.map(p=>renderMiniCard(p,{})).join('')}</div>
   </div>`;
 }
@@ -4380,7 +4470,7 @@ function renderRecentRow(){
   const items = loadRecent().map(id=>state.products.find(p=>p.id===id)).filter(p=>p && p.stock>0).slice(0,10);
   if(items.length<2) return '';
   return `<div class="best-row-block">
-    <div class="best-row-head"><h2 class="section-heading" style="margin:0;">Vistos recientemente</h2></div>
+    <div class="best-row-head"><div><h2 class="section-heading" style="margin:0;">Vistos recientemente</h2></div></div>
     <div class="best-row">${items.map(p=>renderMiniCard(p,{})).join('')}</div>
   </div>`;
 }
@@ -4427,8 +4517,8 @@ function renderSeasonBlock(){
   const c = seasonCfg(); if(!c || !homeIsClean()) return '';
   const items = seasonItems(c).slice(0,12);
   if(items.length<3) return '';
-  return `<section class="best-row-block sz2" id="temporada" aria-label="${escHtml(c.title)}">
-    <div class="best-row-head"><div><div class="sz2-kicker">Temporada</div><h2 class="section-heading" style="margin:0;">${escHtml(c.title)}</h2><div class="best-sub">${escHtml(c.sub)}</div></div><button class="best-row-all" onclick="seeSeasonAll()">Ver todos</button></div>
+  return `<section class="best-row-block sz2 sz4" id="temporada" aria-label="${escHtml(c.title)}">
+    <div class="best-row-head"><div><div class="k4">Temporada</div><h2 class="section-heading" style="margin:0;">${escHtml(c.title)}</h2><div class="best-sub">${escHtml(c.sub)}</div></div><button class="best-row-all" onclick="seeSeasonAll()">Ver todos</button></div>
     <div class="best-row sz-row">${items.map(p=>renderMiniCard(p,{})).join('')}</div>
   </section>`;
 }
@@ -4441,18 +4531,18 @@ function renderGiftRow(){
     .map((p,i)=>({p,i})).sort((a,b)=>(feat.has(b.p.id)-feat.has(a.p.id)) || a.i-b.i).map(x=>x.p).slice(0,10);
   if(items.length<4) return '';
   return `<div class="best-row-block" id="regalos">
-    <div class="best-row-head"><h2 class="section-heading" style="margin:0;">Ideas para regalar</h2><button class="best-row-all" onclick="filterByNeed('${need.key}')">Ver todas</button></div>
+    <div class="best-row-head"><div><h2 class="section-heading" style="margin:0;">Ideas para regalar</h2></div><button class="best-row-all" onclick="filterByNeed('${need.key}')">Ver todas</button></div>
     <div class="best-row">${items.map(p=>renderMiniCard(p,{})).join('')}</div>
   </div>`;
 }
 /* ============== PRIMERA COMPRA (fixed) ============== */
 function renderFirstTimeSection(){
+  if(!homeIsClean()) return '';
   return `
-  <div class="first-band">
-    <h3>¿No te decides?</h3>
-    <p>Te ayudamos a elegir en 1 minuto.</p>
-    <button class="hero-btn-primary" onclick="openQuiz()">${sparkIcon(17)} Ayúdame a elegir</button>
-  </div>`;
+  <section class="quiz4" aria-label="Encuentra tu ideal">
+    <h2>¿No sabes qué elegir?</h2>
+    <button class="b4 quiz4-btn" onclick="openQuiz()"><span>Haz el quiz · 1 minuto</span>${icon('chevron-right',18)}</button>
+  </section>`;
 }
 
 /* ============== CATEGORIES ============== */
@@ -4475,7 +4565,7 @@ function renderCategoriesSection(){
       <span class="cat-tile-img">${img ? `<img src="${img}" alt="" loading="lazy">` : icon('grid',22)}</span>
       <span class="cat-tile-name">${label}</span><span class="cat-tile-n">${n}</span></button>`;
   return `<div class="cats-block">
-    <div class="cats-head"><h2 class="section-heading" style="margin:0;">Categorías</h2><span class="cats-hint">Desliza ›</span></div>
+    <div class="cats-head"><div><h2 class="section-heading" style="margin:0;">Categorías</h2></div></div>
     <div class="cat-tiles">${tile('Todos','Todo',null,state.products.length,allActive)}${cats.map(c=>tile(c,c,categoryCoverImg(c),count(c), state.activeCat===c && !state.searchQuery && !state.activeNeed)).join('')}</div>
   </div>`;
 }
@@ -4644,9 +4734,8 @@ function homeIsClean(){
 }
 function renderCatalogCta(){
   const n = state.products.length;
-  return `<div id="catalogo" class="cat-cta">
-    <button class="cat-cta-btn" onclick="goToCatalog('Todos')">Ver los ${n} productos ${icon('chevron-right',16)}</button>
-  </div>`;
+  // Dic 2026: sin botón aquí (ya están "Ver catálogo", "Ver todos" y Buscar); queda el ancla.
+  return `<div id="catalogo"></div>`;
 }
 function renderGridSection(){
   if(homeIsClean()) return renderCatalogCta();
@@ -4677,8 +4766,8 @@ function renderGridSection(){
       if(filtered.length){ similarMode = true; heading = `Te puede interesar`; }
     }
   } else if(state.activeNeed){
-    const need = (state.settings.needs||DEFAULT_NEEDS).find(n=>n.key===state.activeNeed);
-    filtered = filtered.filter(p=>(p.needs||[]).includes(state.activeNeed));
+    const nks = needKeys(state.activeNeed), need = needLabelOf(state.activeNeed) ? {label:needLabelOf(state.activeNeed)} : null;
+    filtered = filtered.filter(p=>(p.needs||[]).some(x=>nks.includes(x)));
     if(state.activeCat && state.activeCat!=='Todos') filtered = filtered.filter(p=>productCats(p).includes(state.activeCat));
     heading = (need ? need.label : 'Catálogo completo') + (state.activeCat && state.activeCat!=='Todos' ? ' · '+state.activeCat : '');
     emptyMsg = `Aún no hemos elegido productos para esta opción. Prueba otra categoría o <a style="color:var(--primary);font-weight:700;cursor:pointer;" onclick="openQuiz()">haz el quiz y encuentra tu producto ideal</a>.`;
@@ -4892,6 +4981,7 @@ function renderFaqSection(){
   const items = faqItemsAll();
   return `
   <div class="section-block faq-block" id="faq">
+    
     <h2 class="section-heading" style="margin-bottom:12px;">Preguntas frecuentes</h2>
     <div class="faq-list">
       ${items.map((item,i)=>`
@@ -4922,18 +5012,77 @@ function renderTestimonialsSection(){
 
 /* ============== DISCRECIÓN (fixed) ============== */
 function renderDiscretionSection(){
+  if(!homeIsClean()) return '';
   return `
-  <div class="discretion-band">
-    <div class="discretion-inner">
-      <h3>Compra con total tranquilidad</h3>
-      <div class="discretion-grid discretion-4">
-        <div class="discretion-item"><span class="ic">${icon('package',20)}</span>Empaque sin marcas</div>
-        <div class="discretion-item"><span class="ic">${icon('banknote',20)}</span>Pagas al recibir</div>
-        <div class="discretion-item"><span class="ic">${icon('home',20)}</span>Directo a tu puerta</div>
-        <div class="discretion-item"><span class="ic">${icon('message-circle',20)}</span>Confirmamos por WhatsApp</div>
-      </div>
+  <section class="priv4" aria-label="Tu privacidad">
+    <div class="priv4-img"><svg class="bag4" viewBox="0 0 400 300" role="img" aria-label="Bolsa de papel kraft sin logos, como la que usamos para tu pedido">
+  <defs>
+    <linearGradient id="bag4bgA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8EDF2"/><stop offset="1" stop-color="#F2DFE8"/></linearGradient>
+    <linearGradient id="bag4kF" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C99D6B"/><stop offset=".45" stop-color="#D4AB7A"/><stop offset="1" stop-color="#C0925F"/></linearGradient>
+    <linearGradient id="bag4kS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9F7447"/><stop offset="1" stop-color="#B48655"/></linearGradient>
+    <linearGradient id="bag4kT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7C5935"/><stop offset="1" stop-color="#946B42"/></linearGradient>
+    <radialGradient id="bag4sh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#5C1F49" stop-opacity=".30"/><stop offset="1" stop-color="#5C1F49" stop-opacity="0"/></radialGradient>
+    <filter id="bag4soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#5C1F49" flood-opacity=".18"/></filter>
+  </defs>
+  <rect width="400" height="300" fill="url(#bag4bgA)"/>
+  <path d="M96 300 V156 a104 104 0 0 1 208 0 V300 Z" fill="#EBCBDA"/>
+  <circle cx="330" cy="70" r="5" fill="#ED7578"/><circle cx="70" cy="96" r="3.5" fill="#993477" opacity=".5"/><circle cx="346" cy="214" r="3" fill="#F6A030"/>
+  <rect x="0" y="262" width="400" height="38" fill="#EED2DE"/>
+  <ellipse cx="200" cy="263" rx="120" ry="11" fill="url(#bag4sh)"/>
+  <g filter="url(#bag4soft)">
+    <!-- asa trasera -->
+    <path d="M178 124 v-30 a9 9 0 0 1 9 -9 h30 a9 9 0 0 1 9 9 v30" fill="none" stroke="#8E6740" stroke-width="11" stroke-linejoin="round"/>
+    <!-- abertura -->
+    <polygon points="138,124 254,124 276,112 160,112" fill="url(#bag4kT)"/>
+    <!-- fuelle -->
+    <polygon points="254,124 276,112 284,250 262,262" fill="url(#bag4kS)"/>
+    <polygon points="254,124 276,112 270,180" fill="#000" opacity=".08"/>
+    <!-- frente (trapecio, más ancho abajo) -->
+    <polygon points="138,124 254,124 262,262 128,262" fill="url(#bag4kF)"/>
+    <polygon points="138,124 254,124 254.6,136 137.4,136" fill="#000" opacity=".07"/>
+    <!-- asa delantera plana -->
+    <path d="M176 134 v-36 a11 11 0 0 1 11 -11 h28 a11 11 0 0 1 11 11 v36" fill="none" stroke="#B88A58" stroke-width="12" stroke-linejoin="round"/>
+    <path d="M176 134 v-36 a11 11 0 0 1 11 -11 h28 a11 11 0 0 1 11 11 v36" fill="none" stroke="#E0BC90" stroke-width="2" stroke-linejoin="round" opacity=".6"/>
+  </g>
+  <!-- etiqueta -->
+  <g transform="translate(232 54)">
+    <rect x="0" y="0" width="150" height="34" rx="17" fill="#fff"/>
+    <circle cx="17" cy="17" r="10" fill="#993477"/>
+    <path d="M12.5 17.2l3 3 6-6.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="33" y="21.5" font-family="League Spartan, Inter, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#24151E">Sin logos ni marcas</text>
+  </g>
+</svg></div>
+    <div class="priv4-in">
+      <h2>Lo que compras es sólo asunto tuyo.</h2>
+      <ul>
+        <li><span>${icon('shield',18)}</span><b>Mensajes confidenciales</b></li>
+        <li><span>${icon('package',18)}</span><b>Empaque sin marcas</b></li>
+        <li><span>${icon('credit-card',18)}</span><b>Efectivo, tarjeta o transferencia</b></li>
+      </ul>
     </div>
-  </div>`;
+  </section>`;
+}
+/* Opiniones reales de clientes (dic 2026, recibidas por WhatsApp). Si en el panel se cargan
+   testimonios, se usan esos; si no, estas tres. Sin estrellas ni nombres inventados. */
+const REVIEWS_DEFAULT = [
+  'Llegó rápido y tal como lo pedí. Muy buena atención.',
+  'Me daba pena preguntar algunas cosas, pero me atendieron muy bien. Todo llegó discreto.',
+  'Todo bien y en buen estado. Me gustó que pude pagar cuando me lo entregaron.',
+];
+function renderReviews4(){
+  if(!homeIsClean()) return '';
+  const own = (state.settings.testimonials||[]).map(t=>t && t.text).filter(Boolean);
+  const list = own.length ? own : REVIEWS_DEFAULT;
+  return `<section class="rev4" aria-label="Opiniones de clientes">
+    <h2 class="section-heading" style="margin:0 20px 12px;">Lo que dicen nuestros clientes</h2>
+    <div class="rev4-row">${list.map(t=>`<figure class="rev4-card"><span class="rev4-q" aria-hidden="true">“</span><blockquote>${escHtml(t)}</blockquote><figcaption>Cliente de la tienda</figcaption></figure>`).join('')}</div>
+  </section>`;
+}
+/* Asesoría: un solo cuadro discreto, después de las preguntas frecuentes. */
+function renderAdviceBox(){
+  if(!state.settings.whatsapp || !homeIsClean() || isKioskMode()) return '';
+  return `<a class="adv4" href="${waLink('Hola, me gustaría que me asesoraran para elegir un producto.')}" target="_blank" rel="noopener">
+    <span class="adv4-ic">${icon('whatsapp',18)}</span><span><b>¿Te asesoramos?</b> Escríbenos</span>${icon('chevron-right',16)}</a>`;
 }
 
 /* ============== WHATSAPP CTA ============== */
@@ -4964,7 +5113,6 @@ function renderFooterSection(){
     <div class="site-foot-inner foot-4">
       <div class="foot-brand-row">
         <div class="foot-brand-name">${s.storeName}</div>
-        <div class="foot-tagline">Bienestar, confianza y discreción en cada experiencia.</div>
       </div>
       <div class="foot-col">
         <h4>La Casa de los Placeres</h4>
@@ -5004,9 +5152,8 @@ function renderFooterSection(){
       <span class="pay-badge">${icon('banknote',16)} Efectivo contra entrega</span>
       <span class="pay-badge">${icon('credit-card',16)} Tarjeta</span>
       <span class="pay-badge">${icon('shield',16)} Transferencia</span>
-      <span class="pay-badge seal">${icon('lock',16)} Empaque 100% discreto</span>
     </div>
-    <div class="foot-bottom">© ${new Date().getFullYear()} ${s.storeName} · Pedidos con entrega a domicilio y pago contra entrega.</div>
+    <div class="foot-bottom">© ${new Date().getFullYear()} ${s.storeName}</div>
   </footer>`;
 }
 
@@ -5407,8 +5554,8 @@ function renderCheckoutDrawer(){
     <div class="drawer-body">
       <div class="ck-steps" aria-hidden="true"><span class="done">${icon('check',12)} Carrito</span><i></i><span class="on">2 · Entrega</span><i></i><span>3 · Confirmamos por WhatsApp</span></div>
       <div class="ck-pills">
-        <div class="ck-pill"><span class="ic">${icon('banknote',16)}</span><span><b>Pagas al recibir.</b> En efectivo, o con tarjeta/transferencia que coordinamos por WhatsApp.</span></div>
-        <div class="ck-pill"><span class="ic">${icon('package',16)}</span><span><b>Empaque sin marcas.</b> Nadie sabe qué pediste.</span></div>
+        <div class="ck-pill"><span class="ic">${icon('banknote',16)}</span><span><b>Pagas al recibir</b> · efectivo, tarjeta o transferencia</span></div>
+        <div class="ck-pill"><span class="ic">${icon('package',16)}</span><span><b>Empaque sin marcas</b></span></div>
       </div>
       ${renderCheckoutSummary()}
       <div class="dw-card">
@@ -5425,7 +5572,7 @@ function renderCheckoutDrawer(){
       <div class="form-field" style="margin-bottom:0;"><label for="ck-notes">Referencias y notas <small>(opcional)</small></label><textarea id="ck-notes" placeholder="Entre qué calles, color de la casa, horario preferido…" oninput="ckFieldInput('notes')">${escHtml(p.notes||'')}</textarea></div>
       </div>
       ${renderCheckoutAddOns()}
-      <p class="ck-save-note">Guardamos estos datos en nuestro sistema para ayudarte a terminar tu pedido si se interrumpe. Solo los usamos para contactarte sobre esta compra.</p>
+      <p class="ck-save-note">Guardamos tus datos solo para ayudarte con este pedido.</p>
       <div class="ck-hp" aria-hidden="true"><label>Sitio web de tu empresa (déjalo vacío)<input id="ck-company-site" type="text" name="company_site" tabindex="-1" autocomplete="off"></label></div>
       <label class="ck-check" style="color:var(--ink-soft);margin-top:-2px;">
         <input id="ck-remember" type="checkbox" ${p.remember===true?'checked':''} onchange="ckFieldInput('remember')">
@@ -5450,13 +5597,26 @@ function renderSuccess(){
     <div class="mark">${icon('check',26)}</div>
     <h2>¡Pedido recibido!</h2>
     ${state.lastOrderNumber ? `<div style="font-weight:800;color:var(--primary-deep);font-size:15px;margin-bottom:4px;">Pedido ${formatFolio(state.lastOrderNumber)}</div>` : ''}
-    ${state.lastOrderWaMsg ? `<p><b>Tu pedido ya quedó registrado.</b> Te escribimos por WhatsApp para coordinar la entrega. Si quieres que te atendamos más rápido, mándanos el mensaje. Pago contra entrega, empaque discreto.</p>
+    ${state.lastOrderWaMsg ? `<p>Te escribimos por WhatsApp para coordinar la entrega.</p>
     <a class="btn-primary" style="display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;margin-bottom:10px;" href="${waLink(state.lastOrderWaMsg)}" target="_blank" rel="noopener">${icon('whatsapp',18)} Mandar mensaje por WhatsApp (opcional)</a>
-    <button class="btn-link" onclick="state.orderPlaced=false;render()">Seguir explorando el catálogo</button>` : `<p>Te contactaremos por WhatsApp para confirmar tu pedido y coordinar la entrega. Pago contra entrega, empaque discreto.</p>
+    <button class="btn-link" onclick="state.orderPlaced=false;render()">Seguir explorando el catálogo</button>` : `<p>Te escribimos por WhatsApp para coordinar la entrega.</p>
     <button class="btn-primary" style="width:auto;display:inline-block;padding:13px 22px;" onclick="state.orderPlaced=false;render()">Seguir explorando el catálogo</button>`}
   </div></div>`;
 }
 
+/* Barra inferior del celular (dic 2026): Inicio · Buscar · Quiz · Carrito. */
+function navSearch(){ state.searchQuery=''; window.scrollTo({top:0}); const r = document.documentElement; r.classList.remove('search-open'); expandSearchBar(); }
+function renderBottomNav(){
+  const home = homeIsClean() && !state.quizOpen && !state.cartOpen;
+  const n = cartCount();
+  const it = (label, ic, js, on, extra) => `<button class="${on?'on':''}" onclick="${js}" ${on?'aria-current="page"':''}><span class="nav4-ic">${icon(ic,21)}${extra||''}</span><span>${label}</span></button>`;
+  return `<nav class="nav4" aria-label="Navegación">
+    ${it('Inicio','home','goHome()',home)}
+    ${it('Buscar','search','navSearch()',false)}
+    ${it('Quiz','sparkle','openQuiz()',state.quizOpen)}
+    ${it(n ? money(cartTotal()) : 'Carrito','bag','state.cartOpen=true;render()',state.cartOpen, n?`<i class="nav4-n">${n}</i>`:'')}
+  </nav>`;
+}
 function dlgAttrs(open, label){ return open ? `role="dialog" aria-modal="true" aria-label="${label}"` : 'inert aria-hidden="true"'; }
 function renderStore(){
   // El orden real de la tienda ahora sí sigue lo que se guardó en Diseño → Secciones (arrastrar
@@ -5481,12 +5641,12 @@ function renderStore(){
     order.splice(insertPos, 0, defSection.key);
     knownKeys.add(defSection.key);
   });
-  const before = { grid: ['kits','newrow','giftrow'] }; // fixed sections inserted right before a configurable one
+  const before = { grid: ['kits','newrow','firsttime','giftrow'] }; // fixed sections inserted right before a configurable one
   // Orden pensado para vender: promesa + 2 botones → ofertas relámpago → para quién → lo más
   // vendido (prueba social) → categorías y catálogo → "¿no te decides?" (quiz) → confianza → pie.
   // La franja de 3 íconos (compra segura/empaque/pago) se quitó: ya lo dicen la barra de arriba y el hero.
-  const after = { hero: ['flash','needs','bestrow','season'], grid: ['recent'], testimonials: ['discretion','faqfix'] };
-  const FIXED = { flash: renderFlashSection, trust: renderTrustBar, needs: renderNeedsSection, bestrow: renderBestRow, newrow: renderNewRow, giftrow: renderGiftRow, season: renderSeasonBlock, recent: renderRecentRow, firsttime: renderFirstTimeSection, kits: renderKitsSection, discretion: renderDiscretionSection, faqfix: renderFaqSection };
+  const after = { hero: ['flash','needs','bestrow','recent','season'], categories: ['discretion','reviews'], grid: ['faqfix','advice'] };
+  const FIXED = { flash: renderFlashSection, trust: renderTrustBar, needs: renderNeedsSection, bestrow: renderBestRow, newrow: renderNewRow, giftrow: renderGiftRow, season: renderSeasonBlock, recent: renderRecentRow, firsttime: renderFirstTimeSection, kits: renderKitsSection, discretion: renderDiscretionSection, faqfix: renderFaqSection, advice: renderAdviceBox, reviews: renderReviews4 };
 
   const searching = state.searchQuery.trim().length>0;
   let body = '';
@@ -5503,7 +5663,11 @@ function renderStore(){
     });
   }
 
-  const showBar = !isKioskMode() && cartCount()>0 && !state.cartOpen && !state.checkoutOpen;
+  // Dic 2026: en celular la barra de abajo (Inicio · Buscar · Quiz · Carrito) reemplaza a la
+  // barra "Ver carrito"; el carrito lleva su contador en el ícono.
+  const showNav = !isKioskMode();
+  const showBar = !showNav && cartCount()>0 && !state.cartOpen && !state.checkoutOpen;
+  const anyDrawer = state.cartOpen||state.checkoutOpen||state.detailProductId||state.profileOpen||state.messageDrawerOpen||state.checkoutReminderOpen||state.wishlistOpen||state.compareOpen||state.cartAbandonSurveyOpen||state.privacyPolicyOpen||state.priceFilterOpen||state.quizOpen;
   const showCompareBar = !isKioskMode() && state.compareIds.length>=2 && !state.compareOpen;
   return `
   <a class="skip-link" href="#catalogo" onclick="event.preventDefault();scrollToId('catalogo');const g=document.getElementById('catalogo');if(g){g.setAttribute('tabindex','-1');g.focus({preventScroll:true});}">Saltar al catálogo</a>
@@ -5515,8 +5679,11 @@ function renderStore(){
     ${state.catalogIncomplete ? `<div class="note-box" style="margin:14px 20px 0;">Puede que falten algunos productos por cargar. <button class="btn-tertiary" style="margin-left:4px;" onclick="state.catalogIncomplete=false;render();loadFullCatalogWithRetry();">Reintentar</button></div>` : ''}
     <main id="contenido">${body}</main>
     <div class="mobile-cart-spacer ${showBar||showCompareBar?'show':''}"></div>
+    ${showNav ? '<div class="nav4-spacer"></div>' : ''}
   </div>
-  ${showCompareBar ? `<div style="position:fixed;left:0;right:0;bottom:${showBar?'56px':'0'};z-index:39;">${renderCompareBar()}</div>` : ''}
+  ${showCompareBar ? `<div class="${showNav?'cmp4-above':''}" style="position:fixed;left:0;right:0;bottom:${showBar?'56px':'0'};z-index:39;">${renderCompareBar()}</div>` : ''}
+  ${showNav ? renderBottomNav() : ''}
+  ${showNav && state.settings.whatsapp && !anyDrawer ? `<a class="wa4" href="${waLink('Hola, tengo una pregunta.')}" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">${icon('whatsapp',24)}</a>` : ''}
   <div class="mobile-cart-bar ${showBar?'show':''}">
     <div class="mobile-cart-bar-info">
       <span class="mobile-cart-bar-count">${cartCount()} artículo${cartCount()===1?'':'s'}</span>
