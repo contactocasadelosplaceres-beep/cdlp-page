@@ -4969,7 +4969,10 @@ async function saveProduct(p){
     // pierde — el orden manual dentro de categorías (ver moveProductInCategory) y la fecha de
     // creación (para la etiqueta "Nuevo") se preservan explícitamente por eso.
     categorySortOrder: p.categorySortOrder || (old && old.categorySortOrder) || {},
-    createdAt: (old && old.createdAt) || p.createdAt || new Date().toISOString(),
+    // La fecha de alta solo se pone al CREAR el producto. Antes, al editar uno viejo que no traía
+    // fecha se le ponía la de hoy y la tienda lo marcaba "Nuevo" aunque ya llevara meses.
+    ...((old && old.createdAt) || p.createdAt ? {createdAt: (old && old.createdAt) || p.createdAt}
+        : (!p.id ? {createdAt: new Date().toISOString()} : {})),
     // Historial de costos (costo, fecha, proveedor): se conserva siempre (.set() reemplaza el
     // documento) y se le suma un renglón solo si el costo cambió respecto al último registrado.
     costHistory: nextCostHistory(p, old),
