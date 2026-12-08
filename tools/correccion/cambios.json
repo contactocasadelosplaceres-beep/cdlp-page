@@ -1,31 +1,17 @@
 {
- "_nota": "Unificar jaula Be Loving con la publicada",
- "borrarProductos": [
-  {
-   "id": "kVsW8iqn7r7y1NON1efp",
-   "nombre": "Jaula de castidad de acero con candado",
-   "motivo": "Duplicado de Jaula de castidad de metal (CTt8CnkgujIu0SncgVpN)"
-  }
+ "_nota": "Auditor\u00eda",
+ "auditar": [
+  "rGGX97heuGcpximKei9d",
+  "WPIE0GhTN8BJOF91aTnU",
+  "fxvedFdsjbiJwMKrDaIA",
+  "WQXKgsHuDfmldiaHTHc6",
+  "RhdJ2I6RDe5uvEVQsIJY",
+  "4jIEAsAG1XxtB3iMUdEl",
+  "CTt8CnkgujIu0SncgVpN",
+  "SflwaGXYkrCxenZPqwow"
  ],
+ "borrarProductos": [],
  "borrarProveedores": [],
- "costos": [
-  {
-   "id": "CTt8CnkgujIu0SncgVpN",
-   "nombre": "Jaula de castidad de metal",
-   "costo": 249
-  }
- ],
- "productos": [
-  {
-   "id": "CTt8CnkgujIu0SncgVpN",
-   "nombre": "Jaula de castidad de metal",
-   "set": {
-    "desc": "Jaula de castidad de metal cromado con barras curvas que envuelven el pene de forma segura y con buena ventilación. Se une a un anillo base con bisagra que se cierra con candado: quien guarda la llave tiene el poder. Ideal para juegos de control y negación en pareja.\n\n- Jaula de 10.3 cm de largo, con interior de 3.4 a 4.7 cm\n- Alto total 10 cm\n- Incluye 3 anillos base de 4, 4.5 y 5 cm para elegir tu medida\n- Incluye candado con llaves\n- Libre de látex y fácil de limpiar\n\nAntes de usarla elige el anillo que te quede cómodo. Retírala si sientes dolor, adormecimiento o cambio de color.",
-    "images": [
-     "img/p/kVsW8iqn7r7y1NON1efp-0-37bbc00f74.webp",
-     "img/p/kVsW8iqn7r7y1NON1efp-1-acf5f0452f.webp"
-    ]
-   }
-  }
- ]
+ "costos": [],
+ "productos": []
 }

@@ -11,6 +11,13 @@ const BY = 'Corrección (Acción de GitHub)';
 const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
 async function run({ db, FieldValue }){
   const now = new Date().toISOString(); const ops = []; const log = [];
+  for(const id of C.auditar || []){
+    const p = await db.collection('products').doc(id).get(); const k = await db.collection('productCosts').doc(id).get();
+    const mv = await db.collection('stockMovements').where('productId','==',id).get();
+    const d = p.exists ? p.data() : null; const c = k.exists ? k.data() : null;
+    const {desc, images, _sync, ...rest} = d || {};
+    console.log('AUDIT '+JSON.stringify({id, existe: p.exists, ...rest, images: (images||[]).length, descIni: (desc||'').slice(0,80), costo: c, movs: mv.docs.map(x=>{const v=x.data(); return {type:v.type, qty:v.qty??v.quantity, date:v.date, note:v.note||v.reason||''};})}));
+  }
   const prod = async (id, nombre) => { const s = await db.collection('products').doc(id).get(); if(!s.exists){ log.push(`! ${nombre}: no existe`); return null; } if(norm(s.data().name) !== norm(nombre)){ log.push(`! ${nombre}: el nombre actual es "${s.data().name}", no se toca`); return null; } return s; };
   for(const b of C.borrarProductos || []){
     const s = await prod(b.id, b.nombre); if(!s) continue;
