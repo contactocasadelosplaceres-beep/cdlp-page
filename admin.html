@@ -13963,6 +13963,41 @@ function renderPromoModal(){
 }
 
 /* ============== CAJA (aperturas/cierres del Punto de Venta) ============== */
+/* Ventas de la tienda en línea dentro de cada turno de caja. Los pedidos en línea no pasan por la
+   caja (no cambian el efectivo esperado ni la diferencia), pero sí son ventas del negocio, así que el
+   historial las suma para ver lo que de verdad se vendió en ese turno. Cada pedido se asigna a un
+   solo turno (el primero abierto que lo cubre) para no contarlo dos veces si hay varias cajas
+   abiertas a la vez. Pedidos cancelados e históricos importados no cuentan. */
+function cajaCanSeeOnline(){ return !state.myPermissions || !!state.myPermissions.pedidos; }
+let _cajaOnlineCache = null;
+function cajaOnlineMap(){
+  const regs = state.cashRegisters||[], ords = state.orders||[];
+  const key = regs.length+'|'+ords.length+'|'+regs.map(r=>r.id+(r.closedAt||'')).join(',')+'|'+ords.reduce((a,o)=>a+(o.status==='Cancelado'?1:0),0)+'|'+ords.reduce((a,o)=>a+(Number(o.total)||0),0)+'|'+Math.floor(Date.now()/60000);
+  if(_cajaOnlineCache && _cajaOnlineCache.key===key) return _cajaOnlineCache.map;
+  const now = Date.now();
+  const wins = regs.map(r=>({id:r.id, a:new Date(r.openedAt).getTime(), b:r.closedAt?new Date(r.closedAt).getTime():now}))
+    .filter(w=>!isNaN(w.a)).sort((x,y)=>x.a-y.a);
+  const map = {};
+  wins.forEach(w=>map[w.id]={count:0,total:0,orders:[]});
+  ords.forEach(o=>{
+    if(o.source==='pos' || o.historical || o.status==='Cancelado') return;
+    const t = new Date(o.date).getTime(); if(isNaN(t)) return;
+    const w = wins.find(w=>t>=w.a && t<w.b); if(!w) return;
+    const m = map[w.id]; m.count++; m.total = Math.round((m.total+(Number(o.total)||0))*100)/100; m.orders.push(o);
+  });
+  _cajaOnlineCache = {key, map};
+  return map;
+}
+function cajaOnline(r){ return (cajaOnlineMap()[r.id]) || {count:0,total:0,orders:[]}; }
+/* Renglón de ventas del historial: total del turno (caja + en línea) y, si hubo pedidos en línea,
+   el desglose para que se vea de dónde salió cada parte. */
+function cajaSalesLine(r){
+  const caja = r.totalSales||0;
+  if(!cajaCanSeeOnline()) return `Ventas: ${money(caja)}`;
+  const on = cajaOnline(r);
+  if(!on.count) return `Ventas: ${money(caja)}`;
+  return `Ventas: <strong>${money(caja+on.total)}</strong> <span style="color:var(--ink-soft);">(caja ${money(caja)} + en línea ${money(on.total)})</span>`;
+}
 function renderCaja(){
   const regs = state.cashRegisters;
   const centerNames = ['Todos', ...state.centers.map(c=>c.name)];
@@ -14008,7 +14043,7 @@ function renderCaja(){
         <div class="row-main">
           <div class="row-title">${r.cashierName} · ${r.centerName}</div>
           <div class="row-sub">Apertura: ${new Date(r.openedAt).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${r.closedAt?` · Cierre: ${new Date(r.closedAt).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`:''}</div>
-          ${r.status==='cerrada' ? `<div class="row-sub">Ventas: ${money(r.totalSales||0)} · <strong style="color:${(r.difference||0)===0?'var(--green)':((r.difference||0)>0?'var(--amber)':'var(--rose)')}">${cashDiffLabel(r.difference)}</strong></div>` : `<div class="row-sub">Fondo inicial: ${money(r.openingAmount||0)}</div>`}
+          ${r.status==='cerrada' ? `<div class="row-sub">${cajaSalesLine(r)} · <strong style="color:${(r.difference||0)===0?'var(--green)':((r.difference||0)>0?'var(--amber)':'var(--rose)')}">${cashDiffLabel(r.difference)}</strong></div>` : `<div class="row-sub">Fondo inicial: ${money(r.openingAmount||0)}${cajaCanSeeOnline() && cajaOnline(r).count ? ` · En línea hasta ahora: ${money(cajaOnline(r).total)}` : ''}</div>`}
         </div>
         <span class="status-badge" style="background:${r.status==='abierta'?'var(--teal)':'var(--green)'}">${r.status==='abierta'?'Abierta':'Cerrada'}</span>
       </div>
@@ -14031,7 +14066,8 @@ function renderCajaDetailModal(){
         ${r.openingBreakdown ? `<div style="display:block;font-size:12px;color:var(--ink-soft);line-height:1.6;">Conteo inicial: ${Object.entries(r.openingBreakdown).map(([k,n])=>{ const lab={b1000:'billete $1,000',b500:'billete $500',b200:'billete $200',b100:'billete $100',b50:'billete $50',b20:'billete $20',m20:'moneda $20',m10:'moneda $10',m5:'moneda $5',m2:'moneda $2',m1:'moneda $1',m050:'moneda 50¢'}[k]||k; return `${n} × ${lab}`; }).join(' · ')}</div>` : ''}
         ${r.status==='cerrada' ? `
           ${Object.keys(r.salesByPayment||{}).map(m=>`<div><span>Ventas en ${m}</span><span>${money(r.salesByPayment[m])}</span></div>`).join('')}
-          <div><span>Total de ventas</span><span>${money(r.totalSales||0)}</span></div>
+          <div><span>Total de ventas en caja</span><span>${money(r.totalSales||0)}</span></div>
+          ${cajaOnlineRows(r, true)}
           <div><span>Ingresos de caja</span><span>${money(r.cashIngresos||0)}</span></div>
           <div><span>Retiros de caja</span><span>-${money(r.cashRetiros||0)}</span></div>
           ${r21CajaLyRows(r)}
@@ -14040,7 +14076,7 @@ function renderCajaDetailModal(){
           ${r.countedBreakdown ? `<div style="display:block;font-size:12px;color:var(--ink-soft);line-height:1.6;">Conteo: ${Object.entries(r.countedBreakdown).map(([k,n])=>{ const lab={b1000:'billete $1,000',b500:'billete $500',b200:'billete $200',b100:'billete $100',b50:'billete $50',b20:'billete $20',m20:'moneda $20',m10:'moneda $10',m5:'moneda $5',m2:'moneda $2',m1:'moneda $1',m050:'moneda 50¢'}[k]||k; return `${n} × ${lab}`; }).join(' · ')}</div>` : ''}
           <div style="font-weight:800;"><span>Diferencia</span><span style="color:${(r.difference||0)===0?'var(--green)':((r.difference||0)>0?'var(--amber)':'var(--rose)')}">${cashDiffLabel(r.difference)}</span></div>
           ${r.closingNotes?`<div><span>Notas</span><span style="text-align:right;">${r.closingNotes}</span></div>`:''}
-        ` : `<div style="color:var(--ink-soft);padding-top:4px;">Esta caja sigue abierta.</div>${r21CajaLyRows(r)}`}
+        ` : `<div style="color:var(--ink-soft);padding-top:4px;">Esta caja sigue abierta.</div>${cajaOnlineRows(r, false)}${r21CajaLyRows(r)}`}
       </div>
       ${r21CajaButtons(r)}
       ${movs.length ? `
@@ -14052,6 +14088,16 @@ function renderCajaDetailModal(){
       <div class="modal-actions"><button class="btn-cancel" onclick="state.cajaDetail=null;render()">Cerrar</button></div>
     </div>
   </div>`;
+}
+function cajaOnlineRows(r, closed){
+  if(!cajaCanSeeOnline()) return '';
+  const on = cajaOnline(r);
+  const list = on.orders.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  return `
+    <div><span>Pedidos de la tienda en línea${on.count?` (${on.count})`:''}</span><span>${money(on.total)}</span></div>
+    ${on.count ? `<div style="display:block;font-size:12px;color:var(--ink-soft);line-height:1.6;">${list.map(o=>`${formatFolio(o.orderNumber)} · ${new Date(o.date).toLocaleDateString('es-MX',{day:'numeric',month:'short'})} · ${money(o.total||0)}${o.status==='Entregado'?'':` · ${o.status||''}`}`).join('<br>')}</div>` : ''}
+    ${closed ? `<div style="font-weight:800;"><span>Total vendido (caja + en línea)</span><span>${money((r.totalSales||0)+on.total)}</span></div>` : ''}
+    <div style="display:block;font-size:11.5px;color:var(--ink-soft);">Los pedidos en línea no entran al efectivo de la caja: no cambian el efectivo esperado ni la diferencia.</div>`;
 }
 async function adminForceCloseCash(id){
   const r = state.cashRegisters.find(x=>x.id===id); if(!r) return;
@@ -14418,10 +14464,11 @@ function exportExpensesCSV(){
   downloadCSV('gastos.csv', rows); logAdminAction('exportacion','gastos',`${state.expenses.length} gasto(s)`);
 }
 function exportCajaCSV(){
-  const rows = [['apertura','cierre','cajero','centro','estado','fondo_inicial','ventas_efectivo','ventas_tarjeta','ventas_transferencia','total_ventas','ingresos','retiros','abonos_apartados_efectivo','abonos_apartados_tarjeta','abonos_apartados_transferencia','efectivo_esperado','efectivo_contado','diferencia','notas']];
+  const rows = [['apertura','cierre','cajero','centro','estado','fondo_inicial','ventas_efectivo','ventas_tarjeta','ventas_transferencia','total_ventas','ingresos','retiros','abonos_apartados_efectivo','abonos_apartados_tarjeta','abonos_apartados_transferencia','efectivo_esperado','efectivo_contado','diferencia','notas','pedidos_en_linea','ventas_en_linea','total_caja_mas_en_linea']];
+  const showOn = cajaCanSeeOnline();
   [...state.cashRegisters].sort((a,b)=>String(a.openedAt).localeCompare(String(b.openedAt))).forEach(r=>{
     const sp = r.salesByPayment||{}, ly = r21CajaLyBy(r);
-    rows.push([r21DateTime(r.openedAt), r.closedAt?r21DateTime(r.closedAt):'', r.cashierName||'', r.centerName||'', r.status||'', r.openingAmount||0, sp.Efectivo||0, sp.Tarjeta||0, sp.Transferencia||0, r.totalSales||0, r.cashIngresos||0, r.cashRetiros||0, ly.Efectivo||0, ly.Tarjeta||0, ly.Transferencia||0, r.status==='cerrada'?(r.expectedCash||0):'', r.status==='cerrada'?(r.countedCash||0):'', r.status==='cerrada'?(r.difference||0):'', r.closingNotes||'']);
+    rows.push([r21DateTime(r.openedAt), r.closedAt?r21DateTime(r.closedAt):'', r.cashierName||'', r.centerName||'', r.status||'', r.openingAmount||0, sp.Efectivo||0, sp.Tarjeta||0, sp.Transferencia||0, r.totalSales||0, r.cashIngresos||0, r.cashRetiros||0, ly.Efectivo||0, ly.Tarjeta||0, ly.Transferencia||0, r.status==='cerrada'?(r.expectedCash||0):'', r.status==='cerrada'?(r.countedCash||0):'', r.status==='cerrada'?(r.difference||0):'', r.closingNotes||'', ...(showOn ? (on=>[on.count, on.total, (r.totalSales||0)+on.total])(cajaOnline(r)) : ['','',''])]);
   });
   downloadCSV('cierres-de-caja.csv', rows); logAdminAction('exportacion','cierres de caja',`${state.cashRegisters.length} corte(s)`);
 }
