@@ -122,6 +122,11 @@ async function run({ db, FieldValue }){
       const cur = await tx.get(d.ref); if(!cur.exists) return;
       const data = cur.data(); const p = planFor(c, data, storeCats);
       if(!Object.keys(p.upd).length) return;
+      // Al cambiar el precio se recalcula el nivel de margen (mgTier) con el costo privado, igual que el panel.
+      if('price' in p.upd){
+        const k = await tx.get(db.collection('productCosts').doc(d.id)); const cost = k.exists ? Number(k.data().cost) : 0; const pr = Number(p.upd.price);
+        if(pr > 0 && cost > 0){ const m = (pr - cost) / pr; p.upd.mgTier = m >= 0.6 ? 3 : m >= 0.45 ? 2 : m >= 0.3 ? 1 : 0; }
+      }
       fs.writeFileSync(path.join(BACKUP_DIR, `${d.id}.json`), JSON.stringify({ id: d.id, sku: c.sku || data.sku || '', name: data.name, price: data.price, cat: data.cat, categories: data.categories || null, needs: data.needs || null }));
       tx.update(d.ref, Object.assign({}, p.upd, { _sync: FieldValue.serverTimestamp() }));
       tx.set(db.collection('adminAuditLog').doc(), {
