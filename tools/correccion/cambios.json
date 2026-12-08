@@ -1,45 +1,18 @@
 {
- "_nota": "Correcciones tras revisión (anillos, mgTier, descripciones)",
+ "_nota": "Agregar imagen de medidas en cm al Dispositivo de castidad masculina",
  "borrarProductos": [],
  "borrarProveedores": [],
  "costos": [],
  "productos": [
   {
-   "id": "CTt8CnkgujIu0SncgVpN",
-   "nombre": "Jaula de castidad de metal",
+   "id": "SflwaGXYkrCxenZPqwow",
+   "nombre": "Dispositivo de castidad masculina",
    "set": {
-    "desc": "Jaula de castidad de metal cromado con barras curvas que envuelven el pene de forma segura y con buena ventilación. Se une a un anillo base con bisagra que se cierra con candado: quien guarda la llave tiene el poder. Ideal para juegos de control y negación en pareja.\n\n- Jaula de 10.3 cm de largo, con interior de 3.4 a 4.7 cm\n- Alto total 10 cm\n- Anillo base expandible que se ajusta a 4, 4.5 o 5 cm\n- Incluye candado con llaves\n- Libre de látex y fácil de limpiar\n\nAntes de usarla ajusta el anillo a la medida que te quede cómoda. Retírala si sientes dolor, adormecimiento o cambio de color.",
     "images": [
-     "img/p/CTt8CnkgujIu0SncgVpN-0-37bbc00f74.webp",
-     "img/p/CTt8CnkgujIu0SncgVpN-1-c8361767cb.webp"
-    ],
-    "mgTier": 1
-   }
-  },
-  {
-   "id": "fxvedFdsjbiJwMKrDaIA",
-   "nombre": "Jaula de castidad metálica en espiral con candado",
-   "set": {
-    "desc": "Un clásico de los juegos de control y negación. Esta jaula de metal en espiral cubre el pene por completo y se cierra con un pequeño candado: quien tiene la llave decide cuándo termina el juego. Su metal pulido no se oxida y es suave al contacto con la piel.\n\n- Jaula de 11.2 cm de largo y 7.7 cm de alto, con diámetro interior de 3.55 cm\n- Anillo base de 4.5 cm\n- Incluye candado con llaves\n- Peso aproximado de 217 g sin anillo\n\nCómo colocarla: pasa el anillo por detrás de los testículos, acomoda el pene hacia adelante a través del anillo, desliza la jaula hasta unirla al anillo y ciérrala con el candado.\n\nAntes de usarla verifica que el anillo te quede cómodo. Retírala si sientes dolor, adormecimiento o cambio de color.",
-    "images": [
-     "img/p/fxvedFdsjbiJwMKrDaIA-0-3b0efdd534.webp",
-     "img/p/fxvedFdsjbiJwMKrDaIA-1-2e0eabde18.webp",
-     "img/p/fxvedFdsjbiJwMKrDaIA-2-957bb26591.webp"
+     "img/p/SflwaGXYkrCxenZPqwow-0-df4e8b37c5.webp",
+     "img/p/SflwaGXYkrCxenZPqwow-1-e2e657d569.webp",
+     "img/p/SflwaGXYkrCxenZPqwow-2-1224d44e1b.webp"
     ]
-   }
-  },
-  {
-   "id": "RhdJ2I6RDe5uvEVQsIJY",
-   "nombre": "Kit de bondage rojo de 10 piezas",
-   "set": {
-    "desc": "Todo lo necesario para explorar el bondage en pareja en un solo kit. Sus piezas en color rojo con herrajes dorados se combinan entre sí para crear juegos de sujeción, sensaciones y control, ideal tanto para quienes empiezan como para quienes quieren completar su colección.\n\nIncluye:\n- Venda para ojos (22 x 8 cm)\n- 2 esposas para muñecas (30 x 4.5 cm)\n- 2 esposas para tobillos (39 x 4.5 cm)\n- Collar (45 cm)\n- Correa con cadena (115 cm)\n- Mordaza de bola (bola de 3.5 cm)\n- Flogger de tiras (tiras de 24.5 cm, mango de 15.5 cm)\n- Arnés cruzado para unir esposas (28 x 28 cm)\n\nLas esposas, el collar, la venda y la mordaza se ajustan con hebilla. Acuerden una palabra de seguridad y revisen que nada quede demasiado apretado."
-   }
-  },
-  {
-   "id": "WPIE0GhTN8BJOF91aTnU",
-   "nombre": "Plug anal de electroestimulación con control de intensidad",
-   "set": {
-    "desc": "Para quienes buscan sensaciones nuevas e intensas. Este plug de dos bolitas metálicas se conecta a una caja de control que envía pequeños pulsos eléctricos; tú eliges el modo y la intensidad, desde un cosquilleo suave hasta contracciones más profundas.\n\n- Plug metálico de 7.2 cm de largo con bolitas de 2.8 y 3.1 cm de diámetro\n- Caja de control de bolsillo (10 x 6.1 cm) con modos Tap, Vibración, Masaje y Automático, y botón de velocidad\n- Cable de 120 cm\n- Funciona con 2 pilas AAA (no incluidas)\n\nCómo usarlo: mantén presionado el botón rojo 5 segundos hasta que encienda la luz y elige el modo con los botones grises. Las dos bolitas deben estar en contacto con el cuerpo para que pase la corriente.\n\nImportante: empieza siempre en la intensidad más baja. No se use si tienes marcapasos, problemas del corazón, epilepsia o estás embarazada, y nunca lo coloques arriba de la cintura. Usa lubricante a base de agua."
    }
   }
  ]
