@@ -95,6 +95,11 @@
   .search-bar-inner{padding:0 12px 8px;}
   .search-input{width:100%;height:40px;padding:0 14px;border-radius:var(--radius-pill);border:none;font-size:16px;font-family:inherit;background:rgba(255,255,255,0.14);color:#fff;}
   .search-input::placeholder{color:#e9c9dc;}
+  .search-bar-inner{position:relative;}
+  .search-input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none;}
+  .search-input:not(:placeholder-shown){padding-right:46px;}
+  .search-clear{position:absolute;right:16px;top:4px;width:32px;height:32px;border:none;border-radius:50%;background:#F3E8EE;color:#7A2E5E;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;}
+  .search-clear:active{background:#E8D3DF;}
   @media(max-width:480px){
     /* Antes "Discreto · Confidencial..." se veía a medias ("Discreto · Confid…") en casi
        cualquier celular porque el header no tenía espacio para el logo + nombre + 4 botones +
@@ -683,6 +688,7 @@
     .app{max-width:1240px;}
     .topbar-main{padding:10px 20px;gap:18px;}
     .search-bar-inner{padding:0 20px 10px;}
+    .search-clear{right:24px;}
     .brand-name{font-size:17px;}
     .brand-sub{font-size:11.5px;}
     .brand-mark-img,.brand-mark{width:38px;height:38px;}
@@ -2634,6 +2640,7 @@ function goToFeatured(){
   requestAnimationFrame(()=>scrollToId('catalogo'));
 }
 function openProductDetail(id, vid){
+  if(!state._fromRelated) state.detailStack = [];
   rememberViewed(id);
   state.detailProductId=id; state.detailImageIndex=0; state.detailSelectedVariant={};
   if(vid){
@@ -2642,7 +2649,13 @@ function openProductDetail(id, vid){
   }
   trackEvent('product_view', {productId:id}); render();
 }
-function closeProductDetail(){ state.detailProductId=null; render(); }
+function closeProductDetail(){ state.detailProductId=null; state.detailStack=[]; render(); }
+// Atrás dentro de la ficha: si se llegó desde otro producto, regresa a ese; si no, la cierra.
+function detailBackOne(){
+  const st = state.detailStack||[];
+  if(st.length){ state.detailProductId = st.pop(); state.detailImageIndex=0; state.detailSelectedVariant={}; render(); requestAnimationFrame(()=>{ const b = document.querySelector('.drawer-detail .drawer-body'); if(b) b.scrollTop = 0; }); }
+  else { state.detailProductId=null; render(); }
+}
 function selectVariantOptionIdx(gi, vi){
   const dp = state.products.find(x=>x.id===state.detailProductId); if(!dp) return;
   const g = (dp.variantGroups||[])[gi]; if(!g) return;
@@ -2715,7 +2728,36 @@ function scheduleSearchMissCheck(v){
     try{ db.collection('searchMisses').add({query:(v||'').trim().slice(0,80), normalized:norm.slice(0,80), date:new Date().toISOString()}).catch(()=>{}); }catch(e){}
   }, 1600);
 }
-function onSearchInput(v){ scheduleSearchMissCheck(v); state.activeBestSellers=false; state.searchQuery=v; state.activeCat='Todos'; state.activeNeed=null; state.gridRenderLimit=20; render(); const i=document.getElementById('search-input'); if(i){ i.focus(); i.setSelectionRange(v.length,v.length);} }
+/* Dic 2026: al empezar a buscar se recuerda dónde estaba la clienta (categoría, "Para quién",
+   favoritos) para regresarla ahí al salir de la búsqueda (botón atrás, la ✕, la lupa o borrar todo). */
+function searchContextNow(){ return {cat:state.activeCat, need:state.activeNeed, best:state.activeBestSellers}; }
+function restoreSearchContext(){
+  const prev = state.searchPrev; state.searchPrev = null;
+  if(prev){ state.activeCat = prev.cat||'Todos'; state.activeNeed = prev.need||null; state.activeBestSellers = !!prev.best; }
+  return prev && ((prev.cat && prev.cat!=='Todos') || prev.need || prev.best);
+}
+function onSearchInput(v){
+  scheduleSearchMissCheck(v);
+  const had = !!state.searchQuery.trim(), has = !!String(v||'').trim();
+  if(!had && has) state.searchPrev = searchContextNow();
+  state.searchQuery=v; state.gridRenderLimit=20;
+  if(has){ state.activeBestSellers=false; state.activeCat='Todos'; state.activeNeed=null; }
+  else if(had) restoreSearchContext();
+  render(); const i=document.getElementById('search-input'); if(i){ i.focus(); i.setSelectionRange(v.length,v.length);}
+}
+/* Sale de la búsqueda. keepTyping=true (la ✕ con el teclado abierto): borra el texto y deja el
+   cursor listo para escribir otra cosa. Si no, cierra el buscador y regresa al catálogo donde estaba. */
+function exitSearch(keepTyping){
+  const hadQuery = !!state.searchQuery.trim();
+  state.searchQuery=''; state.gridRenderLimit=20;
+  const backToCatalog = restoreSearchContext();
+  const root = document.documentElement;
+  if(!keepTyping){ blurSearch(); root.classList.remove('search-open'); }
+  render();
+  if(keepTyping){ const i=document.getElementById('search-input'); if(i){ i.value=''; i.focus(); } }
+  else if(hadQuery){ if(backToCatalog) requestAnimationFrame(()=>scrollToId('catalogo')); else window.scrollTo({top:0}); }
+  setTimeout(adjustTopbarSpacer, 220);
+}
 
 /* ============== CAJA SORPRESA / COMBO ALEATORIO ==============
    Al confirmar el pedido (no antes, para que sea una sorpresa real hasta ese momento) se sortean
@@ -3244,6 +3286,9 @@ function renderProductDetailDrawer(){
   const price = variantUnitPrice(p, matchedVariant);
   const listShown = matchedVariant ? listPriceOf(p, matchedVariant) : p.price;
   const needsSelection = hasVariants && !matchedVariant;
+  // Dic 2026: si TODAS las variantes están agotadas, la ficha dice Agotado y ofrece "Avísame"
+  // (antes pedía elegir una opción aunque ninguna se podía comprar).
+  const allVariantsOut = needsSelection && (p.variants||[]).length>0 && p.variants.every(v=>itemStock(p, v)<=0);
   const stockStateClass = stockLeft<=0 ? 'out' : stockLeft<=3 ? 'low' : 'ok';
   // Existencias reales: "Última pieza" solo con 1; con 2 a 5 se dice cuántas quedan.
   const stockStateClass2 = stockLeft<=0 ? 'out' : 'ok';
@@ -3283,7 +3328,7 @@ function renderProductDetailDrawer(){
         <div class="detail-price">${needsSelection && productDisplayPrice(p).from ? `<span style="font-size:13px;font-weight:600;color:var(--ink-soft);margin-right:4px;">Desde</span>${money(productDisplayPrice(p).price)}` : (price<listShown ? `<s style="color:var(--ink-soft);font-weight:600;font-size:14px;margin-right:6px;">${money(listShown)}</s>${money(price)}` : money(price))}</div>
         ${matchedVariant && (matchedVariant.priceOverride>0 || matchedVariant.promoPriceOverride>0) ? (price<listShown ? `<div class="detail-save">Ahorras ${moneyShort(listShown-price)} (−${Math.round((listShown-price)/listShown*100)}%)</div>` : '') : (savingsLabel(p) ? `<div class="detail-save">${savingsLabel(p)}</div>` : '')}
         ${renderPromoCountdownBadge(p) ? `<div style="margin-bottom:8px;">${renderPromoCountdownBadge(p)}</div>` : ''}
-        ${!needsSelection ? `<div class="detail-stock ${stockStateClass2}">${stockLabel}</div>` : ''}
+        ${!needsSelection ? `<div class="detail-stock ${stockStateClass2}">${stockLabel}</div>` : allVariantsOut ? `<div class="detail-stock out">Agotado</div>` : ''}
         ${hasVariants ? `
           <div style="margin:10px 0;" id="detail-variants" class="${state.flashVariants?'variants-flash':''}">
             ${p.variantGroups.map((g,gi)=>`
@@ -3311,6 +3356,9 @@ function renderProductDetailDrawer(){
     <div class="drawer-foot">
       ${isKioskMode() ? `
         <div class="note-box" style="margin:0;">Pregunta por este producto en el mostrador.</div>
+      ` : allVariantsOut ? `
+        <button class="btn-primary" disabled style="opacity:.5">Agotado</button>
+        ${renderNotifyMeBlock(p, null)}
       ` : needsSelection ? `
         <button class="btn-primary btn-choose" onclick="goToVariants()">Elige ${p.variantGroups.map(g=>escHtml(g.name).toLowerCase()).join(' y ')} para agregar</button>
       ` : qty>0 ? `
@@ -3422,9 +3470,15 @@ function renderAnnounceBar(){
 const _searchIdx = new Map();
 // QA-11: "18cm" y "18 cm" se tratan igual (se separan números y letras pegados).
 function searchClean(s){ return normalizeSearchTerm(s).replace(/[^a-z0-9\s]/g,' ').replace(/(\d)([a-z])/g,'$1 $2').replace(/([a-z])(\d)/g,'$1 $2').replace(/\s+/g,' ').trim(); }
-function searchStem(t){
+function searchStemPlural(t){
   if(t.length>4 && t.endsWith('es')) return t.slice(0,-2);
   if(t.length>3 && t.endsWith('s')) return t.slice(0,-1);
+  return t;
+}
+function searchStem(t){
+  t = searchStemPlural(t);
+  // Dic 2026: "roja" y "rojo", "negra" y "negro", "larga" y "largo" cuentan igual.
+  if((t.length>=5 || t==='roja' || t==='rojo') && /[ao]$/.test(t)) t = t.slice(0,-1);
   return t;
 }
 function withinOneEdit(a,b){
@@ -3455,10 +3509,14 @@ function productSearchScore(p, tokens, full){
   if(e.name.startsWith(full)) score += 5;
   for(const t of tokens){
     const s = searchStem(t);
-    if(e.name.includes(s)) score += 4;
-    else if(e.cats.includes(s)) score += 3;
+    // Si se le quitó la -a/-o ("roja" → "roj"), solo cuenta al inicio de una palabra (si no,
+    // "roja" encontraba "trojan").
+    const g = s.length < searchStemPlural(t).length;
+    const has = (txt)=> g ? (' '+txt).includes(' '+s) : txt.includes(s);
+    if(has(e.name)) score += 4;
+    else if(has(e.cats)) score += 3;
     else if(e.code && e.code.includes(t)) score += 3;
-    else if(e.desc.includes(s)) score += 1;
+    else if(has(e.desc)) score += 1;
     else if(s.length>=5){
       let hit = false;
       for(const w of e.words){ if(withinOneEdit(searchStem(w), s) || withinOneEdit(w, t) || withinOneEdit(w.slice(0,s.length), s) || withinOneEdit(w.slice(0,s.length+1), s)){ hit = true; break; } }
@@ -3531,15 +3589,17 @@ const SEARCH_STOP = new Set(['para','de','del','la','el','los','las','un','una',
 const SEARCH_CHEAP = new Set(['barato','barata','baratos','baratas','economico','economica','economicos','economicas','accesible','accesibles','oferta','ofertas']);
 const SEARCH_SOFT = {grande:['grande','largo','grueso','xl'], grandes:['grande','largo','grueso','xl'], chico:['chico','mini','pequeno','corto'], chica:['chico','mini','pequeno','corto'], chicos:['chico','mini','pequeno'], chicas:['chico','mini','pequeno'], pequeno:['pequeno','chico','mini'], pequena:['pequeno','chico','mini'], mediano:['mediano'], mediana:['mediano']};
 const SEARCH_AUDIENCE = [
-  {need:'para-el', words:['hombre','hombres','caballero','caballeros','masculino','masculinos','varon','chavo'], text:['hombre','masculin','pene','varon']},
-  {need:'para-ella', words:['mujer','mujeres','dama','damas','femenino','femeninos','femenina','chava'], text:['mujer','femenin','dama']},
-  {need:'compartir-pareja', alt:'para-pareja', words:['pareja','parejas'], text:['pareja']},
+  {need:'para-el', words:['hombre','hombres','caballero','caballeros','masculino','masculinos','varon','chavo','novio'], text:['hombre','masculin','pene','varon']},
+  {need:'para-ella', words:['mujer','mujeres','dama','damas','femenino','femeninos','femenina','chava','ella','ellas','novia'], text:['mujer','femenin','dama']},
+  {need:'compartir-pareja', words:['pareja','parejas'], text:['pareja']},
 ];
 function searchIntent(q){
   const toks = searchClean(q).split(' ').filter(Boolean);
   const out = {core:[], soft:[], cheap:false, audience:null};
-  toks.forEach(t=>{
+  toks.forEach((t,i)=>{
     if(SEARCH_CHEAP.has(t)) { out.cheap = true; return; }
+    // "para él" (sin acento queda "para el"): es la etiqueta Para él, no la palabra "el".
+    if(t==='el' && toks[i-1]==='para'){ out.audience = SEARCH_AUDIENCE[0]; return; }
     const aud = SEARCH_AUDIENCE.find(a=>a.words.includes(t));
     if(aud){ out.audience = aud; return; }
     if(SEARCH_SOFT[t]) { out.soft.push(...SEARCH_SOFT[t]); return; }
@@ -3555,6 +3615,13 @@ function searchAudienceOk(p, aud){
   const e = productSearchEntry(p);
   return aud.text.some(w=>e.name.includes(w) || e.cats.includes(w));
 }
+// Cuando la búsqueda no trae palabra de producto ("pareja", "para ella"…), todos empatan; en vez del
+// orden alfabético salen primero los más vendidos y luego el orden del día del catálogo.
+function searchBrowseOrder(list){
+  const best = realBestSellerSet(); let rank = new Map();
+  try{ dailyShuffledProducts().forEach((p,i)=>rank.set(p.id,i)); }catch(e){}
+  return list.map((p,i)=>({p, b: best.has(p.id)?0:1, r: rank.has(p.id)?rank.get(p.id):100000+i})).sort((a,b)=>a.b-b.b || a.r-b.r).map(x=>x.p);
+}
 function searchPriceOf(p){ try{ return productDisplayPrice(p).price; }catch(e){ return p.price||0; } }
 function searchProducts(q, pool){
   const list = pool || state.products;
@@ -3564,8 +3631,10 @@ function searchProducts(q, pool){
   // Lo que quedó de la búsqueda (sin relleno). Si solo escribió "barato" o "para hombre", se busca en todo.
   const coreQ = it.core.join(' ');
   if(!coreQ && !it.cheap && !it.audience) return searchProductsStrict(q, list);
-  let res = coreQ ? searchProductsStrict(coreQ, list) : list.slice();
+  let res = coreQ ? searchProductsStrict(coreQ, list) : searchBrowseOrder(list);
   if(it.audience){ const f = res.filter(p=>searchAudienceOk(p, it.audience)); if(f.length) res = f; }
+  // Solo "barato" (sin otra palabra): los más económicos del catálogo, no las 565 piezas.
+  if(it.cheap && !coreQ && !it.audience && res.length>40){ const ps = res.map(searchPriceOf).sort((a,b)=>a-b); const cut = ps[Math.floor(ps.length*0.25)]; const f = res.filter(p=>searchPriceOf(p)<=cut); if(f.length>=12) res = f; }
   if(it.soft.length && res.length){
     // "grande", "chico"…: suben los que lo dicen, pero no excluyen a los demás.
     const hit = p=>{ const e = productSearchEntry(p); return it.soft.some(w=>e.name.includes(w)); };
@@ -3792,7 +3861,9 @@ function renderRelatedBlock(p){
   return `<div class="rel-block"><h3 class="rel-title">Completa tu compra</h3><div class="rel-row">${rel.map(x=>renderMiniCard(x,{fromDetail:true})).join('')}</div></div>`;
 }
 function openRelated(id){
-  openProductDetail(id);
+  const cur = state.detailProductId;
+  if(cur && cur!==id){ state.detailStack = (state.detailStack||[]).concat(cur).slice(-10); }
+  state._fromRelated = true; try{ openProductDetail(id); } finally { state._fromRelated = false; }
   requestAnimationFrame(()=>{ const b = document.querySelector('.drawer-detail .drawer-body'); if(b) b.scrollTop = 0; });
 }
 
@@ -4329,6 +4400,7 @@ function renderHeader(){
       <div class="search-bar open" id="search-bar-mobile">
         <div class="search-bar-inner">
           <input id="search-input" class="search-input" type="search" aria-label="Buscar productos" placeholder="Buscar productos…" autocomplete="off" value="${escHtml(state.searchQuery)}" oninput="onSearchInput(this.value)">
+          ${state.searchQuery ? `<button type="button" class="search-clear" aria-label="Borrar búsqueda y volver al catálogo" onmousedown="event.preventDefault()" onclick="exitSearch(document.activeElement && document.activeElement.id==='search-input')">${icon('x',16)}</button>` : ''}
         </div>
       </div>
       ${renderSearchSuggest()}
@@ -5606,7 +5678,7 @@ function renderSuccess(){
 }
 
 /* Barra inferior del celular (dic 2026): Inicio · Buscar · Quiz · Carrito. */
-function navSearch(){ state.searchQuery=''; window.scrollTo({top:0}); const r = document.documentElement; r.classList.remove('search-open'); expandSearchBar(); }
+function navSearch(){ if(state.searchQuery) exitSearch(false); window.scrollTo({top:0}); const r = document.documentElement; r.classList.remove('search-open'); expandSearchBar(); }
 function renderBottomNav(){
   const home = homeIsClean() && !state.quizOpen && !state.cartOpen;
   const n = cartCount();
@@ -5796,6 +5868,7 @@ function expandSearchBar(){
   if(window.matchMedia('(max-width:767px)').matches){
     const i0 = document.getElementById('search-input');
     if(root.classList.contains('search-open') && !(i0 && i0.value)){ root.classList.remove('search-open'); setTimeout(adjustTopbarSpacer, 220); return; }
+    if(root.classList.contains('search-open') && state.searchQuery.trim()){ exitSearch(false); return; }
     root.classList.add('search-open');
   }
   root.classList.remove('search-collapsed');
@@ -5925,15 +5998,16 @@ function navLayers(){
   if(s.checkoutReminderOpen) L.push(()=>{ s.checkoutReminderOpen=false; render(); });
   if(s.privacyPolicyOpen) L.push(()=>{ s.privacyPolicyOpen=false; render(); });
   if(s.priceFilterOpen) L.push(()=>{ s.priceFilterOpen=false; render(); });
-  if(s.quizOpen) L.push(()=>{ s.quizOpen=false; render(); });
+  if(s.quizOpen){ for(let k=(s.quizStep||0); k>0; k--) L.push(()=>{ if(s.quizStep>0){ s.quizStep--; s.quizShown=6; render(); } else { s.quizOpen=false; render(); } }); L.push(()=>{ s.quizOpen=false; render(); }); }
   if(s.compareOpen) L.push(()=>{ s.compareOpen=false; render(); });
   if(s.wishlistOpen) L.push(()=>{ s.wishlistOpen=false; render(); });
   if(s.messageDrawerOpen) L.push(()=>closeMessageDrawer());
   if(s.profileOpen) L.push(()=>closeProfile());
   if(s.checkoutOpen) L.push(()=>{ s.checkoutOpen=false; if(Object.keys(s.cart).length) s.cartOpen=true; render(); });
   if(s.cartOpen) L.push(()=>{ s.cartOpen=false; render(); });
-  if(s.detailProductId) L.push(()=>{ s.detailProductId=null; render(); });
+  if(s.detailProductId){ for(let k=(s.detailStack||[]).length; k>=0; k--) L.push(()=>detailBackOne()); }
   if(s.orderPlaced) L.push(()=>{ s.orderPlaced=false; render(); });
+  if(s.loaded && s.searchQuery.trim()) L.push(()=>exitSearch(false));
   if(s.loaded && (s.activeCat!=='Todos' || s.activeNeed || s.activeBestSellers)) L.push(()=>{ s.activeCat='Todos'; s.activeNeed=null; s.activeBestSellers=false; s.gridRenderLimit=20; render(); });
   return L;
 }
