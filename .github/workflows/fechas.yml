@@ -1,0 +1,40 @@
+name: Reparar etiqueta Nuevo
+# Quita la fecha de alta que el panel les puso por error a productos viejos al editarlos
+# (por eso salían como "Nuevo"). Solo se lanza a mano: Actions → "Reparar etiqueta Nuevo" →
+# Run workflow. Primero con dry_run = 1 (solo muestra la lista), luego con 0 para aplicar.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '1 = solo reporte (no cambia nada) · 0 = aplicar'
+        default: '1'
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: fechas
+  cancel-in-progress: false
+jobs:
+  fechas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: npm install --prefix tools/fechas --no-audit --no-fund
+      - name: Reparar fechas de alta
+        run: node tools/fechas/reparar.js
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          BACKUP_DIR: ${{ runner.temp }}/respaldo-fechas
+      - name: Guardar lista de fechas quitadas
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: respaldo-fechas-${{ github.run_id }}
+          path: ${{ runner.temp }}/respaldo-fechas
+          if-no-files-found: ignore
+          retention-days: 90

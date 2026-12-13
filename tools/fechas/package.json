@@ -1,0 +1,7 @@
+{
+  "name": "cdlp-fechas",
+  "private": true,
+  "description": "Quita fechas de alta falsas (puestas al editar) para que la tienda no marque Nuevo a productos viejos",
+  "type": "commonjs",
+  "dependencies": { "firebase-admin": "^12.1.0" }
+}
