@@ -7111,12 +7111,12 @@ function adminTabLabel(t){
   return base;
 }
 // El umbral de "bajo stock" es personalizable por producto (lowStockThreshold, editable en su
-// ficha) — si no se ha puesto uno, se usa 3 como antes. Esto solo decide CÓMO se etiqueta cada
+// ficha) — si no se ha puesto uno, se usa LOW_STOCK_DEFAULT (2 desde dic 2026). Esto solo decide CÓMO se etiqueta cada
 // uno (Agotado/Crítico/Bajo), nunca cuáles productos entran a la lista de Reabastecer pronto,
 // que usa el mismo criterio (ver computeMetrics). El texto y el ícono acompañan al color para
 // que no dependa solo de éste.
 function stockStatusBadge(p){
-  const threshold = p.lowStockThreshold>0 ? p.lowStockThreshold : 3;
+  const threshold = lowStockLimit(p);
   if(p.stock<=0) return `<span class="status-badge status-out">${icon('x',11)} Agotado</span>`;
   if(p.stock===1) return `<span class="status-badge status-critical">${icon('alert-triangle',11)} Crítico · ${p.stock}</span>`;
   if(p.stock<=threshold) return `<span class="status-badge status-low">${icon('alert-triangle',11)} Bajo · ${p.stock}</span>`;
@@ -9992,7 +9992,10 @@ const PRODUCT_SORTS = [
   {key:'stock-asc', label:'Menos stock primero'},
   {key:'vendidos', label:'Más vendidos (90 días)'},
 ];
-function lowStockLimit(p){ return p.lowStockThreshold>0 ? p.lowStockThreshold : 3; }
+// Dic 2026: el default de "Avisarme cuando queden" bajó de 3 a 2. Los productos con un número propio
+// (lowStockThreshold > 0) lo conservan; los que guardan 0 usan este default.
+const LOW_STOCK_DEFAULT = 2;
+function lowStockLimit(p){ return p.lowStockThreshold>0 ? p.lowStockThreshold : LOW_STOCK_DEFAULT; }
 // Mismo criterio que la etiqueta de cada fila (stockStatusBadge): "bajo" no incluye agotados.
 function productHasNoCost(p){
   if(p.isKit || p.isMysteryBox) return false;
@@ -17980,7 +17983,7 @@ function renderProductModal(){
           ${(p.batches&&p.batches.length) ? '<div class="row-sub" style="margin-top:4px;">Se toma del lote que caduca primero (ver Lotes y caducidades).</div>' : ''}
         </div>
         <div class="form-field"><label>Avisarme cuando queden</label>
-          <input id="pf-low-stock-threshold" type="number" min="1" inputmode="numeric" placeholder="3 (por default)" value="${p.lowStockThreshold||''}" oninput="state.productModal.lowStockThreshold=this.value">
+          <input id="pf-low-stock-threshold" type="number" min="1" inputmode="numeric" placeholder="${LOW_STOCK_DEFAULT} (por default)" value="${p.lowStockThreshold||''}" oninput="state.productModal.lowStockThreshold=this.value">
         </div>
       </div>
       <div class="form-field"><label>Código de barras</label>

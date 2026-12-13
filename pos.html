@@ -3879,7 +3879,7 @@ function posProdCard(p){
       <span class="pt-name">${escHtml(p.name)}</span>
       <span class="pt-price">${dp.from?'<small>Desde</small> ':''}${money(dp.price)}${dp.was?` <s>${money(dp.was)}</s>`:''}</span>
       <span class="pt-meta">
-        <span class="pt-stock ${out?'zero':stock<=3?'low':''}">${loading?'Revisando…':out?'Agotado':hasVariants?`${(p.variants||[]).length} opciones`:`${stock} disp.`}</span>
+        <span class="pt-stock ${out?'zero':stock<=2?'low':''}">${loading?'Revisando…':out?'Agotado':hasVariants?`${(p.variants||[]).length} opciones`:`${stock} disp.`}</span>
         ${dp.was?`<span class="pt-sale">Oferta</span>`:''}
       </span>
     </button>
@@ -4132,7 +4132,7 @@ function renderVariantPickerModal(){
         <button class="v2-var ${st<=0?'off':''}" ${st<=0?'disabled':''} onclick="pickVariant('${v.id}')">
           <b>${escHtml(variantLabel(v))}</b>
           <span>${pr<ls?`<s>${money(ls)}</s> `:''}${money(pr)}</span>
-          <small class="${st<=0?'zero':st<=3?'low':''}">${st<=0?'Agotado':`${st} disp.`}${inC?` · ${inC} en la venta`:''}</small>
+          <small class="${st<=0?'zero':st<=2?'low':''}">${st<=0?'Agotado':`${st} disp.`}${inC?` · ${inC} en la venta`:''}</small>
         </button>`; }).join('')}
       </div>
       <button class="v2-secondary" style="width:100%;margin-top:12px;" onclick="state.variantPickerProduct=null;render()">Cancelar</button>
