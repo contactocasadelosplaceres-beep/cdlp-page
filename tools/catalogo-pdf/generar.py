@@ -210,17 +210,21 @@ def index_page(c, cats, by, pages, site_host):
     c.setFillColor(INK); c.setFont('PB', 30); c.drawString(M, H - 90, 'Contenido')
     c.setFillColor(INK_SOFT); c.setFont('P', 11.5)
     c.drawString(M, H - 114, 'Toca una categoría para ir directo a ella.')
-    y = H - 170; rh = 52
+    # Con muchas categorías los renglones se encogen para que todo quepa antes del pie de página.
+    y = H - 170; rh = min(52, (H - 170 - 70) / max(1, len(cats))); k = rh / 52
+    fs_cat, fs_n, fs_p = max(11, 15 * k), max(8.5, 10.5 * k), max(11, 14 * k)
     for i, cat in enumerate(cats):
         col = CAT_COLORS[i % len(CAT_COLORS)]
-        c.setFillColor(white); c.roundRect(M, y - 16, W - 2 * M, rh - 8, 12, stroke=0, fill=1)
-        c.setFillColor(col); c.roundRect(M, y - 16, 8, rh - 8, 4, stroke=0, fill=1)
-        c.setFillColor(INK); c.setFont('PM', 15); c.drawString(M + 26, y + 2, cat)
+        top = y - 16 * k; bh = rh - 8 * k
+        c.setFillColor(white); c.roundRect(M, top, W - 2 * M, bh, 12 * k, stroke=0, fill=1)
+        c.setFillColor(col); c.roundRect(M, top, 8, bh, 4, stroke=0, fill=1)
+        ty = top + bh / 2 - fs_cat * 0.35
+        c.setFillColor(INK); c.setFont('PM', fs_cat); c.drawString(M + 26, ty, cat)
         n = len(by[cat])
-        c.setFillColor(INK_SOFT); c.setFont('P', 10.5)
-        c.drawString(M + 26 + pdfmetrics.stringWidth(cat, 'PM', 15) + 10, y + 3, f'{n} producto{"s" if n != 1 else ""}')
-        c.setFillColor(col); c.setFont('PB', 14); c.drawRightString(W - M - 18, y + 2, str(pages[cat]))
-        c.linkRect('', 'cat-' + slugify(cat), (M, y - 16, W - M, y - 16 + rh - 8), relative=0)
+        c.setFillColor(INK_SOFT); c.setFont('P', fs_n)
+        c.drawString(M + 26 + pdfmetrics.stringWidth(cat, 'PM', fs_cat) + 10, ty + 1, f'{n} producto{"s" if n != 1 else ""}')
+        c.setFillColor(col); c.setFont('PB', fs_p); c.drawRightString(W - M - 18, ty, str(pages[cat]))
+        c.linkRect('', 'cat-' + slugify(cat), (M, top, W - M, top + bh), relative=0)
         y -= rh
     footer(c, 2, site_host)
     c.showPage()
@@ -318,7 +322,7 @@ def build(root, out, site):
     pages, pno = {}, 3
     for cat in cats:
         pages[cat] = pno
-        pno += max(1, -(-n // per))
+        pno += max(1, -(-len(by[cat]) // per))
     c = canvas.Canvas(out, pagesize=(W, H), pageCompression=1)
     c.setTitle(f'Catálogo La Casa de los Placeres · {fecha}')
     c.setAuthor('La Casa de los Placeres'); c.setSubject('Catálogo de productos')
