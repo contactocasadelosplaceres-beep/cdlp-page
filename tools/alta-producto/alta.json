@@ -2,25 +2,24 @@
   "_nota": "Altas de productos con existencias iniciales (oculto: true = se crean ocultos). Cada uno se crea una sola vez.",
   "productos": [
     {
-      "id": "wmbepKv7EcMhGgr9bUuz",
-      "sku": "EST-CREM-X7M2",
-      "name": "Crema engrosadora para pene HotSex 30ML",
-      "price": 199,
-      "cost": 89,
+      "id": "DkXHfxvu3Bxe5XxTGge4",
+      "sku": "LUB-PROD-WZA2",
+      "name": "Lubricante híbrido ID Silk 130 ml",
+      "price": 549,
+      "cost": 281,
       "proveedor": "ST",
       "existencias": 0,
       "oculto": true,
-      "cat": "Estimulantes y retardantes",
+      "cat": "Lubricantes",
       "categories": [
-        "Estimulantes y retardantes"
+        "Lubricantes"
       ],
       "needs": [
-        "para-el"
+        "compartir-pareja",
+        "para-mi"
       ],
-      "desc": "Crema engrosadora HotSex en práctica presentación con dosificador. Al aplicarla genera una sensación de calor que aumenta la sensibilidad y ayuda a sentir el pene más firme y lleno durante el encuentro, para un momento más intenso para ti y tu pareja.\n\n- Presentación de 30 ml con dosificador\n- Efecto rápido y temporal durante la relación\n- Ideal para usar en el juego previo\n\nModo de uso: aplica una pequeña cantidad sobre el pene y masajea suavemente unos minutos antes del encuentro.\n\nSu efecto es temporal y no produce un aumento permanente de tamaño. Uso externo. Prueba primero en una zona pequeña de la piel y suspende su uso si notas irritación.",
-      "images": [
-        "img/p/wmbepKv7EcMhGgr9bUuz-0-e72383bf49.webp"
-      ]
+      "desc": "Lo mejor de dos mundos en un solo lubricante: la sensación natural de uno a base de agua con la suavidad y duración de uno de silicón. ID Silk es resbaladizo, sedoso y nada pegajoso, y se siente lo más parecido a la lubricación natural.\n\n- Fórmula híbrida de agua y silicón\n- Sensación natural y de larga duración\n- No es pegajoso y se limpia fácilmente\n- Compatible con condones de látex\n- Ideal para el juego en pareja o para tus momentos a solas\n- Presentación de 130 ml (4.4 oz)\n\nModo de uso: aplica la cantidad que desees y vuelve a aplicar si lo necesitas.",
+      "images": []
     }
   ]
 }
