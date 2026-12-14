@@ -2,24 +2,26 @@
   "_nota": "Altas de productos con existencias iniciales (oculto: true = se crean ocultos). Cada uno se crea una sola vez.",
   "productos": [
     {
-      "id": "IZsYMDmpQMPPvPhffVuv",
-      "sku": "EST-GEL-5I7K",
-      "name": "Gel estimulante para hombre Titan Gel Gold",
+      "id": "VLPimubrvP2XnVuxhBvc",
+      "sku": "MAS-FERO-7DH9",
+      "name": "Feromonas concentradas sin aroma Sexto Sentido unisex 10 ml",
       "price": 199,
-      "cost": 98,
+      "cost": 65,
       "proveedor": "ST",
       "existencias": 0,
       "oculto": true,
-      "cat": "Estimulantes y retardantes",
+      "cat": "Masaje y seducción",
       "categories": [
-        "Estimulantes y retardantes"
+        "Masaje y seducción"
       ],
       "needs": [
-        "para-el"
+        "compartir-pareja",
+        "para-el",
+        "para-ella"
       ],
-      "desc": "Gel especial para hombre Titan Gel Gold. Estimula la circulación en la zona y aumenta la sensibilidad de la piel, para sentir el pene más firme y disfrutar un encuentro más intenso. Además humecta, da una agradable sensación de frescura y reduce el roce y la irritación.\n\n- Estimula la circulación y la sensibilidad\n- Humecta y reduce el roce\n- Sensación fresca y agradable\n- Presentación en tubo, fácil de aplicar\n\nModo de uso: aplica una pequeña cantidad sobre el pene y masajea suavemente unos minutos antes del encuentro.\n\nSu efecto es temporal y no produce un aumento permanente de tamaño. Uso externo. Prueba primero en una zona pequeña de la piel y suspende su uso si notas irritación.",
+      "desc": "Feromonas concentradas Sexto Sentido en práctico roll-on de bolsillo. No tienen olor, así que puedes combinarlas con tu perfume o loción favorita sin alterar su aroma, y realzan el aroma natural de tu cuerpo para que te sientas más seguro y seductor.\n\n- Feromonas concentradas sin aroma, en base alcohol\n- Unisex, para hombres y mujeres\n- Combinables con cualquier fragancia\n- Roll-on de 10 ml, fácil de llevar contigo\n\nModo de uso: aplica en los puntos de pulso como cuello, muñecas y detrás de las orejas. Puedes usarlas solas o antes de tu perfume.\n\nUso externo. Evita el contacto con los ojos y no lo apliques sobre piel irritada.",
       "images": [
-        "img/p/IZsYMDmpQMPPvPhffVuv-0-e58603bae6.webp"
+        "img/p/VLPimubrvP2XnVuxhBvc-0-0621c4c67e.webp"
       ]
     }
   ]
