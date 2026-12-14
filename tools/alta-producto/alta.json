@@ -2,24 +2,25 @@
   "_nota": "Altas de productos con existencias iniciales (oculto: true = se crean ocultos). Cada uno se crea una sola vez.",
   "productos": [
     {
-      "id": "DkXHfxvu3Bxe5XxTGge4",
-      "sku": "LUB-PROD-WZA2",
-      "name": "Lubricante híbrido ID Silk 130 ml",
-      "price": 549,
-      "cost": 281,
+      "id": "IZsYMDmpQMPPvPhffVuv",
+      "sku": "EST-GEL-5I7K",
+      "name": "Gel estimulante para hombre Titan Gel Gold",
+      "price": 199,
+      "cost": 98,
       "proveedor": "ST",
       "existencias": 0,
       "oculto": true,
-      "cat": "Lubricantes",
+      "cat": "Estimulantes y retardantes",
       "categories": [
-        "Lubricantes"
+        "Estimulantes y retardantes"
       ],
       "needs": [
-        "compartir-pareja",
-        "para-mi"
+        "para-el"
       ],
-      "desc": "Lo mejor de dos mundos en un solo lubricante: la sensación natural de uno a base de agua con la suavidad y duración de uno de silicón. ID Silk es resbaladizo, sedoso y nada pegajoso, y se siente lo más parecido a la lubricación natural.\n\n- Fórmula híbrida de agua y silicón\n- Sensación natural y de larga duración\n- No es pegajoso y se limpia fácilmente\n- Compatible con condones de látex\n- Ideal para el juego en pareja o para tus momentos a solas\n- Presentación de 130 ml (4.4 oz)\n\nModo de uso: aplica la cantidad que desees y vuelve a aplicar si lo necesitas.",
-      "images": []
+      "desc": "Gel especial para hombre Titan Gel Gold. Estimula la circulación en la zona y aumenta la sensibilidad de la piel, para sentir el pene más firme y disfrutar un encuentro más intenso. Además humecta, da una agradable sensación de frescura y reduce el roce y la irritación.\n\n- Estimula la circulación y la sensibilidad\n- Humecta y reduce el roce\n- Sensación fresca y agradable\n- Presentación en tubo, fácil de aplicar\n\nModo de uso: aplica una pequeña cantidad sobre el pene y masajea suavemente unos minutos antes del encuentro.\n\nSu efecto es temporal y no produce un aumento permanente de tamaño. Uso externo. Prueba primero en una zona pequeña de la piel y suspende su uso si notas irritación.",
+      "images": [
+        "img/p/IZsYMDmpQMPPvPhffVuv-0-e58603bae6.webp"
+      ]
     }
   ]
 }
