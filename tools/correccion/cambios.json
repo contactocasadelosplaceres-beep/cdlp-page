@@ -1,17 +1,23 @@
 {
- "_nota": "Foto ID Silk 130 ml",
+ "_nota": "Auditor\u00eda",
+ "auditar": [
+  "DkXHfxvu3Bxe5XxTGge4",
+  "IZsYMDmpQMPPvPhffVuv",
+  "VLPimubrvP2XnVuxhBvc",
+  "wmbepKv7EcMhGgr9bUuz",
+  "lZCT551lf7s6NVRHQFXV",
+  "HmSMvrAvkFJHVnqiB00t",
+  "rGGX97heuGcpximKei9d",
+  "WPIE0GhTN8BJOF91aTnU",
+  "fxvedFdsjbiJwMKrDaIA",
+  "WQXKgsHuDfmldiaHTHc6",
+  "RhdJ2I6RDe5uvEVQsIJY",
+  "4jIEAsAG1XxtB3iMUdEl",
+  "CTt8CnkgujIu0SncgVpN",
+  "SflwaGXYkrCxenZPqwow"
+ ],
  "borrarProductos": [],
  "borrarProveedores": [],
  "costos": [],
- "productos": [
-  {
-   "id": "DkXHfxvu3Bxe5XxTGge4",
-   "nombre": "Lubricante híbrido ID Silk 130 ml",
-   "set": {
-    "images": [
-     "img/p/DkXHfxvu3Bxe5XxTGge4-0-bb2a2defab.webp"
-    ]
-   }
-  }
- ]
+ "productos": []
 }
