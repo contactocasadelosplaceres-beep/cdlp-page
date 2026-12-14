@@ -663,6 +663,21 @@ try{
     const t = marginTier(data.price, priv.cost); if(t!==null) pub.mgTier = t;
     return {pub, priv};
   }
+  // Si este equipo no conoce el costo de un producto (no está en la copia local) y la ficha manda
+  // costo vacío o 0, no se escribe: así un costo real guardado desde otro lado no se borra.
+  function guard(id, sp){
+    if(!sp) return sp;
+    const p = sp.priv, c = cache.get(id);
+    const known = c && (Number(c.cost) > 0 || (Array.isArray(c.costHistory) && c.costHistory.length));
+    if(!known && 'cost' in p && !(Number(p.cost) > 0)){
+      delete p.cost; if(Array.isArray(p.costHistory) && !p.costHistory.length) delete p.costHistory;
+      if('supplierId' in p && !p.supplierId) delete p.supplierId;
+      delete sp.pub.mgTier;
+      ['cost','costHistory','supplierId'].forEach(k=>{ if(!(k in p)) delete sp.pub[k]; });
+    }
+    return sp;
+  }
+  const hasPriv = sp => sp && Object.keys(sp.priv).length > 0;
   function remember(id, priv){
     const c = cache.get(id) || {};
     for(const k of Object.keys(priv)){
@@ -706,11 +721,11 @@ try{
   const DR = F.DocumentReference.prototype, rSet = DR.set, rUpd = DR.update, rDel = DR.delete;
   const privRef = ref => ref.firestore.collection(PRIV_COL).doc(ref.id);
   DR.set = function(data, opts){
-    if(S.ok && colOf(this)==='products'){ const sp = split(data, !!(opts&&opts.merge)); if(sp){ remember(this.id, sp.priv); const b = this.firestore.batch(); bSet.call(b, this, sp.pub, opts||{}); bSet.call(b, privRef(this), (window.cdlpSyncStamp ? window.cdlpSyncStamp(sp.priv) : sp.priv), {merge:true}); return b.commit(); } }
+    if(S.ok && colOf(this)==='products'){ const sp = guard(this.id, split(data, !!(opts&&opts.merge))); if(sp){ remember(this.id, sp.priv); const b = this.firestore.batch(); bSet.call(b, this, sp.pub, opts||{}); if(hasPriv(sp)) bSet.call(b, privRef(this), (window.cdlpSyncStamp ? window.cdlpSyncStamp(sp.priv) : sp.priv), {merge:true}); return b.commit(); } }
     return rSet.call(this, data, opts);
   };
   DR.update = function(data, ...rest){
-    if(S.ok && !rest.length && colOf(this)==='products'){ const sp = split(data, true); if(sp){ remember(this.id, sp.priv); const b = this.firestore.batch(); bUpd.call(b, this, sp.pub); bSet.call(b, privRef(this), (window.cdlpSyncStamp ? window.cdlpSyncStamp(sp.priv) : sp.priv), {merge:true}); return b.commit(); } }
+    if(S.ok && !rest.length && colOf(this)==='products'){ const sp = guard(this.id, split(data, true)); if(sp){ remember(this.id, sp.priv); const b = this.firestore.batch(); bUpd.call(b, this, sp.pub); if(hasPriv(sp)) bSet.call(b, privRef(this), (window.cdlpSyncStamp ? window.cdlpSyncStamp(sp.priv) : sp.priv), {merge:true}); return b.commit(); } }
     return rUpd.call(this, data, ...rest);
   };
   DR.delete = function(){
@@ -718,21 +733,21 @@ try{
     return rDel.call(this);
   };
   B.set = function(ref, data, opts){
-    if(S.ok && colOf(ref)==='products'){ const sp = split(data, !!(opts&&opts.merge)); if(sp){ remember(ref.id, sp.priv); bSet.call(this, ref, sp.pub, opts||{}); bSet.call(this, privRef(ref), (window.cdlpSyncStamp ? window.cdlpSyncStamp(sp.priv) : sp.priv), {merge:true}); return this; } }
+    if(S.ok && colOf(ref)==='products'){ const sp = guard(ref.id, split(data, !!(opts&&opts.merge))); if(sp){ remember(ref.id, sp.priv); bSet.call(this, ref, sp.pub, opts||{}); if(hasPriv(sp)) bSet.call(this, privRef(ref), (window.cdlpSyncStamp ? window.cdlpSyncStamp(sp.priv) : sp.priv), {merge:true}); return this; } }
     return bSet.call(this, ref, data, opts);
   };
   B.update = function(ref, data, ...rest){
-    if(S.ok && !rest.length && colOf(ref)==='products'){ const sp = split(data, true); if(sp){ remember(ref.id, sp.priv); bUpd.call(this, ref, sp.pub); bSet.call(this, privRef(ref), (window.cdlpSyncStamp ? window.cdlpSyncStamp(sp.priv) : sp.priv), {merge:true}); return this; } }
+    if(S.ok && !rest.length && colOf(ref)==='products'){ const sp = guard(ref.id, split(data, true)); if(sp){ remember(ref.id, sp.priv); bUpd.call(this, ref, sp.pub); if(hasPriv(sp)) bSet.call(this, privRef(ref), (window.cdlpSyncStamp ? window.cdlpSyncStamp(sp.priv) : sp.priv), {merge:true}); return this; } }
     return bUpd.call(this, ref, data, ...rest);
   };
   if(F.Transaction && F.Transaction.prototype){
     const T = F.Transaction.prototype, tSet = T.set, tUpd = T.update;
     T.set = function(ref, data, opts){
-      if(S.ok && colOf(ref)==='products'){ const sp = split(data, !!(opts&&opts.merge)); if(sp){ remember(ref.id, sp.priv); tSet.call(this, ref, sp.pub, opts||{}); tSet.call(this, privRef(ref), (window.cdlpSyncStamp ? window.cdlpSyncStamp(sp.priv) : sp.priv), {merge:true}); return this; } }
+      if(S.ok && colOf(ref)==='products'){ const sp = guard(ref.id, split(data, !!(opts&&opts.merge))); if(sp){ remember(ref.id, sp.priv); tSet.call(this, ref, sp.pub, opts||{}); if(hasPriv(sp)) tSet.call(this, privRef(ref), (window.cdlpSyncStamp ? window.cdlpSyncStamp(sp.priv) : sp.priv), {merge:true}); return this; } }
       return tSet.call(this, ref, data, opts);
     };
     T.update = function(ref, data, ...rest){
-      if(S.ok && !rest.length && colOf(ref)==='products'){ const sp = split(data, true); if(sp){ remember(ref.id, sp.priv); tUpd.call(this, ref, sp.pub); tSet.call(this, privRef(ref), (window.cdlpSyncStamp ? window.cdlpSyncStamp(sp.priv) : sp.priv), {merge:true}); return this; } }
+      if(S.ok && !rest.length && colOf(ref)==='products'){ const sp = guard(ref.id, split(data, true)); if(sp){ remember(ref.id, sp.priv); tUpd.call(this, ref, sp.pub); if(hasPriv(sp)) tSet.call(this, privRef(ref), (window.cdlpSyncStamp ? window.cdlpSyncStamp(sp.priv) : sp.priv), {merge:true}); return this; } }
       return tUpd.call(this, ref, data, ...rest);
     };
   }

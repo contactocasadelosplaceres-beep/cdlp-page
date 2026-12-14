@@ -43,7 +43,8 @@ async function run({ db, FieldValue }){
     log.push(`~ costo ${c.nombre}: ${old.cost ?? '(sin costo)'} -> ${c.costo}`);
     const tier = (p, k) => { if(!(p > 0) || !(k > 0)) return null; const m = (p - k) / p; return m >= 0.6 ? 3 : m >= 0.45 ? 2 : m >= 0.3 ? 1 : 0; };
     const t = tier(Number(s.data().price), Number(c.costo));
-    ops.push(w => { w.set(ref, { cost: c.costo, supplierId: old.supplierId || '', costHistory: [...(old.costHistory || []), { cost: c.costo, date: now, supplierId: old.supplierId || '', supplierName: '', source: 'correccion', by: BY }], _sync: FieldValue.serverTimestamp() }, { merge: true });
+    const sid = c.supplierId || old.supplierId || ''; const sname = c.supplierName || '';
+    ops.push(w => { w.set(ref, { cost: c.costo, supplierId: sid, costHistory: [...(old.costHistory || []), { cost: c.costo, date: now, supplierId: sid, supplierName: sname, source: 'correccion', by: BY }], _sync: FieldValue.serverTimestamp() }, { merge: true });
       if(t !== null) w.update(s.ref, { mgTier: t, _sync: FieldValue.serverTimestamp() }); });
   }
   for(const p of C.productos || []){

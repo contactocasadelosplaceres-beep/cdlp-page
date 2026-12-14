@@ -1,23 +1,30 @@
 {
- "_nota": "Auditor\u00eda",
- "auditar": [
-  "DkXHfxvu3Bxe5XxTGge4",
-  "IZsYMDmpQMPPvPhffVuv",
-  "VLPimubrvP2XnVuxhBvc",
-  "wmbepKv7EcMhGgr9bUuz",
-  "lZCT551lf7s6NVRHQFXV",
-  "HmSMvrAvkFJHVnqiB00t",
-  "rGGX97heuGcpximKei9d",
-  "WPIE0GhTN8BJOF91aTnU",
-  "fxvedFdsjbiJwMKrDaIA",
-  "WQXKgsHuDfmldiaHTHc6",
-  "RhdJ2I6RDe5uvEVQsIJY",
-  "4jIEAsAG1XxtB3iMUdEl",
-  "CTt8CnkgujIu0SncgVpN",
-  "SflwaGXYkrCxenZPqwow"
- ],
+ "_nota": "Costo Titan, descripciones sin promesas de salud",
  "borrarProductos": [],
  "borrarProveedores": [],
- "costos": [],
- "productos": []
+ "costos": [
+  {
+   "id": "IZsYMDmpQMPPvPhffVuv",
+   "nombre": "Gel para hombre Titan Gel Gold",
+   "costo": 98,
+   "supplierId": "a4qNcHkwN2gdB6XNMpMx",
+   "supplierName": "ST"
+  }
+ ],
+ "productos": [
+  {
+   "id": "IZsYMDmpQMPPvPhffVuv",
+   "nombre": "Gel para hombre Titan Gel Gold",
+   "set": {
+    "desc": "Gel especial para hombre Titan Gel Gold. Al aplicarlo da una agradable sensación de frescura y calidez que hace el encuentro más intenso. Además humecta la piel y facilita el deslizamiento.\n\n- Sensación de frescura y calidez\n- Humecta y facilita el deslizamiento\n- Presentación en tubo, fácil de aplicar\n\nModo de uso: aplica una pequeña cantidad sobre el pene y masajea suavemente unos minutos antes del encuentro.\n\nEs un producto cosmético de uso externo: no es un medicamento ni modifica el tamaño del pene. Prueba primero en una zona pequeña de la piel y suspende su uso si notas irritación."
+   }
+  },
+  {
+   "id": "wmbepKv7EcMhGgr9bUuz",
+   "nombre": "Crema engrosador HotSex 30ML",
+   "set": {
+    "desc": "Crema HotSex en práctica presentación con dosificador. Al aplicarla da una sensación de calor que hace el encuentro más intenso para ti y tu pareja.\n\n- Presentación de 30 ml con dosificador\n- Sensación de calor rápida y temporal\n- Ideal para usar en el juego previo\n\nModo de uso: aplica una pequeña cantidad sobre el pene y masajea suavemente unos minutos antes del encuentro.\n\nEs un producto cosmético de uso externo: no es un medicamento ni produce un aumento de tamaño. Prueba primero en una zona pequeña de la piel y suspende su uso si notas irritación."
+   }
+  }
+ ]
 }
