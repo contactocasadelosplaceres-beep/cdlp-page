@@ -1101,6 +1101,14 @@
   /* Resumen de importes */
   .tot-box{margin:0 0 10px;}
   .tot-zone{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;}
+  .tot-zone.many{display:flex;flex-wrap:wrap;}
+  .tot-zone.many button{flex:1 1 auto;padding:0 10px;}
+  .ck-when{border:1.5px solid #CDE9EE;background:#F3FBFC;}
+  .ck-when-sub{font-size:13px;color:var(--ink-soft);margin:-2px 0 10px;}
+  .ck-when-l{font-size:12.5px;font-weight:800;color:var(--ink);margin:8px 0 6px;}
+  .ck-chips{display:flex;flex-wrap:wrap;gap:6px;}
+  .ck-chips button{flex:1 1 auto;min-height:42px;padding:0 12px;border-radius:12px;border:1.5px solid #E5DCE2;background:#fff;color:var(--ink);font-weight:700;font-size:13.5px;cursor:pointer;font-family:inherit;}
+  .ck-chips button.on{background:#0A4A5B;border-color:#0A4A5B;color:#fff;}
   .tot-zone button{min-height:34px;border-radius:999px;border:1.5px solid #E5DCE2;background:#fff;color:var(--ink);font-weight:700;font-size:12.5px;cursor:pointer;font-family:inherit;}
   .tot-zone button.on{background:#0A4A5B;border-color:#0A4A5B;color:#fff;}
   .tot-line{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;color:#3a3a3a;padding:2px 0;}
@@ -2939,8 +2947,20 @@ async function submitOrder(formData){
   const order = { date:new Date().toISOString(), orderNumber, source:"tienda", customer:formData.name, phone:formData.phone, address:String(formData.address||'').slice(0,500), notes:formData.notes, items, total: items.reduce((s,it)=>s+it.price*it.qty,0), status:"Nuevo", couponCode };
   const orderCampaign = activeCampaign(); if(orderCampaign) order.campaign = orderCampaign;
   if(fraudGuardOn() && state.checkoutOpenedAt && (Date.now()-state.checkoutOpenedAt) < 4000) order.fraudSignals = ['rapido'];
+  const dlv = formData.delivery || null;
+  if(dlv) order.delivery = dlv;
   try{ await db.collection('orders').add(order); }
-  catch(e){ console.error(e); showToast('No se pudo enviar el pedido, intenta de nuevo'); state.submittingOrder=false; render(); return; }
+  catch(e){
+    // Si las reglas de Firestore aún no aceptan "delivery", se manda sin ese campo y la entrega
+    // va escrita en las notas; el panel la lee de ahí (orderDelivery en admin.html).
+    let saved = false;
+    if(dlv && e && /permission|insufficient/i.test(String(e.code||e.message||''))){
+      delete order.delivery;
+      if(dlv.date) order.notes = (String(order.notes||'').trim()+`\n[Entrega programada: ${dlv.zoneName} · ${dlv.date} · ${dlv.slot||'Sin horario'} · envío $${dlv.cost} · ${dlv.zone}]`).trim().slice(0,2000);
+      try{ await db.collection('orders').add(order); saved = true; }catch(e2){ console.error(e2); }
+    }
+    if(!saved){ console.error(e); showToast('No se pudo enviar el pedido, intenta de nuevo'); state.submittingOrder=false; render(); return; }
+  }
   recordOrderInLog();
   trackEvent('purchase', {orderTotal: order.total});
   clearTimeout(abandonedCartTimer);
@@ -2956,7 +2976,7 @@ async function submitOrder(formData){
   const productLines = items.map(it=>`• ${it.qty}x ${it.name}`).join('\n');
   const folioTxt = orderNumber ? ` ${formatFolio(orderNumber)}` : '';
   const notesTxt = formData.notes ? `\nReferencias: ${formData.notes}` : '';
-  const msg = `Hola, soy ${formData.name}. Quiero confirmar mi pedido${folioTxt}:\n${productLines}\nDirección: ${formData.address}${notesTxt}\nProductos: ${money(order.total)}${ckZone()==='local' ? `\nEnvío: ${money(localShippingCost())}\nTotal con envío: ${money(order.total + localShippingCost())}` : '\nEnvío: por cotizar'}\n\n¡Gracias!`;
+  const msg = `Hola, soy ${formData.name}. Quiero confirmar mi pedido${folioTxt}:\n${productLines}\nDirección: ${formData.address}${notesTxt}${dlv&&dlv.date ? `\nEntrega: ${dlvDateLong(dlv.date)}${dlv.slot?`, ${dlv.slot}`:''} (${dlv.zoneName})` : ''}\nProductos: ${money(order.total)}${dlv&&dlv.cost!=null ? `\nEnvío: ${money(dlv.cost)}\nTotal con envío: ${money(order.total + dlv.cost)}` : '\nEnvío: por cotizar'}\n\n¡Gracias!`;
   state.lastOrderWaMsg = state.settings.whatsapp ? msg : '';
   state.cart = {}; saveCart(); state.checkoutOpen=false; state.cartOpen=false; state.orderPlaced=true; state.lastOrderNumber=orderNumber; state.submittingOrder=false; state.appliedCoupon=null; state.ckErrors={}; state.ckDraft=null; render();
   if(state.settings.whatsapp){
@@ -2989,13 +3009,18 @@ function handleCheckoutSubmit(){
   if(!street) errs.street = 'Escribe la calle y el número.';
   if(!colonia) errs.colonia = 'Escribe la colonia.';
   if(zone==='foraneo' && !city) errs.city = 'Escribe la ciudad.';
+  const route = ckRoute(); const dd = ckDraft();
+  if(route){
+    if(!dd.ddate || !routeNextDates(route,3).includes(dd.ddate)) errs.ddate = 'Elige el día de entrega.';
+    if((route.slots||[]).filter(Boolean).length && !dd.dslot) errs.dslot = 'Elige un horario.';
+  }
   if(needsTermsAcceptance()){
     const termsEl = document.getElementById('ck-terms');
     if(!termsEl || !termsEl.checked) errs.terms = 'Acepta el aviso de privacidad para continuar.';
   }
   state.ckErrors = errs;
   if(Object.keys(errs).length){
-    const first = ['name','phone','street','colonia','city','terms'].find(k=>errs[k]);
+    const first = ['name','phone','street','colonia','city','ddate','dslot','terms'].find(k=>errs[k]);
     render();
     const el = document.getElementById(first==='terms' ? 'ck-terms' : 'ck-'+first);
     if(el){ try{ el.focus(); el.scrollIntoView({block:'center'}); }catch(e){} }
@@ -3005,7 +3030,10 @@ function handleCheckoutSubmit(){
   if(remember){ saveCustomerProfile({name,phone,street,colonia,city,zone,address,notes,remember:true}); }
   else{ clearCustomerProfile(); }
   state.submittingOrder = true; render();
-  submitOrder({name,phone,address,notes});
+  const shipCost = zoneShippingCost();
+  const delivery = route ? {zone:route.id, zoneName:route.name, date:dd.ddate, slot:dd.dslot||'', cost:Math.max(0,Number(route.cost)||0)}
+    : (zone==='local' ? {zone:'local', zoneName:localShippingCity(), cost:shipCost} : null);
+  submitOrder({name,phone,address,notes,delivery});
 }
 
 /* ============== PERFIL DEL CLIENTE (guardado en este celular) ============== */
@@ -5175,7 +5203,7 @@ function faqItemsAll(){
   const base = [
     {k:'pedido', question:'¿Cómo realizo mi pedido?', answer:'Agrega tus productos al carrito, toca <b>Continuar pedido</b> y escribe tus datos de entrega. Te contactamos por WhatsApp para confirmar tu pedido y coordinar la entrega.'},
     {k:'pago', question:'¿Cómo funciona el pago contra entrega?', answer:'No pagas nada por adelantado: pagas cuando recibes tu pedido. Puedes pagar en efectivo, con tarjeta o por transferencia.'},
-    {k:'envio', question:'¿Cómo entregan los productos?', answer:`Te lo llevamos a tu domicilio. El envío cuesta ${ship}; a otras ciudades te cotizamos por WhatsApp.`},
+    {k:'envio', question:'¿Cómo entregan los productos?', answer:`Te lo llevamos a tu domicilio. El envío cuesta ${ship}${routesShortText()?`. También llegamos a ${escHtml(routesShortText())}; eliges el día y el horario al hacer tu pedido`:''}; a otras ciudades te cotizamos por WhatsApp.`},
     {k:'paquete', question:'¿El paquete tiene alguna identificación del contenido?', answer:(own.find(x=>/paquete|muestra lo que/i.test(x.question))||{}).answer || 'No. Tu pedido va en empaque sin marcas, sin imágenes ni nombres de productos.'},
     {k:'problema', question:'¿Qué sucede si tengo un problema con mi pedido?', answer:'Escríbenos por WhatsApp lo antes posible. Si el producto llega con defecto de fábrica (no enciende, llega dañado o incompleto) y está en su empaque original, te lo cambiamos por el mismo o uno equivalente; si no es posible, acordamos contigo la devolución del pago. Por higiene, no hay cambios de productos abiertos o usados en buen estado. <a onclick="state.privacyPolicyOpen=\'returns\';render()" style="color:var(--primary);font-weight:700;cursor:pointer;">Ver política completa</a>'},
   ];
@@ -5689,7 +5717,7 @@ function renderCartDrawer(){
 
 function ckErr(k){ return (state.ckErrors||{})[k] || ''; }
 function ckErrHtml(k){ const m = ckErr(k); return m ? `<div class="ck-err" id="ck-${k}-err" role="alert">${m}</div>` : ''; }
-function ckDraft(){ if(!state.ckDraft){ const p = loadCustomerProfile() || {}; const a = addrParts(p); state.ckDraft = {name:p.name||'', phone:p.phone||'', street:a.street, colonia:a.colonia, city:a.city, notes:p.notes||'', remember:p.remember===true, terms:false, zone:p.zone==='foraneo'?'foraneo':undefined}; } return state.ckDraft; }
+function ckDraft(){ if(!state.ckDraft){ const p = loadCustomerProfile() || {}; const a = addrParts(p); state.ckDraft = {name:p.name||'', phone:p.phone||'', street:a.street, colonia:a.colonia, city:a.city, notes:p.notes||'', remember:p.remember===true, terms:false, zone:(p.zone==='foraneo'||String(p.zone||'').startsWith('r:'))?p.zone:undefined}; } return state.ckDraft; }
 function ckFieldInput(k){
   const f0 = document.getElementById('ck-'+k);
   if(f0) ckDraft()[k] = (f0.type==='checkbox') ? f0.checked : f0.value;
@@ -5714,7 +5742,7 @@ function localShippingCost(){ const v = state.settings.localShippingCost; if(v==
 // Un solo texto de envío en ficha, carrito y pedido, sacado del costo y la ciudad de Configuración,
 // para que nunca diga dos cosas distintas (antes la ficha decía "se confirma por WhatsApp,
 // normalmente $35" y el formulario cobraba $35 fijo).
-function shippingText(){ return `${money(localShippingCost())} en ${escHtml(localShippingCity())} · Otras ciudades: a cotizar`; }
+function shippingText(){ const rt = routesShortText(); return `${money(localShippingCost())} en ${escHtml(localShippingCity())}${rt?' · '+escHtml(rt):''} · Otras ciudades: a cotizar`; }
 function localShippingCity(){ return state.settings.localShippingCity || 'Cd. Guzmán'; }
 /* Dirección en partes (calle y número · colonia · ciudad). Se guarda en el pedido como UNA línea
    en orden natural — "Av. Juárez 120, Col. Centro, Cd. Guzmán" — sin corchetes ni costo de envío,
@@ -5729,12 +5757,63 @@ function addrParts(d){
 function colLabel(c){ c = String(c||'').trim(); return !c ? '' : (/^(col\.?|colonia|fracc\.?|fraccionamiento|barrio|ejido|rancho|unidad|u\.?\s?h\.?)\b/i.test(c) ? c : 'Col. '+c); }
 function composeAddress(d, zone){
   const a = addrParts(d);
-  const city = zone==='foraneo' ? a.city : localShippingCity();
+  const rt = typeof zone==='string' && zone.startsWith('r:') ? deliveryRoutes().find(r=>'r:'+r.id===zone) : null;
+  const city = zone==='foraneo' ? a.city : (rt ? rt.name : localShippingCity());
   return [a.street, colLabel(a.colonia), city].map(x=>String(x||'').trim()).filter(Boolean).join(', ');
 }
-function ckZone(){ const d = ckDraft(); return d.zone==='foraneo' ? 'foraneo' : 'local'; }
-function setCkZone(z){ const d = ckDraft(); ['name','phone','street','colonia','city','notes'].forEach(k=>{ const el = document.getElementById('ck-'+k); if(el) d[k] = el.value; }); d.zone = z; state.ckDraft = d; if(state.ckErrors) delete state.ckErrors.city; render(); }
-function checkoutGrandTotal(){ return cartTotal() + (ckZone()==='local' ? localShippingCost() : 0); }
+
+/* Entregas por día (dic 2026): rutas a otros pueblos con día fijo (Configuración → Datos operativos).
+   De inicio: Gómez Farías y Zapotiltic, los lunes, envío $50. La clienta elige ruta, día y horario;
+   el pedido lleva delivery:{zone, zoneName, date, slot, cost}. Zona en el borrador: 'local',
+   'foraneo' o 'r:<id de la ruta>'. */
+const DEFAULT_DELIVERY_ROUTES = [
+  {id:'gomez-farias', name:'Gómez Farías', days:[1], cost:50, slots:['11:00 a 14:00','14:00 a 17:00','17:00 a 20:00'], active:true},
+  {id:'zapotiltic', name:'Zapotiltic', days:[1], cost:50, slots:['11:00 a 14:00','14:00 a 17:00','17:00 a 20:00'], active:true},
+];
+const DLV_DOW = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const DLV_DOW_SHORT = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const DLV_MONTHS = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function deliveryRoutes(){ const r = state.settings.deliveryRoutes; return (Array.isArray(r) ? r : DEFAULT_DELIVERY_ROUTES).filter(x=>x && x.active!==false && x.name && Array.isArray(x.days) && x.days.length); }
+function deliveryCutoffHour(){ const h = Number(state.settings.deliveryCutoffHour); return Number.isFinite(h) && h>=0 && h<=23 ? h : 20; }
+function dlvIso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function dlvParse(iso){ const [y,m,d] = String(iso||'').split('-').map(Number); return new Date(y,(m||1)-1,d||1); }
+function dlvDateShort(iso){ const d = dlvParse(iso); return `${DLV_DOW_SHORT[d.getDay()]} ${d.getDate()} ${DLV_MONTHS[d.getMonth()].slice(0,3)}`; }
+function dlvDateLong(iso){ const d = dlvParse(iso); return `${DLV_DOW[d.getDay()]} ${d.getDate()} de ${DLV_MONTHS[d.getMonth()]}`; }
+function dlvDaysText(days){ const n = (days||[]).slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(d=>DLV_DOW[d]); return n.length<=1 ? `los ${n[0]||''}${(n[0]||'').endsWith('s')?'':'s'}` : n.slice(0,-1).join(', ')+' y '+n[n.length-1]; }
+// Próximos días con entrega: la ruta del lunes se cierra el domingo a la hora de corte (20:00 por defecto).
+function routeNextDates(r, n){
+  n = n || 3; const out = []; const now = new Date(); const cut = deliveryCutoffHour();
+  for(let i=0; i<60 && out.length<n; i++){
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate()+i);
+    if(!(r.days||[]).includes(d.getDay())) continue;
+    if(now < new Date(d.getFullYear(), d.getMonth(), d.getDate()-1, cut, 0, 0)) out.push(dlvIso(d));
+  }
+  return out;
+}
+function ckRoute(){ const z = (ckDraft().zone||''); return z.startsWith('r:') ? deliveryRoutes().find(r=>r.id===z.slice(2)) || null : null; }
+function zoneShippingCost(){ const z = ckZone(); if(z==='local') return localShippingCost(); const r = ckRoute(); return r ? Math.max(0, Number(r.cost)||0) : null; }
+function zoneCityName(){ const r = ckRoute(); return r ? r.name : localShippingCity(); }
+function routesShortText(){ const rs = deliveryRoutes(); if(!rs.length) return ''; const byCost = {}; rs.forEach(r=>{ const k = r.cost+'|'+dlvDaysText(r.days); (byCost[k]=byCost[k]||[]).push(r.name); }); return Object.entries(byCost).map(([k,names])=>{ const [c,dt] = k.split('|'); return `${names.join(' y ')}: ${money(Number(c))} ${dt}`; }).join(' · '); }
+function setCkDelivery(k, v){ const d = ckDraft(); ['name','phone','street','colonia','notes'].forEach(f=>{ const el = document.getElementById('ck-'+f); if(el) d[f] = el.value; }); d[k==='date'?'ddate':'dslot'] = v; if(state.ckErrors) delete state.ckErrors[k==='date'?'ddate':'dslot']; render(); }
+function renderCkDeliveryPicker(){
+  const r = ckRoute(); if(!r) return '';
+  const d = ckDraft(); const dates = routeNextDates(r, 3); const slots = Array.isArray(r.slots) ? r.slots.filter(Boolean) : [];
+  if(d.ddate && !dates.includes(d.ddate)) d.ddate = '';
+  if(d.dslot && slots.length && !slots.includes(d.dslot)) d.dslot = '';
+  return `<div class="dw-card ck-when">
+    <div class="dw-card-t">¿Cuándo te lo llevamos?</div>
+    <div class="ck-when-sub">Entregamos en ${escHtml(r.name)} ${dlvDaysText(r.days)}. Envío ${money(r.cost)}.</div>
+    <div class="ck-when-l" id="ck-ddate">Día</div>
+    <div class="ck-chips" role="radiogroup" aria-label="Día de entrega">${dates.map(x=>`<button type="button" role="radio" aria-checked="${d.ddate===x}" class="${d.ddate===x?'on':''}" onclick="setCkDelivery('date','${x}')">${dlvDateShort(x)}</button>`).join('')}</div>
+    ${ckErrHtml('ddate')}
+    ${slots.length ? `<div class="ck-when-l" id="ck-dslot">Horario</div>
+    <div class="ck-chips" role="radiogroup" aria-label="Horario de entrega">${slots.map(x=>`<button type="button" role="radio" aria-checked="${d.dslot===x}" class="${d.dslot===x?'on':''}" onclick='setCkDelivery("slot",${JSON.stringify(x).replace(/'/g,"&#39;")})'>${escHtml(x)}</button>`).join('')}</div>
+    ${ckErrHtml('dslot')}` : ''}
+  </div>`;
+}
+function ckZone(){ const d = ckDraft(); if(d.zone==='foraneo') return 'foraneo'; if(d.zone && d.zone.startsWith('r:') && deliveryRoutes().some(r=>'r:'+r.id===d.zone)) return d.zone; return 'local'; }
+function setCkZone(z){ const d = ckDraft(); if(d.zone!==z){ d.ddate=''; d.dslot=''; if(state.ckErrors){ delete state.ckErrors.ddate; delete state.ckErrors.dslot; } } ['name','phone','street','colonia','city','notes'].forEach(k=>{ const el = document.getElementById('ck-'+k); if(el) d[k] = el.value; }); d.zone = z; state.ckDraft = d; if(state.ckErrors) delete state.ckErrors.city; render(); }
+function checkoutGrandTotal(){ return cartTotal() + (zoneShippingCost()||0); }
 /* Resumen de importes. Antes el carrito decía "envío $35" junto a "Total $160" (el total no
    incluía el envío) y confundía. Ahora:
    - Cd. Guzmán:   Subtotal $160 · Envío $35 · Total $195
@@ -5743,15 +5822,15 @@ function checkoutGrandTotal(){ return cartTotal() + (ckZone()==='local' ? localS
    PRODUCTOS (el envío se le paga al repartidor, como hasta ahora) y el mensaje de WhatsApp ya
    incluye la línea de envío, así que lo que se le informa a la clienta es lo que paga. */
 function renderTotals(withZone){
-  const local = ckZone()==='local', sub = cartTotal();
+  const z = ckZone(), cost = zoneShippingCost(), local = cost!=null, sub = cartTotal();
+  const zb = (val, label) => `<button role="radio" aria-checked="${z===val}" class="${z===val?'on':''}" onclick="setCkZone('${val}')">${escHtml(label)}</button>`;
   return `<div class="tot-box">
-    ${withZone ? `<div class="tot-zone" role="radiogroup" aria-label="¿Dónde lo entregamos?">
-      <button role="radio" aria-checked="${local}" class="${local?'on':''}" onclick="setCkZone('local')">${escHtml(localShippingCity())}</button>
-      <button role="radio" aria-checked="${!local}" class="${!local?'on':''}" onclick="setCkZone('foraneo')">Otra ciudad</button>
+    ${withZone ? `<div class="tot-zone ${deliveryRoutes().length?'many':''}" role="radiogroup" aria-label="¿Dónde lo entregamos?">
+      ${zb('local', localShippingCity())}${deliveryRoutes().map(r=>zb('r:'+r.id, r.name)).join('')}${zb('foraneo','Otra ciudad')}
     </div>` : ''}
     <div class="tot-line"><span>Subtotal</span><span>${money(sub)}</span></div>
-    <div class="tot-line"><span>Envío${local?` <small>(${escHtml(localShippingCity())})</small>`:''}</span><span>${local ? money(localShippingCost()) : 'Por cotizar'}</span></div>
-    <div class="tot-line tot-grand"><span>${local ? 'Total' : 'Total de productos'}</span><span>${money(local ? sub + localShippingCost() : sub)}</span></div>
+    <div class="tot-line"><span>Envío${local?` <small>(${escHtml(zoneCityName())}${ckRoute()?', '+escHtml(dlvDaysText(ckRoute().days)):''})</small>`:''}</span><span>${local ? money(cost) : 'Por cotizar'}</span></div>
+    <div class="tot-line tot-grand"><span>${local ? 'Total' : 'Total de productos'}</span><span>${money(local ? sub + cost : sub)}</span></div>
     ${local ? '' : `<div class="tot-note">${icon('message-circle',13)} Te confirmamos el costo de envío por WhatsApp antes de completar tu pedido.</div>`}
   </div>`;
 }
@@ -5770,6 +5849,7 @@ function renderCheckoutDrawer(){
       <div class="dw-card-t">¿A dónde te lo llevamos?</div>
       <div class="form-field ck-zone" role="radiogroup" aria-label="Zona de entrega">
         <label class="ck-check" style="margin:0 0 6px;"><input type="radio" name="ck-zone" value="local" ${ckZone()==='local'?'checked':''} onchange="setCkZone('local')"><span><b>${escHtml(localShippingCity())}</b> · envío ${money(localShippingCost())}</span></label>
+        ${deliveryRoutes().map(r=>`<label class="ck-check" style="margin:0 0 6px;"><input type="radio" name="ck-zone" value="r:${escHtml(r.id)}" ${ckZone()==='r:'+r.id?'checked':''} onchange="setCkZone('r:${escHtml(r.id)}')"><span><b>${escHtml(r.name)}</b> · envío ${money(r.cost)} · ${escHtml(dlvDaysText(r.days))}</span></label>`).join('')}
         <label class="ck-check" style="margin:0;"><input type="radio" name="ck-zone" value="foraneo" ${ckZone()==='foraneo'?'checked':''} onchange="setCkZone('foraneo')"><span><b>Otra ciudad</b> · el envío se cotiza por WhatsApp</span></label>
       </div>
       <div class="form-field"><label for="ck-name">Nombre completo</label><input id="ck-name" type="text" autocomplete="name" placeholder="Tu nombre" value="${escHtml(p.name||'')}" oninput="ckFieldInput('name')" ${ckErr('name')?'aria-invalid="true" aria-describedby="ck-name-err"':''}>${ckErrHtml('name')}</div>
@@ -5777,8 +5857,9 @@ function renderCheckoutDrawer(){
       <div class="form-field"><label for="ck-street">Calle y número</label><input id="ck-street" type="text" autocomplete="address-line1" placeholder="Ej. Av. Juárez 120" value="${escHtml(p.street||'')}" oninput="ckFieldInput('street')" ${ckErr('street')?'aria-invalid="true" aria-describedby="ck-street-err"':''}>${ckErrHtml('street')}</div>
       <div class="form-field"><label for="ck-colonia">Colonia</label><input id="ck-colonia" type="text" autocomplete="address-level3" placeholder="Ej. Centro" value="${escHtml(p.colonia||'')}" oninput="ckFieldInput('colonia')" ${ckErr('colonia')?'aria-invalid="true" aria-describedby="ck-colonia-err"':''}>${ckErrHtml('colonia')}</div>
       ${ckZone()==='foraneo' ? `<div class="form-field"><label for="ck-city">Ciudad</label><input id="ck-city" type="text" autocomplete="address-level2" placeholder="Ej. Sayula, Jal." value="${escHtml(p.city||'')}" oninput="ckFieldInput('city')" ${ckErr('city')?'aria-invalid="true" aria-describedby="ck-city-err"':''}>${ckErrHtml('city')}</div>` : ''}
-      <div class="form-field" style="margin-bottom:0;"><label for="ck-notes">Referencias y notas <small>(opcional)</small></label><textarea id="ck-notes" placeholder="Entre qué calles, color de la casa, horario preferido…" oninput="ckFieldInput('notes')">${escHtml(p.notes||'')}</textarea></div>
+      <div class="form-field" style="margin-bottom:0;"><label for="ck-notes">Referencias y notas <small>(opcional)</small></label><textarea id="ck-notes" placeholder="Entre qué calles, color de la casa${ckRoute()?'':', horario preferido'}…" oninput="ckFieldInput('notes')">${escHtml(p.notes||'')}</textarea></div>
       </div>
+      ${renderCkDeliveryPicker()}
       ${renderCheckoutAddOns()}
       <p class="ck-save-note">Guardamos tus datos solo para ayudarte con este pedido.</p>
       <div class="ck-hp" aria-hidden="true"><label>Sitio web de tu empresa (déjalo vacío)<input id="ck-company-site" type="text" name="company_site" tabindex="-1" autocomplete="off"></label></div>
@@ -5794,7 +5875,7 @@ function renderCheckoutDrawer(){
     </div>
     <div class="drawer-foot">
       ${renderTotals(false)}
-      <button class="btn-primary" ${state.submittingOrder?'disabled style="opacity:.6"':''} onclick="handleCheckoutSubmit()">${state.submittingOrder?'Enviando pedido…':icon('lock',16)+(ckZone()==='local' ? ' Finalizar pedido · '+money(checkoutGrandTotal()) : ' Finalizar pedido')}</button>
+      <button class="btn-primary" ${state.submittingOrder?'disabled style="opacity:.6"':''} onclick="handleCheckoutSubmit()">${state.submittingOrder?'Enviando pedido…':icon('lock',16)+(zoneShippingCost()!=null ? ' Finalizar pedido · '+money(checkoutGrandTotal()) : ' Finalizar pedido')}</button>
       <div class="dw-foot-note">No pagas nada ahora · te confirmamos por WhatsApp</div>
       <button class="btn-link" onclick="state.checkoutOpen=false;state.cartOpen=true;render()">Volver al carrito</button>
     </div>`;

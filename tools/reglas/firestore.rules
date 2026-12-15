@@ -30,7 +30,7 @@ service cloud.firestore {
     // el panel: no deja avanzar un pedido que no cuadra sin confirmarlo (S-03).
     function validStoreOrder() {
       let d = request.resource.data;
-      return d.keys().hasOnly(['date','orderNumber','source','customer','phone','address','notes','items','total','status','couponCode','campaign','fraudSignals'])
+      return d.keys().hasOnly(['date','orderNumber','source','customer','phone','address','notes','items','total','status','couponCode','campaign','fraudSignals','delivery'])
         && d.source == 'tienda' && d.status == 'Nuevo'
         && d.items is list && d.items.size() > 0 && d.items.size() <= 200
         && d.total is number && d.total >= 0 && d.total <= 1000000
@@ -42,7 +42,17 @@ service cloud.firestore {
         && (!('notes' in d) || d.notes == null || (d.notes is string && d.notes.size() <= 2000))
         && (!('couponCode' in d) || d.couponCode == null || (d.couponCode is string && d.couponCode.size() <= 60))
         && (!('campaign' in d) || (d.campaign is string && d.campaign.size() <= 80))
-        && (!('fraudSignals' in d) || (d.fraudSignals is list && d.fraudSignals.size() <= 10));
+        && (!('fraudSignals' in d) || (d.fraudSignals is list && d.fraudSignals.size() <= 10))
+        && (!('delivery' in d) || validDelivery(d.delivery));
+    }
+    // Entrega elegida en la tienda (dic 2026): ruta, día y horario.
+    function validDelivery(v) {
+      return v is map && v.keys().hasOnly(['zone','zoneName','date','slot','cost'])
+        && v.zone is string && v.zone.size() <= 40
+        && (!('zoneName' in v) || (v.zoneName is string && v.zoneName.size() <= 60))
+        && (!('date' in v) || (v.date is string && v.date.size() <= 10))
+        && (!('slot' in v) || (v.slot is string && v.slot.size() <= 40))
+        && (!('cost' in v) || v.cost == null || (v.cost is number && v.cost >= 0 && v.cost <= 10000));
     }
     function hasPerm(p) {
       return isUnrestricted() ||

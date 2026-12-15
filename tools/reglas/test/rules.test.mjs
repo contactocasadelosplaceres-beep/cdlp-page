@@ -63,6 +63,10 @@ await t('admin con sesión de más de 30 días lee pedidos (S-04)', getDoc(doc(a
 await t('anónimo lee settings/store (notas, webhook)', getDoc(doc(anon,'settings/store')), false);
 await t('anónimo lee settings/publish', getDoc(doc(anon,'settings/publish')), false);
 await t('anónimo lee costos', getDoc(doc(anon,'productCosts/p1')), false);
+await t('tienda crea pedido con entrega programada', setDoc(doc(anon,'orders/a4'), {...order, delivery:{zone:'gomez-farias', zoneName:'Gómez Farías', date:'2026-12-21', slot:'11:00 a 14:00', cost:50}}), true);
+await t('tienda crea pedido local con costo de envío', setDoc(doc(anon,'orders/a5'), {...order, delivery:{zone:'local', zoneName:'Cd. Guzmán', cost:35}}), true);
+await t('anónimo manda entrega con campo extra', setDoc(doc(anon,'orders/b6'), {...order, delivery:{zone:'x', zoneName:'X', cost:50, paid:true}}), false);
+await t('anónimo manda envío negativo', setDoc(doc(anon,'orders/b7'), {...order, delivery:{zone:'x', zoneName:'X', cost:-50}}), false);
 await t('anónimo crea pedido "Entregado"', setDoc(doc(anon,'orders/b1'), {...order, status:'Entregado'}), false);
 await t('anónimo crea pedido con origen "pos"', setDoc(doc(anon,'orders/b2'), {...order, source:'pos'}), false);
 await t('anónimo crea pedido con total negativo', setDoc(doc(anon,'orders/b3'), {...order, total:-500}), false);

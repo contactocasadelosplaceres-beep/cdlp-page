@@ -809,6 +809,64 @@ document.addEventListener('wheel', function(e){
   .order-pay-pill.pending-cash{background:#FDEBD3;color:#8a5a1a;}
   .order-pay-pill.recon{background:#E1ECFA;color:#1d4f8f;}
   .pay-box{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:14px;}
+
+  /* Entregas programadas (dic 2026) */
+  .ord-view-seg{margin:0 0 12px;max-width:420px;}
+  .ord-view-seg button{display:inline-flex;align-items:center;justify-content:center;gap:6px;}
+  .seg-n{background:rgba(0,0,0,.12);border-radius:999px;padding:1px 7px;font-size:11.5px;}
+  .ord-view-seg button.on .seg-n{background:rgba(255,255,255,.25);}
+  .seg-n.late{background:var(--amber);color:#fff;}
+  .dlv-pill{display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:2px 8px;border-radius:999px;background:#E3F4F7;color:var(--navy);font-size:11.5px;font-weight:700;max-width:100%;}
+  .dlv-pill.late{background:#FDEBD3;color:#8a5a1a;}
+  .dlv-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;margin-bottom:4px;scrollbar-width:none;}
+  .dlv-chips::-webkit-scrollbar{display:none;}
+  .dlv-chip{flex:0 0 auto;min-height:38px;padding:0 14px;border-radius:999px;border:1.5px solid var(--border);background:var(--surface);color:var(--ink);font-weight:700;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-transform:capitalize;}
+  .dlv-chip.on{background:var(--primary);border-color:var(--primary);color:#fff;}
+  .dlv-chip.late{border-color:var(--amber);color:#8a5a1a;}
+  .dlv-chip.late.on{background:var(--amber);color:#fff;}
+  .dlv-chip.on .chip-n{background:rgba(255,255,255,.25);color:#fff;}
+  .dlv-sum{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px 16px;margin-bottom:14px;box-shadow:var(--shadow-sm);}
+  .dlv-sum-t{font-size:17px;font-weight:800;color:var(--primary-deep);}
+  .dlv-sum-sub{color:var(--ink-soft);font-size:13px;margin-top:2px;}
+  .dlv-sum-money{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);}
+  .dlv-sum-money span{font-size:13px;color:var(--ink-soft);font-weight:700;}
+  .dlv-sum-money b{font-size:22px;color:var(--ink);}
+  .dlv-sum-money small{color:var(--ink-soft);font-size:12px;flex-basis:100%;}
+  .dlv-sum-act{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+  .dlv-sum-act .btn-primary{flex:1 1 200px;display:inline-flex;align-items:center;justify-content:center;gap:6px;width:auto;}
+  .dlv-sum-act .btn-outline{flex:0 1 auto;width:auto;padding:0 16px;display:inline-flex;align-items:center;gap:6px;}
+  .dlv-zone{margin-bottom:16px;}
+  .dlv-zone-h{display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px;color:var(--primary-deep);margin:4px 2px 8px;}
+  .dlv-zone-h span{background:var(--surface-soft);border-radius:999px;padding:1px 8px;font-size:12px;color:var(--ink-soft);}
+  .dlv-slot-h{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-soft);margin:10px 2px 6px;}
+  .dlv-card{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--teal);border-radius:var(--radius-md);padding:12px 14px;margin-bottom:10px;}
+  .dlv-card.done{opacity:.6;border-left-color:var(--green);}
+  .dlv-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;}
+  .dlv-name{font-weight:800;flex:1 1 120px;min-width:0;}
+  .dlv-line{display:flex;gap:7px;align-items:flex-start;font-size:13px;color:var(--ink);margin:4px 0;text-decoration:none;line-height:1.35;}
+  .dlv-line svg{flex:0 0 auto;margin-top:2px;color:var(--ink-soft);}
+  .dlv-addr{color:var(--primary-deep);font-weight:600;}
+  .dlv-addr span{text-decoration:underline;text-decoration-color:var(--border);text-underline-offset:3px;}
+  .dlv-items{color:var(--ink-soft);}
+  .dlv-money{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin-top:8px;padding:8px 10px;background:var(--bg);border-radius:10px;}
+  .dlv-money span:first-child{font-size:12px;font-weight:700;color:var(--ink-soft);}
+  .dlv-money b{font-size:17px;}
+  .dlv-money small{font-size:11.5px;color:var(--ink-soft);}
+  .dlv-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;}
+  .dlv-actions .dlv-next{flex:1.4 1 120px;white-space:nowrap;}
+  .dlv-actions > *{flex:1 1 80px;white-space:nowrap;min-height:40px;width:auto;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:13px;text-decoration:none;border-radius:10px;}
+  .dlv-box{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:14px;background:#F2FAFB;}
+  .dlv-box .row-title{display:flex;align-items:center;gap:6px;}
+  .dlv-box-main{font-weight:800;font-size:15px;margin-top:6px;color:var(--navy);}
+  .dlv-cfg{border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:8px;display:flex;flex-direction:column;gap:8px;background:var(--surface);}
+  .dlv-cfg.off{opacity:.6;}
+  .dlv-cfg-row{display:flex;gap:8px;align-items:center;}
+  .dlv-cfg-cost{display:flex;align-items:center;gap:4px;flex:1;max-width:96px;}
+  .dlv-days{display:flex;gap:4px;flex-wrap:wrap;}
+  .dlv-days button{flex:1 1 36px;min-height:34px;border-radius:8px;border:1.5px solid var(--border);background:var(--surface);font-weight:700;font-size:12px;cursor:pointer;color:var(--ink);}
+  .dlv-days button.on{background:var(--primary);border-color:var(--primary);color:#fff;}
+  .dlv-cfg-on{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;}
+  .dlv-cfg-on input{width:auto;}
   .pay-seg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px;}
   .pay-seg button{flex:1 1 0;min-width:92px;min-height:40px;padding:0 10px;border:1.5px solid var(--border);background:var(--surface);color:var(--ink);border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;}
   .pay-seg button.on{background:var(--primary);border-color:var(--primary);color:#fff;}
@@ -2530,7 +2588,7 @@ const SETTINGS_FIELD_LABELS = {
   featuredProductIds:'Productos destacados', recurringExpenses:'Gastos fijos mensuales', testimonials:'Testimonios', socialInstagram:'Instagram',
   socialFacebook:'Facebook', contactEmail:'Correo de contacto', customCss:'CSS personalizado',
   storeAddress:'Dirección de origen', deliveryWhatsapp:'WhatsApp del repartidor', slackWebhookUrl:'Webhook de notificaciones',
-  shareTemplate:'Mensaje al compartir productos', shareTemplateMulti:'Mensaje al compartir varios productos', quickReplies:'Respuestas rápidas', shippingNote:'Nota de envío', localShippingCity:'Ciudad de envío local', localShippingCost:'Costo de envío local', checkoutReminderCategories:'Categorías de venta complementaria', checkoutReminderTitle:'Título de venta complementaria', checkoutReminderText:'Texto de venta complementaria', wholesaleTiers:'Precios de mayoreo', coupons:'Cupones', promotions:'Promociones',
+  shareTemplate:'Mensaje al compartir productos', shareTemplateMulti:'Mensaje al compartir varios productos', quickReplies:'Respuestas rápidas', shippingNote:'Nota de envío', localShippingCity:'Ciudad de envío local', localShippingCost:'Costo de envío local', deliveryRoutes:'Rutas de entrega por día', deliveryCutoffHour:'Hora de cierre de rutas', checkoutReminderCategories:'Categorías de venta complementaria', checkoutReminderTitle:'Título de venta complementaria', checkoutReminderText:'Texto de venta complementaria', wholesaleTiers:'Precios de mayoreo', coupons:'Cupones', promotions:'Promociones',
   logoUrl:'Logo', salesGoalMonthly:'Meta de venta mensual', checkoutReminderProducts:'Productos sugeridos al pagar',
   faqItems:'Preguntas frecuentes', seasonCustomEvents:'Temporadas personalizadas', seasonHidden:'Temporadas ocultas', seasonBlock:'Bloque de temporada',
   theme:'Apariencia (colores/tipografía)', deliverySurveyQuestions:'Preguntas de la encuesta post-entrega',
@@ -3198,8 +3256,9 @@ function buildDeliveryMessage(o){
   return `*PEDIDO ${o.orderNumber || ''}*\n\n` +
          `*De* ${origen}\n\n` +
          `*A* ${destino}\n${telefono}\n\n` +
+         (orderDelivery(o)&&orderDelivery(o).date ? `*Entrega* ${dlvDateLong(orderDelivery(o).date)}${orderDelivery(o).slot?' · '+orderDelivery(o).slot:''}\n\n` : '') +
          `*Producto* $${Math.round(o.total||0)}\n\n` +
-         `*Cobrar al cliente* $`;
+         `*Cobrar al cliente* $${orderShippingCost(o) ? Math.round((o.total||0)+orderShippingCost(o)) : ''}`;
 }
 function buildCustomerMessage(o){
   const folio = formatFolio(o.orderNumber);
@@ -3944,8 +4003,9 @@ function renderOrderDetailModal(){
         <div class="order-detail" style="margin-bottom:14px;">
           <div><span>Teléfono</span><span>${o.phone||'—'}</span></div>
           <div><span>Dirección</span><span style="text-align:right;">${escDescHtml(cleanOrderAddress(o.address))||'—'}</span></div>
-          ${o.notes?`<div><span>Notas</span><span style="text-align:right;">${o.notes}</span></div>`:''}
+          ${orderNotesClean(o)?`<div><span>Notas</span><span style="text-align:right;">${escDescHtml(orderNotesClean(o))}</span></div>`:''}
         </div>
+        ${renderOrderDeliveryBox(o)}
       `}
       ${(()=>{
         const contactPhone = orderContactPhone(o);
@@ -7308,6 +7368,7 @@ function renderAdmin(){
   ${state.cashierModal!==null ? renderCashierModal() : ''}
   ${state.cropOpen ? renderCropModal() : ''}
   ${state.orderDetailModal ? renderOrderDetailModal() : ''}
+  ${state.deliveryEdit ? renderDeliveryEditor() : ''}
   ${state.returnModal ? renderReturnModal() : ''}
   ${state.adminTab==='apartados' ? lyRenderOverlays() : ''}
   ${state.checklistsModal ? renderChecklistsModal() : ''}
@@ -10441,7 +10502,297 @@ const ORDER_OPEN_STATUSES = ['Nuevo','Preparando','En camino'];
 function orderDefaultStatus(){ try{ return window.matchMedia('(max-width:760px)').matches ? 'Por atender' : 'Todos'; }catch(e){ return 'Todos'; } }
 function orderStatusMatches(o, f){ return f==='Todos' || (f==='Por atender' ? ORDER_OPEN_STATUSES.includes(o.status) : o.status===f); }
 const ORDER_NEXT_STATUS = {"Nuevo":"Preparando","Preparando":"En camino","En camino":"Entregado"};
+/* ============== ENTREGAS PROGRAMADAS (dic 2026) ==============
+   Rutas con día fijo (de inicio: Gómez Farías y Zapotiltic, los lunes, envío $50). La clienta
+   elige en la tienda la ruta, el día y el horario; el pedido llega con
+   delivery:{zone, zoneName, date:'AAAA-MM-DD', slot, cost}. Aquí se ven por día, agrupados por
+   pueblo y horario, con lo que hay que cobrar y la hoja de ruta para el repartidor.
+   Si las reglas nuevas aún no estaban publicadas cuando entró el pedido, la tienda lo manda con
+   la entrega escrita en las notas ("[Entrega programada: …]") y orderDelivery() la lee de ahí. */
+const DEFAULT_DELIVERY_ROUTES = [
+  {id:'gomez-farias', name:'Gómez Farías', days:[1], cost:50, slots:['11:00 a 14:00','14:00 a 17:00','17:00 a 20:00'], active:true},
+  {id:'zapotiltic', name:'Zapotiltic', days:[1], cost:50, slots:['11:00 a 14:00','14:00 a 17:00','17:00 a 20:00'], active:true},
+];
+const DLV_DOW = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const DLV_DOW_SHORT = ['dom','lun','mar','mié','jue','vie','sáb'];
+const DLV_MONTHS = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const DLV_MARK = /\n?\[Entrega programada: ([^·\]]+?) · (\d{4}-\d{2}-\d{2}) · ([^·\]]+?) · envío \$(\d+)(?: · ([a-z0-9-]+))?\]/;
+function deliveryRoutesCfg(){ return Array.isArray(state.settings.deliveryRoutes) ? state.settings.deliveryRoutes : JSON.parse(JSON.stringify(DEFAULT_DELIVERY_ROUTES)); }
+function activeDeliveryRoutes(){ return deliveryRoutesCfg().filter(r=>r && r.active!==false && r.name && (r.days||[]).length); }
+function deliveryCutoffHour(){ const h = Number(state.settings.deliveryCutoffHour); return Number.isFinite(h) && h>=0 && h<=23 ? h : 20; }
+function dlvIso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function dlvParse(iso){ const [y,m,d] = String(iso||'').split('-').map(Number); return new Date(y, (m||1)-1, d||1); }
+function dlvDateShort(iso){ const d = dlvParse(iso); return `${DLV_DOW_SHORT[d.getDay()]} ${d.getDate()} ${DLV_MONTHS[d.getMonth()].slice(0,3)}`; }
+function dlvDateLong(iso){ const d = dlvParse(iso); const t = `${DLV_DOW[d.getDay()]} ${d.getDate()} de ${DLV_MONTHS[d.getMonth()]}`; return t.charAt(0).toUpperCase()+t.slice(1); }
+function dlvDaysText(days){ const n = (days||[]).slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(d=>DLV_DOW[d]); if(!n.length) return 'sin día'; return n.length===1 ? `los ${n[0]}${n[0].endsWith('s')?'':'s'}` : n.slice(0,-1).join(', ')+' y '+n[n.length-1]; }
+// Próximos días de una ruta (los mismos que ve la clienta): se cierra a la hora de corte del día anterior.
+function routeNextDates(r, n){
+  n = n || 3; const out = []; const now = new Date(); const cut = deliveryCutoffHour();
+  for(let i=0; i<60 && out.length<n; i++){
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate()+i);
+    if(!(r.days||[]).includes(d.getDay())) continue;
+    const closes = new Date(d.getFullYear(), d.getMonth(), d.getDate()-1, cut, 0, 0);
+    if(now < closes) out.push(dlvIso(d));
+  }
+  return out;
+}
+function orderDelivery(o){
+  if(!o) return null;
+  if(o.delivery && typeof o.delivery==='object' && o.delivery.zoneName) return o.delivery;
+  const m = DLV_MARK.exec(String(o.notes||''));
+  return m ? {zone:m[5]||'', zoneName:m[1].trim(), date:m[2], slot:m[3].trim(), cost:Number(m[4])||0} : (o.delivery||null);
+}
+function orderNotesClean(o){ return String((o&&o.notes)||'').replace(DLV_MARK,'').trim(); }
+function orderShippingCost(o){ const d = orderDelivery(o); return d && Number(d.cost)>0 ? Number(d.cost) : 0; }
+function dlvPill(o, compact){
+  const d = orderDelivery(o); if(!d || !d.date) return '';
+  const late = o.status!=='Entregado' && o.status!=='Cancelado' && d.date < dlvIso(new Date());
+  return `<span class="dlv-pill ${late?'late':''}" title="Entrega programada">${icon('calendar',12)} ${dlvDateShort(d.date)}${d.slot&&!compact?` · ${escDescHtml(d.slot)}`:''} · ${escDescHtml(d.zoneName||'')}</span>`;
+}
+function scheduledOrders(){
+  return state.orders.filter(o=>!o.archived && o.status!=='Cancelado' && (orderDelivery(o)||{}).date);
+}
+function dlvSlotKey(s){ const m = /(\d{1,2}):?(\d{2})?/.exec(String(s||'')); return m ? Number(m[1])*60+Number(m[2]||0) : 9999; }
+function dlvSortOrders(list){
+  return list.slice().sort((a,b)=>{ const da=orderDelivery(a), db_=orderDelivery(b);
+    return String(da.zoneName).localeCompare(String(db_.zoneName)) || dlvSlotKey(da.slot)-dlvSlotKey(db_.slot) || (a.orderNumber||0)-(b.orderNumber||0); });
+}
+function renderOrdersViewSeg(){
+  const today = dlvIso(new Date());
+  const pend = scheduledOrders().filter(o=>o.status!=='Entregado');
+  const late = pend.filter(o=>orderDelivery(o).date < today).length;
+  const v = state.ordersView==='entregas' ? 'entregas' : 'lista';
+  return `<div class="pay-seg ord-view-seg" role="tablist">
+    <button type="button" role="tab" aria-selected="${v==='lista'}" class="${v==='lista'?'on':''}" onclick="state.ordersView='lista';render()">${icon('receipt',14)} Pedidos</button>
+    <button type="button" role="tab" aria-selected="${v==='entregas'}" class="${v==='entregas'?'on':''}" onclick="state.ordersView='entregas';render()">${icon('truck',14)} Entregas${pend.length?` <span class="seg-n ${late?'late':''}">${pend.length}</span>`:''}</button>
+  </div>`;
+}
+function renderEntregas(){
+  const today = dlvIso(new Date());
+  const all = scheduledOrders();
+  const late = dlvSortOrders(all.filter(o=>o.status!=='Entregado' && orderDelivery(o).date < today));
+  const dates = new Set(all.map(o=>orderDelivery(o).date).filter(d=>d>=today));
+  activeDeliveryRoutes().forEach(r=>routeNextDates(r,2).forEach(d=>dates.add(d)));
+  const dateList = [...dates].sort();
+  let sel = state.deliveryDateSel;
+  if(sel!=='atrasadas' && !dateList.includes(sel)) sel = late.length ? 'atrasadas' : (dateList[0]||null);
+  if(sel==='atrasadas' && !late.length) sel = dateList[0]||null;
+  const countFor = d => all.filter(o=>orderDelivery(o).date===d).length;
+  const chips = (late.length ? `<button class="dlv-chip late ${sel==='atrasadas'?'on':''}" onclick="state.deliveryDateSel='atrasadas';render()">${icon('alert-triangle',13)} Atrasadas <span class="chip-n">${late.length}</span></button>` : '')
+    + dateList.map(d=>`<button class="dlv-chip ${sel===d?'on':''}" onclick="state.deliveryDateSel='${d}';render()">${d===today?'Hoy':dlvDateShort(d)} <span class="chip-n">${countFor(d)}</span></button>`).join('');
+  const routes = activeDeliveryRoutes();
+  const head = `<div class="prod-head">
+      <div>
+        <div class="prod-title">Entregas programadas</div>
+        <div class="prod-sub">${routes.length ? routes.map(r=>`${escDescHtml(r.name)} ${dlvDaysText(r.days)} · ${money(r.cost)}`).join(' · ') : 'No hay rutas activas'} · <a href="#" onclick="event.preventDefault();state.adminTab='configuración';state.configSubpanel='operativo';render()">Editar rutas</a></div>
+      </div>
+    </div>`;
+  if(!sel) return head + `<div class="empty-state">${icon('truck',18)} Aún no hay entregas programadas. Cuando una clienta elija una ruta en la tienda, aparecerá aquí con su día y horario.</div>`;
+  const list = sel==='atrasadas' ? late : dlvSortOrders(all.filter(o=>orderDelivery(o).date===sel));
+  const open = list.filter(o=>o.status!=='Entregado');
+  const toCollect = open.filter(o=>orderPayState(o)!=='pagado');
+  const prodSum = toCollect.reduce((a,o)=>a+(o.total||0),0), shipSum = toCollect.reduce((a,o)=>a+orderShippingCost(o),0);
+  const paidN = open.length - toCollect.length;
+  const byZone = {}; list.forEach(o=>{ const z = orderDelivery(o).zoneName||'Sin ruta'; (byZone[z]=byZone[z]||[]).push(o); });
+  const summary = `<div class="dlv-sum">
+      <div class="dlv-sum-t">${sel==='atrasadas' ? 'Pedidos de días pasados sin entregar' : dlvDateLong(sel)}</div>
+      <div class="dlv-sum-sub">${list.length} entrega${list.length===1?'':'s'}${Object.keys(byZone).length>1||sel!=='atrasadas' ? ' · '+Object.entries(byZone).map(([z,l])=>`${l.length} en ${escDescHtml(z)}`).join(' · ') : ''}${list.length-open.length?` · ${list.length-open.length} ya entregada${list.length-open.length===1?'':'s'}`:''}</div>
+      ${open.length ? `<div class="dlv-sum-money"><span>Por cobrar</span><b>${money(prodSum+shipSum)}</b><small>productos ${money(prodSum)} + envíos ${money(shipSum)}${paidN?` · ${paidN} ya pagado${paidN===1?'':'s'}`:''}</small></div>` : ''}
+      ${open.length && sel!=='atrasadas' ? `<div class="dlv-sum-act">
+        <button class="btn-primary" onclick="sendDeliveryRoute('${sel}')">${icon('message-circle',15)} Mandar ruta al repartidor</button>
+        <button class="btn-outline" onclick="copyDeliveryRoute('${sel}')">${icon('copy',15)} Copiar</button>
+      </div>` : ''}
+      ${sel==='atrasadas' ? `<div class="note-box" style="margin:10px 0 0;background:#FDEBD3;color:#8a5a1a;">${icon('alert-triangle',13)} Ya pasó su día de entrega. Márcalos como entregados o cámbiales la fecha.</div>` : ''}
+    </div>`;
+  const groups = Object.entries(byZone).map(([z,l])=>{
+    let lastSlot = null;
+    return `<div class="dlv-zone"><div class="dlv-zone-h">${icon('map-pin',14)} ${escDescHtml(z)} <span>${l.length}</span></div>
+      ${l.map(o=>{ const d = orderDelivery(o); const s = sel==='atrasadas' ? dlvDateShort(d.date)+' · '+(d.slot||'Sin horario') : (d.slot||'Sin horario');
+        const h = s!==lastSlot ? `<div class="dlv-slot-h">${icon('clock',12)} ${escDescHtml(s)}</div>` : ''; lastSlot = s; return h + renderDeliveryCard(o); }).join('')}
+    </div>`;
+  }).join('');
+  return head + `<div class="dlv-chips" role="tablist">${chips}</div>` + summary + (list.length ? groups : `<div class="empty-state">${icon('calendar',18)} Nadie ha pedido para este día todavía.</div>`);
+}
+function renderDeliveryCard(o){
+  const d = orderDelivery(o);
+  const addr = orderContactAddress(o);
+  const notes = orderNotesClean(o);
+  const ship = orderShippingCost(o);
+  const done = o.status==='Entregado';
+  const next = ORDER_NEXT_STATUS[o.status];
+  const items = (o.items||[]).filter(it=>it.price>=0 || it.qty).map(it=>`${it.qty}× ${escDescHtml(it.name)}`).join(' · ');
+  const phone = orderContactPhone(o);
+  const ps = orderPayState(o);
+  return `<div class="dlv-card ${done?'done':''}">
+    <div class="dlv-top">
+      <button class="order-folio-btn" onclick="openOrderDetailModal('${o.id}')">${formatFolio(o.orderNumber)}</button>
+      <div class="dlv-name">${escDescHtml(o.customer||o.customerName||'Cliente')}</div>
+      <span class="status-badge" style="background:${STATUS_COLOR[o.status]||'#8a6b78'};color:${STATUS_TEXT_COLOR[o.status]||'#fff'}">${o.status||'—'}</span>
+    </div>
+    ${addr ? `<a class="dlv-line dlv-addr" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr)}" target="_blank" rel="noopener">${icon('map-pin',13)}<span>${escDescHtml(addr)}</span></a>` : ''}
+    ${notes ? `<div class="dlv-line">${icon('message-square',13)}<span>${escDescHtml(notes)}</span></div>` : ''}
+    ${phone ? `<div class="dlv-line">${icon('user',13)}<span>${escDescHtml(phone)}</span></div>` : ''}
+    <div class="dlv-line dlv-items">${icon('package',13)}<span>${items||'—'}</span></div>
+    <div class="dlv-money">
+      <span>${done ? 'Cobrado' : 'Cobrar'}</span><b>${money((o.total||0)+ship)}</b>
+      <small>${money(o.total||0)} + envío ${money(ship)}</small>
+      ${ps==='pagado' ? `<span class="order-pay-pill paid">$ Pagado</span>` : ps==='por_conciliar' ? `<span class="order-pay-pill recon">$ Por conciliar</span>` : ''}
+    </div>
+    <div class="dlv-actions">
+      ${phone ? `<a class="btn-outline" href="${waLink(phone, buildDeliveryReminder(o))}" target="_blank" rel="noopener">${icon('message-circle',14)} Avisar</a>` : ''}
+      <button class="btn-outline" onclick="openDeliveryEditor('${o.id}')">${icon('calendar',14)} Cambiar</button>
+      ${next && !o.archived ? `<button class="btn-primary dlv-next" onclick="updateOrderStatus('${o.id}','${next}')">→ ${next}</button>` : ''}
+    </div>
+  </div>`;
+}
+function buildDeliveryReminder(o){
+  const d = orderDelivery(o) || {};
+  const nombre = (o.customer||o.customerName||'').split(' ')[0];
+  return `Hola ${nombre}, te escribimos de ${state.settings.storeName||'la tienda'}. Tu pedido ${formatFolio(o.orderNumber)} llega el ${dlvDateLong(d.date||dlvIso(new Date())).toLowerCase()}${d.slot?` entre ${d.slot}`:''} a ${d.zoneName||'tu domicilio'}. Total a pagar: ${money((o.total||0)+orderShippingCost(o))} (envío incluido). ¿Todo bien con la dirección?`;
+}
+function buildDeliveryRouteText(date){
+  const list = dlvSortOrders(scheduledOrders().filter(o=>orderDelivery(o).date===date && o.status!=='Entregado'));
+  let txt = `*RUTA ${dlvDateLong(date).toUpperCase()}* · ${list.length} entrega${list.length===1?'':'s'}\n`;
+  if(state.settings.storeAddress) txt += `Sale de: ${state.settings.storeAddress}\n`;
+  let zone = null, slot = null, n = 0, sum = 0;
+  list.forEach(o=>{
+    const d = orderDelivery(o);
+    if(d.zoneName!==zone){ zone = d.zoneName; slot = null; txt += `\n*${String(zone).toUpperCase()}*\n`; }
+    if(d.slot!==slot){ slot = d.slot; txt += `_${slot||'Sin horario'}_\n`; }
+    const cobrar = (o.total||0)+orderShippingCost(o); const pagado = orderPayState(o)==='pagado';
+    if(!pagado) sum += cobrar;
+    const notes = orderNotesClean(o);
+    txt += `${++n}) ${formatFolio(o.orderNumber)} ${o.customer||o.customerName||''}\n   ${orderContactAddress(o)||'(sin dirección)'}${notes?`\n   Ref: ${notes}`:''}\n   Tel: ${orderContactPhone(o)||'—'}\n   ${pagado?'YA PAGADO':`Cobrar ${money(cobrar)}`}\n`;
+  });
+  txt += `\n*Total a cobrar: ${money(sum)}*`;
+  return txt;
+}
+function sendDeliveryRoute(date){
+  if(!state.settings.deliveryWhatsapp){ showToast('Configura el WhatsApp del repartidor en Configuración → Datos operativos'); return; }
+  window.open(waLink(state.settings.deliveryWhatsapp, buildDeliveryRouteText(date)), '_blank');
+}
+function copyDeliveryRoute(date){
+  try{ navigator.clipboard.writeText(buildDeliveryRouteText(date)); showToast('Ruta copiada'); }catch(e){ showToast('No se pudo copiar'); }
+}
+/* Programar / cambiar la entrega de un pedido (también sirve para pedidos que llegan por WhatsApp). */
+function openDeliveryEditor(id){
+  const o = state.orders.find(x=>x.id===id); if(!o) return;
+  const d = orderDelivery(o) || {};
+  const routes = activeDeliveryRoutes();
+  const r = routes.find(x=>x.id===d.zone || x.name===d.zoneName) || routes[0] || null;
+  state.deliveryEdit = {id, zone: d.zoneName ? (r && (r.id===d.zone||r.name===d.zoneName) ? r.id : 'otra') : (r?r.id:'otra'), zoneName: d.zoneName||'', date: d.date||(r?routeNextDates(r,1)[0]||'':''), slot: d.slot||'', cost: d.cost!=null ? d.cost : (r?r.cost:0)};
+  state.orderActionsMenu = null; render();
+}
+function deliveryEditSetZone(z){
+  const e = state.deliveryEdit; if(!e) return;
+  e.zone = z; const r = activeDeliveryRoutes().find(x=>x.id===z);
+  if(r){ e.zoneName = r.name; e.cost = r.cost; if(!e.date || !r.days.includes(dlvParse(e.date).getDay())) e.date = routeNextDates(r,1)[0]||''; if(e.slot && !(r.slots||[]).includes(e.slot)) e.slot=''; }
+  else if(z==='local'){ e.zoneName = state.settings.localShippingCity||'Cd. Guzmán'; e.cost = Number(state.settings.localShippingCost!=null&&state.settings.localShippingCost!==''?state.settings.localShippingCost:35); }
+  render();
+}
+function renderDeliveryEditor(){
+  const e = state.deliveryEdit; if(!e) return '';
+  const o = state.orders.find(x=>x.id===e.id); if(!o){ state.deliveryEdit=null; return ''; }
+  const routes = activeDeliveryRoutes();
+  const r = routes.find(x=>x.id===e.zone);
+  const nextDates = r ? routeNextDates(r,4) : [];
+  if(e.date && r && !nextDates.includes(e.date)) nextDates.unshift(e.date);
+  const slots = r ? (r.slots||[]) : [];
+  const has = !!orderDelivery(o);
+  return `<div class="modal-overlay" onclick="if(event.target===this){state.deliveryEdit=null;render()}">
+    <div class="modal" style="max-width:460px;">
+      <h3>${has?'Cambiar entrega':'Programar entrega'} · ${formatFolio(o.orderNumber)}</h3>
+      <div class="panel-sub" style="margin:-8px 0 12px;">${escDescHtml(o.customer||o.customerName||'')}</div>
+      <div class="row-sub">Ruta</div>
+      <div class="pay-seg">${routes.map(x=>`<button type="button" class="${e.zone===x.id?'on':''}" onclick="deliveryEditSetZone('${x.id}')">${escDescHtml(x.name)}</button>`).join('')}
+        <button type="button" class="${e.zone==='local'?'on':''}" onclick="deliveryEditSetZone('local')">${escDescHtml(state.settings.localShippingCity||'Cd. Guzmán')}</button></div>
+      <div class="row-sub">Día</div>
+      ${r ? `<div class="pay-seg">${nextDates.map(d=>`<button type="button" class="${e.date===d?'on':''}" onclick="state.deliveryEdit.date='${d}';render()">${dlvDateShort(d)}</button>`).join('')}</div>` : ''}
+      <input class="field-input" type="date" value="${e.date||''}" onchange="state.deliveryEdit.date=this.value;render()" style="margin-bottom:10px;">
+      <div class="row-sub">Horario</div>
+      ${slots.length ? `<div class="pay-seg">${slots.map(s=>`<button type="button" class="${e.slot===s?'on':''}" onclick="state.deliveryEdit.slot=${escDescHtml(JSON.stringify(s))};render()">${escDescHtml(s)}</button>`).join('')}</div>` : ''}
+      <input class="field-input" type="text" placeholder="Ej. 16:00 a 18:00" value="${escDescHtml(e.slot||'')}" oninput="state.deliveryEdit.slot=this.value" style="margin-bottom:10px;">
+      <div class="row-sub">Costo de envío</div>
+      <input class="field-input" type="number" inputmode="numeric" min="0" value="${e.cost||0}" oninput="state.deliveryEdit.cost=this.value">
+      <div style="display:flex;gap:8px;margin-top:6px;">
+        <button class="btn-primary" style="flex:1;" onclick="saveDeliveryEdit()">Guardar</button>
+        <button class="btn-cancel" style="flex:1;padding:12px;border-radius:10px;" onclick="state.deliveryEdit=null;render()">Cancelar</button>
+      </div>
+      ${has ? `<button class="btn-danger-text" style="margin-top:10px;width:100%;" onclick="saveDeliveryEdit(true)">Quitar la entrega programada</button>` : ''}
+    </div></div>`;
+}
+async function saveDeliveryEdit(remove){
+  const e = state.deliveryEdit; if(!e) return;
+  const o = state.orders.find(x=>x.id===e.id); if(!o) return;
+  if(!remove && !/^\d{4}-\d{2}-\d{2}$/.test(e.date||'')){ showToast('Elige el día de la entrega'); return; }
+  const del = firebase.firestore.FieldValue.delete();
+  const dlv = remove ? null : {zone: e.zone==='otra' ? '' : e.zone, zoneName: e.zoneName || (state.settings.localShippingCity||'Cd. Guzmán'), date: e.date, slot: String(e.slot||'').trim().slice(0,40), cost: Math.max(0, Number(e.cost)||0)};
+  const col = o.source==='pos' ? 'sales' : 'orders';
+  const upd = {delivery: dlv || del};
+  const cleanNotes = orderNotesClean(o);
+  if(cleanNotes !== String(o.notes||'').trim()) upd.notes = cleanNotes;
+  const prev = snapshotOrderFields(o, ['delivery','notes']);
+  try{
+    await db.collection(col).doc(o.id).update(upd);
+    if(dlv) o.delivery = dlv; else delete o.delivery;
+    if('notes' in upd) o.notes = cleanNotes;
+    state.deliveryEdit = null;
+    if(dlv) state.deliveryDateSel = dlv.date;
+    render();
+    showToast(remove ? 'Se quitó la entrega programada' : `Entrega: ${dlvDateShort(dlv.date)}${dlv.slot?' · '+dlv.slot:''} · ${dlv.zoneName}`);
+    if(col==='orders') showUndo(remove?'Entrega quitada':'Entrega guardada', ()=>restoreOrderFields(o.id, prev, 'Entrega restaurada'));
+  }catch(err){ console.error(err); showToast('No se pudo guardar la entrega'); }
+}
+function renderOrderDeliveryBox(o){
+  const d = orderDelivery(o);
+  return `<div class="dlv-box">
+    <div class="row-title">${icon('truck',15)} Entrega</div>
+    ${d && d.date ? `<div class="dlv-box-main">${dlvDateLong(d.date)}${d.slot?` · ${escDescHtml(d.slot)}`:''}</div>
+      <div class="row-sub">${escDescHtml(d.zoneName||'')} · envío ${money(orderShippingCost(o))} · cobrar ${money((o.total||0)+orderShippingCost(o))} en total</div>`
+      : `<div class="row-sub" style="margin:4px 0;">Sin día programado${d&&d.zoneName?` · ${escDescHtml(d.zoneName)} · envío ${money(orderShippingCost(o))}`:''}</div>`}
+    <button class="btn-outline" style="width:100%;margin-top:8px;" onclick="openDeliveryEditor('${o.id}')">${icon('calendar',14)} ${d&&d.date?'Cambiar día u horario':'Programar entrega'}</button>
+  </div>`;
+}
+/* Configuración → rutas con día fijo */
+function dlvCfgEnsure(){ if(!Array.isArray(state.settings.deliveryRoutes)) state.settings.deliveryRoutes = JSON.parse(JSON.stringify(DEFAULT_DELIVERY_ROUTES)); return state.settings.deliveryRoutes; }
+function dlvCfgSet(i, k, v){ const l = dlvCfgEnsure(); if(!l[i]) return; l[i][k] = v; }
+function dlvCfgToggleDay(i, d){ const l = dlvCfgEnsure(); const r = l[i]; if(!r) return; r.days = (r.days||[]).includes(d) ? r.days.filter(x=>x!==d) : [...(r.days||[]), d].sort(); render(); }
+function dlvCfgAdd(){ dlvCfgEnsure().push({id:'ruta-'+Date.now().toString(36), name:'', days:[1], cost:50, slots:['11:00 a 14:00','14:00 a 17:00','17:00 a 20:00'], active:true}); render(); }
+function dlvCfgRemove(i){ const l = dlvCfgEnsure(); if(!confirm(`¿Quitar la ruta ${l[i]&&l[i].name||''}? Los pedidos ya programados no se borran.`)) return; l.splice(i,1); render(); }
+function dlvSlugify(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40) || 'ruta'; }
+function cleanDeliveryRoutes(){
+  return dlvCfgEnsure().map(r=>({
+    id: r.id && !/^ruta-/.test(r.id) ? r.id : dlvSlugify(r.name),
+    name: String(r.name||'').trim().slice(0,60),
+    days: [...new Set((r.days||[]).map(Number).filter(d=>d>=0&&d<=6))],
+    cost: Math.max(0, Number(r.cost)||0),
+    slots: (Array.isArray(r.slots)?r.slots:String(r.slots||'').split(',')).map(s=>String(s).trim()).filter(Boolean).slice(0,6),
+    active: r.active!==false,
+  })).filter(r=>r.name);
+}
+function renderDeliveryRoutesConfig(){
+  const l = deliveryRoutesCfg();
+  const order = [1,2,3,4,5,6,0];
+  return `<div class="form-field"><label>Entregas por día (rutas a otros pueblos)</label>
+    <div class="note-box" style="margin:0 0 8px;">La clienta elige la ruta, el día y el horario al pedir. Los pedidos se ven en Pedidos → Entregas.</div>
+    ${l.map((r,i)=>`<div class="dlv-cfg ${r.active===false?'off':''}">
+      <div class="dlv-cfg-row">
+        <input style="flex:2;" placeholder="Pueblo (ej. Gómez Farías)" value="${escDescHtml(r.name||'')}" oninput="dlvCfgSet(${i},'name',this.value)">
+        <div class="dlv-cfg-cost"><span>$</span><input type="number" inputmode="numeric" min="0" value="${r.cost!=null?r.cost:50}" oninput="dlvCfgSet(${i},'cost',this.value)"></div>
+        <button class="icon-btn danger" aria-label="Quitar ruta" onclick="dlvCfgRemove(${i})">${icon('trash',14)}</button>
+      </div>
+      <div class="dlv-days">${order.map(d=>`<button type="button" class="${(r.days||[]).includes(d)?'on':''}" onclick="dlvCfgToggleDay(${i},${d})">${DLV_DOW_SHORT[d]}</button>`).join('')}</div>
+      <input placeholder="Horarios separados por coma" value="${escDescHtml((r.slots||[]).join(', '))}" oninput="dlvCfgSet(${i},'slots',this.value.split(','))">
+      <label class="dlv-cfg-on"><input type="checkbox" ${r.active!==false?'checked':''} onchange="dlvCfgSet(${i},'active',this.checked);render()"> Activa en la tienda</label>
+    </div>`).join('')}
+    <button class="btn-tertiary" onclick="dlvCfgAdd()">+ Agregar ruta</button>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;"><span class="row-sub" style="margin:0;">Se cierran los pedidos para la ruta el día anterior a las</span>
+      <select id="set-dlv-cut" style="width:auto;" onchange="state.settings.deliveryCutoffHour=Number(this.value)">${Array.from({length:24},(_,h)=>`<option value="${h}" ${deliveryCutoffHour()===h?'selected':''}>${String(h).padStart(2,'0')}:00</option>`).join('')}</select></div>
+  </div>`;
+}
+
 function renderPedidos(){
+  if(state.ordersView==='entregas') return renderOrdersViewSeg()+renderEntregas();
   const q = (state.orderSearch||'').trim().toLowerCase();
   const source = state.orderSourceFilter||'Todos';
   const statusF = state.orderStatusFilter||'Todos';
@@ -10465,6 +10816,7 @@ function renderPedidos(){
     return `<button class="${statusF===f?'active':''}" onclick="setOrderFilter('orderStatusFilter','${f}')">${f} <span class="chip-n">${n}</span></button>`;
   }).join('') + (riskIds.size || riskOnly ? `<button class="${riskOnly?'active':''}" onclick="state.orderRiskOnly=!state.orderRiskOnly;state.selectedOrders=[];resetShowMore('ordersShowMore');render()">Revisar <span class="chip-n">${riskIds.size}</span></button>` : '') + (unpaidList.length || unpaidOnly ? `<button class="${unpaidOnly?'active':''}" onclick="state.orderUnpaidOnly=!state.orderUnpaidOnly;state.selectedOrders=[];resetShowMore('ordersShowMore');render()">Sin cobrar <span class="chip-n">${unpaidList.length}</span></button>` : '');
   return `
+    ${renderOrdersViewSeg()}
     <div class="prod-head">
       <div>
         <div class="prod-title">Pedidos</div>
@@ -10602,6 +10954,7 @@ function renderOrderRow(o){
         ${!isPos ? riskTagHtml(o)+priceCheckHtml(o) : ''}
         ${!isPos ? failureTagHtml(o) : ''}
         ${shipSub ? `<div class="order-ship-sub" title="${escDescHtml(shipSub)}">${icon('map-pin',11)} ${escDescHtml(shipSub)}</div>` : ''}
+        ${dlvPill(o)}
       </td>
       <td class="c-total">
         <strong>${money(o.total)}</strong>
@@ -10626,6 +10979,7 @@ function renderOrderRow(o){
             <hr>
             <button onclick="state.orderActionsMenu=null;openOrderDetailModal('${o.id}')">${icon('receipt',14)} Ver detalle</button>
             ${!isPos ? `<button onclick="state.orderActionsMenu=null;sendToDelivery('${o.id}')">${icon('truck',14)} Enviar al repartidor</button>` : ''}
+            ${!isPos ? `<button onclick="openDeliveryEditor('${o.id}')">${icon('calendar',14)} ${orderDelivery(o)&&orderDelivery(o).date?'Cambiar día de entrega':'Programar entrega'}</button>` : ''}
             ${!isPos && o.status!=='Cancelado' && o.status!=='Entregado' ? `<button onclick="openFailModal('${o.id}')">${icon('alert-triangle',14)} No se pudo entregar</button>` : ''}
             ${!isPos && orderPayState(o)!=='pagado' && o.status!=='Cancelado' ? `<button onclick="state.orderActionsMenu=null;setOrderPayment('${o.id}',{paymentStatus:'pagado'})">${icon('dollar-sign',14)} Marcar como pagado</button>` : ''}
             <button onclick="openPayEdit('${o.id}')">${icon('dollar-sign',14)} Cambiar método de pago</button>
@@ -17322,6 +17676,7 @@ function renderOperativoSubpanel(){
     <div class="form-field"><label>Envío local: ciudad y costo (se suma al total en la tienda cuando la clienta elige su ciudad)</label>
       <div style="display:flex;gap:8px;"><input id="set-ship-city" style="flex:2;" value="${escHtml(s.localShippingCity||'Cd. Guzmán')}" placeholder="Cd. Guzmán" oninput="state.settings.localShippingCity=this.value"><input id="set-ship-cost" style="flex:1;" type="number" inputmode="numeric" min="0" value="${s.localShippingCost!=null&&s.localShippingCost!==''?s.localShippingCost:35}" oninput="state.settings.localShippingCost=this.value"></div>
     </div>
+ ${renderDeliveryRoutesConfig()}
     <input id="set-shipping-note" type="hidden" value="${escHtml(s.shippingNote||'')}">
     <div class="note-box" style="margin:-4px 0 12px;">En la ficha del producto y el carrito la tienda dice: <b>"$${s.localShippingCost!=null&&s.localShippingCost!==''?s.localShippingCost:35} MXN en ${escHtml(s.localShippingCity||'Cd. Guzmán')} · Otras ciudades: a cotizar"</b> Se arma solo con la ciudad y el costo de arriba.</div>
     <div class="form-field">
@@ -17569,6 +17924,8 @@ function handleSaveSettings(){
     shippingNote: document.getElementById('set-shipping-note').value.trim(),
     localShippingCity: (document.getElementById('set-ship-city').value||'').trim() || 'Cd. Guzmán',
     localShippingCost: Math.max(0, Number(document.getElementById('set-ship-cost').value)||0),
+    deliveryRoutes: cleanDeliveryRoutes(),
+    deliveryCutoffHour: deliveryCutoffHour(),
     slackWebhookUrl: state.settings.slackWebhookUrl || '',
     historicalOrderCountOffset: Math.max(0, Number(document.getElementById('set-hist-offset').value)||0),
     layawayMinPct: Math.min(100, Math.max(20, Number(document.getElementById('set-ly-pct').value)||20)),
