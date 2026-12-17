@@ -52,6 +52,13 @@ async function run({ db, FieldValue }){
     for(const [s, n] of skus) if(n > 1) console.log(`REV SKU repetido: ${s} (${n} productos)`);
     console.log(`REV RESUMEN: ${nTot} productos, ${nProb} con algo que revisar`);
   }
+  if(C.recalcMg){
+    const [ps, cs] = await Promise.all(['products','productCosts'].map(c=>db.collection(c).get()));
+    const costs = new Map(cs.docs.map(d=>[d.id, Number(d.data().cost)]));
+    for(const d of ps.docs){ const p = d.data(); if(p.deletedAt) continue; const pr = Number(p.price), k = costs.get(d.id);
+      if(!(pr > 0) || !(k > 0)) continue; const m = (pr-k)/pr; const t = m>=0.6?3:m>=0.45?2:m>=0.3?1:0;
+      if(p.mgTier !== t){ log.push(`~ nivel de margen ${p.name}: ${p.mgTier} -> ${t}`); ops.push(w => w.update(d.ref, { mgTier: t, _sync: FieldValue.serverTimestamp() })); } }
+  }
   for(const id of C.auditar || []){
     const p = await db.collection('products').doc(id).get(); const k = await db.collection('productCosts').doc(id).get();
     const mv = await db.collection('stockMovements').where('productId','==',id).get();
