@@ -1,168 +1,210 @@
 {
- "_nota": "Acentos y espacios en nombres",
+ "_nota": "Descripciones sin promesas de salud",
  "borrarProductos": [],
  "borrarProveedores": [],
  "costos": [],
  "productos": [
   {
-   "id": "i2uaXrA3QcLCkXH7Aduz",
-   "nombre": "Anillo vibrador recargable 10 modos vibracion",
+   "id": "5zWJzLckYbLE7OqPfOI4",
+   "nombre": "Bomba de succión Penis Pump",
    "set": {
-    "name": "Anillo vibrador recargable 10 modos de vibración"
+    "desc": "Bomba de vacío manual para pene. Al hacer vacío dentro del cilindro atrae sangre al pene y da una sensación de succión intensa; muchas personas la usan como juego previo.\n\n- Cilindro de 22 cm de largo y 6.9 cm de ancho\n- Escala marcada en el tubo\n- Manguera desmontable para limpiarla fácilmente\n\nModo de uso: coloca el cilindro sobre el pene con un poco de lubricante en la base para sellar, y bombea poco a poco.\n\nSu efecto es temporal y no cambia el tamaño del pene de forma permanente. Empieza con poca presión, no la uses más de 15 minutos seguidos y suelta el vacío si sientes dolor o adormecimiento. No la uses si tienes algún problema de circulación o tomas anticoagulantes sin consultar a tu médico."
    }
   },
   {
-   "id": "qKWD1zT1PO1t4chBg7kM",
-   "nombre": "Arnes ajustable con dildo de 21 cm",
+   "id": "y2c2qr4wF6ZN0Tssr1Eq",
+   "nombre": "Capsulas vigorizante natural para hombre Lions Power",
    "set": {
-    "name": "Arnés ajustable con dildo de 21 cm"
+    "desc": "Cápsulas Lions Power para hombre, de venta como suplemento estimulante para tomar antes del encuentro.\n\n- Contenido: 2 cápsulas\n\nModo de uso: según el fabricante, 1 o 2 cápsulas media hora antes de la actividad sexual.\n\nEste producto no es un medicamento y sus efectos varían de una persona a otra. No excedas la dosis indicada en el empaque. Consulta a tu médico antes de tomarlo, sobre todo si tienes presión alta, problemas del corazón o tomas algún medicamento."
    }
   },
   {
-   "id": "W52BVG2XAcm2xZDnVheP",
-   "nombre": "Arnes con bala vibradora penetrix",
+   "id": "iriOXUfzvFC6LbtPqsO3",
+   "nombre": "Crema para erección firme STA ERECT con feromonas 10 g",
    "set": {
-    "name": "Arnés con bala vibradora Penetrix"
+    "desc": "Crema STA ERECT con feromonas, desensibilizante para el glande. Disminuye la sensibilidad para que el encuentro dure más.\n\n- Presentación de 10 g\n- Benzocaína al 7.5%\n- Ingredientes: benzocaína 7.5%, propanediol, agua, diazolidinil urea, metilparabeno, propilparabeno\n\nModo de uso: con el pene erecto aplica 2 o 3 gotas sobre el glande y frota suavemente de 2 a 5 minutos.\n\nContiene benzocaína, un anestésico local: no lo uses si eres alérgico a ella. Retira el exceso antes de la penetración para no adormecer a tu pareja, y usa poca cantidad: si adormece de más puede costar llegar al orgasmo. Guárdala en un lugar fresco y seco, lejos del sol. Uso externo. Mantener fuera del alcance de los niños."
    }
   },
   {
-   "id": "JCm7TmkK9gyg6WljHtit",
-   "nombre": "Arnes con dildo doble Fiercely",
+   "id": "7qMzOUZRnelik24PCfbq",
+   "nombre": "Crema para erección firme STA ERECT con feromonas 56 g",
    "set": {
-    "name": "Arnés con dildo doble Fiercely"
+    "desc": "Crema STA ERECT con feromonas, desensibilizante para el glande. Disminuye la sensibilidad para que el encuentro dure más.\n\n- Presentación de 56 g\n- Benzocaína al 7.5%\n- Ingredientes: benzocaína 7.5%, propanediol, agua, diazolidinil urea, metilparabeno, propilparabeno\n\nModo de uso: con el pene erecto aplica 2 o 3 gotas sobre el glande y frota suavemente de 2 a 5 minutos.\n\nContiene benzocaína, un anestésico local: no lo uses si eres alérgico a ella. Retira el exceso antes de la penetración para no adormecer a tu pareja, y usa poca cantidad: si adormece de más puede costar llegar al orgasmo. Guárdala en un lugar fresco y seco, lejos del sol. Uso externo. Mantener fuera del alcance de los niños."
    }
   },
   {
-   "id": "HtJbXiNQIyjgtW1OnKvd",
-   "nombre": "Arnes para Dildo",
+   "id": "4wuWdB5OXUHrAo1VPU1y",
+   "nombre": "Crema para prolongar erección PROLONGING con gingseng 10g",
    "set": {
-    "name": "Arnés para dildo"
+    "desc": "Crema PROLONGING con ginseng, desensibilizante para el glande. Disminuye la sensibilidad para que el encuentro dure más.\n\n- Presentación de 10 g\n- Con ginseng\n- Ingredientes: benzocaína 7.5%, propanediol, agua, diazolidinil urea, metilparabeno, propilparabeno\n\nModo de uso: con el pene erecto aplica 2 o 3 gotas sobre el glande y frota suavemente de 2 a 5 minutos.\n\nContiene benzocaína, un anestésico local: no lo uses si eres alérgico a ella. Retira el exceso antes de la penetración para no adormecer a tu pareja, y usa poca cantidad: si adormece de más puede costar llegar al orgasmo. Guárdala en un lugar fresco y seco. Uso externo. Mantener fuera del alcance de los niños."
    }
   },
   {
-   "id": "GCoqA46z6rIe798HElwg",
-   "nombre": "Bálsamo con sensación de hormigueo para pezones  ·",
+   "id": "j4IWwtW3POvOHooeay38",
+   "nombre": "Crema para prolongar erección PROLONGING con gingseng 56g",
    "set": {
-    "name": "Bálsamo con sensación de hormigueo para pezones"
+    "desc": "Crema PROLONGING con ginseng, desensibilizante para el glande. Disminuye la sensibilidad para que el encuentro dure más.\n\n- Presentación de 56 g\n- Con ginseng\n- Ingredientes: benzocaína 7.5%, propanediol, agua, diazolidinil urea, metilparabeno, propilparabeno\n\nModo de uso: con el pene erecto aplica 2 o 3 gotas sobre el glande y frota suavemente de 2 a 5 minutos.\n\nContiene benzocaína, un anestésico local: no lo uses si eres alérgico a ella. Retira el exceso antes de la penetración para no adormecer a tu pareja, y usa poca cantidad: si adormece de más puede costar llegar al orgasmo. Guárdala en un lugar fresco y seco. Uso externo. Mantener fuera del alcance de los niños."
    }
   },
   {
-   "id": "JP42jrvzjPcHCdWa6UTr",
-   "nombre": "Boxer Arjen Kroos blancos",
+   "id": "pTJFK5kMoO6hPr5C9DzI",
+   "nombre": "Crema sensibilizante para clítoris Libido 10ML",
    "set": {
-    "name": "Bóxer Arjen Kroos blanco"
+    "desc": "Crema sensibilizante para clítoris Libido. Al aplicarla da una sensación cálida y de hormigueo que hace más intensas las caricias.\n\n- Presentación de 10 ml (0.5 oz), discreta para llevar\n- Hecha en Estados Unidos\n\nModo de uso: aplica una cantidad del tamaño de un chícharo sobre o cerca del clítoris. Puedes volver a aplicar si lo deseas.\n\nPrueba primero en una zona pequeña de la piel y suspende su uso si notas irritación. Uso externo."
    }
   },
   {
-   "id": "ZgYWg4FcG2wG6kcCtfa2",
-   "nombre": "Boxer brief Calvin Klein negro talla M",
+   "id": "56EBjLeT9bMudg6KXbfA",
+   "nombre": "Crema estrechadora de vagina REVERSE 10g",
    "set": {
-    "name": "Bóxer brief Calvin Klein negro talla M"
+    "desc": "Gel REVERSE de uso vaginal que da una sensación de presión y calor durante la penetración, para ambos.\n\n- Presentación de 10 g\n- No es lubricante\n\nModo de uso: pon una pequeña cantidad en la yema del dedo, introdúcela en el canal vaginal y espera de 5 a 7 minutos.\n\nLa sensación es temporal y no cambia el cuerpo. Prueba primero en una zona pequeña de la piel y suspende su uso si notas irritación."
    }
   },
   {
-   "id": "jSxoK8vTOLyjCOGuMD5Q",
-   "nombre": "Boxer corto Valentino negro con grecas doradas zuppo",
+   "id": "TfPb8weda0XM3CbuDGyh",
+   "nombre": "Gel estrechador vaginal Tight Cherry 10ML",
    "set": {
-    "name": "Bóxer corto Valentino negro con grecas doradas Zuppo"
+    "desc": "Gel Tight Cherry de uso vaginal que da una sensación de mayor presión durante la penetración.\n\n- Presentación de 10 ml\n- A base de agua, no es pegajoso\n- Compatible con condones de látex y juguetes\n\nModo de uso: aplica una pequeña cantidad dentro de la vagina 15 minutos antes de la penetración.\n\nLa sensación es temporal y no cambia el cuerpo. Prueba primero en una zona pequeña de la piel y suspende su uso si notas irritación."
    }
   },
   {
-   "id": "Bm9LZtBlogdDqDyTahZQ",
-   "nombre": "Boxer Zuppo leather fetish",
+   "id": "d7t8X41tlRpk7lnF86J7",
+   "nombre": "Lubricante Estimulante y Estrechador Vaginal Eternal Virgin Tout Temps 10 ml",
    "set": {
-    "name": "Bóxer Zuppo leather fetish"
+    "desc": "Lubricante Eternal Virgin de Tout Temps, estimulante de uso vaginal. Da una sensación momentánea de inflamación que sensibiliza la zona y la hace sentir más estrecha.\n\n- Presentación de 10 ml\n- Compatible con condones y juguetes\n\nModo de uso: aplica en la vulva y la entrada del canal vaginal.\n\nLa sensación es temporal y no cambia el cuerpo. Prueba primero en una zona pequeña de la piel y suspende su uso si notas irritación."
    }
   },
   {
-   "id": "KSutRT0mbVBqBZGN8tA7",
-   "nombre": "Condones sin latex",
+   "id": "Cv8iajAebYTAlkw4fRuq",
+   "nombre": "Lubricante Estimulante y Estrechador Vaginal Eternal Virgin Tout Temps 30ML",
    "set": {
-    "name": "Condones sin látex"
+    "desc": "Lubricante Eternal Virgin de Tout Temps, estimulante de uso vaginal. Da una sensación momentánea de inflamación que sensibiliza la zona y la hace sentir más estrecha.\n\n- Presentación de 30 ml\n- Compatible con condones y juguetes\n\nModo de uso: aplica en la vulva y la entrada del canal vaginal.\n\nLa sensación es temporal y no cambia el cuerpo. Prueba primero en una zona pequeña de la piel y suspende su uso si notas irritación."
    }
   },
   {
-   "id": "noGOQkixbYtuL1dJXDxF",
-   "nombre": "Estimulador de clitoris pingüino rosa",
+   "id": "eNAAERMSZvlz3kmKdBIf",
+   "nombre": "Gel Multiorgasmico Femenino Comestible SXO 18ML",
    "set": {
-    "name": "Estimulador de clítoris pingüino rosa"
+    "desc": "Gel sensibilizador femenino SXO, comestible con sabor a fresa. Una gota en el clítoris y los labios da una sensación que hace más intensas las caricias.\n\n- Presentación de 18 ml\n- Comestible, sabor fresa\n\nModo de uso: aplica una gota sobre el clítoris y los labios y da un masaje suave.\n\nPrueba primero en una zona pequeña de la piel y suspende su uso si notas irritación."
    }
   },
   {
-   "id": "BVOajrx59nUMilA5xiDb",
-   "nombre": "Estimulador de Clitoris Satisfyer Sweet Treat",
+   "id": "WhrPTW1BM6COU5JQooOK",
+   "nombre": "Gel Multiorgasmico Femenino Comestible SXO 30ML",
    "set": {
-    "name": "Estimulador de clítoris Satisfyer Sweet Treat"
+    "desc": "Gel sensibilizador femenino SXO, comestible con sabor a fresa. Una gota en el clítoris y los labios da una sensación que hace más intensas las caricias.\n\n- Presentación de 30 ml\n- Comestible, sabor fresa\n\nModo de uso: aplica una gota sobre el clítoris y los labios y da un masaje suave.\n\nPrueba primero en una zona pequeña de la piel y suspende su uso si notas irritación."
    }
   },
   {
-   "id": "gSWYbm85XYTL4pwV9OMZ",
-   "nombre": "Kit masturbador con calefaccion y anillo vibrador",
+   "id": "ST86tlMUb9PkCaaGOyHD",
+   "nombre": "Lubricante con efecto Retardador SXO 18ML",
    "set": {
-    "name": "Kit masturbador con calefacción y anillo vibrador"
+    "desc": "Lubricante retardante SXO, comestible con sabor a manzana. Disminuye un poco la sensibilidad para que el encuentro dure más.\n\n- Presentación de 18 ml\n- A base de agua, no grasoso\n- Compatible con condones de látex\n\nPrueba primero en una zona pequeña de la piel y suspende su uso si notas irritación."
    }
   },
   {
-   "id": "05pNS4CMck36Wm5imZq6",
-   "nombre": "Lenceria colegiala talla grande",
+   "id": "xbvkPxjeSMR024gWwQMJ",
+   "nombre": "Retardador SXO 3 ml",
    "set": {
-    "name": "Lencería colegiala talla grande"
+    "desc": "Gel retardante SXO a base de agua, comestible con sabor a manzana. Disminuye un poco la sensibilidad para que el encuentro dure más.\n\n- Presentación de 3 ml\n- Ligero, suave y no grasoso\n- Compatible con condones de látex\n\nPrueba primero en una zona pequeña de la piel y suspende su uso si notas irritación."
    }
   },
   {
-   "id": "qhkdlJSqoBSDGO1Cc0LY",
-   "nombre": "Lenceria femenina Comestible SXO sabor Fresa",
+   "id": "c12vAQmICYMRLI2itCbt",
+   "nombre": "Gel retardador base agua comestible 30 ml",
    "set": {
-    "name": "Lencería comestible SXO sabor fresa"
+    "desc": "Gel retardante SXO a base de agua, comestible con sabor a manzana. Disminuye un poco la sensibilidad para que el encuentro dure más.\n\n- Presentación de 30 ml\n- Ligero, suave y no grasoso\n- Compatible con condones de látex\n\nPrueba primero en una zona pequeña de la piel y suspende su uso si notas irritación."
    }
   },
   {
-   "id": "6vxX6I7aRjgeC12DZbhS",
-   "nombre": "Lubricante Desensibilizante Max Anal Lions Power  20ML",
+   "id": "4FIuteoLyuI3t6HFVZpr",
+   "nombre": "Lubricante de uso rudo Xtreme ID 12ML",
    "set": {
-    "name": "Lubricante desensibilizante Max Anal Lions Power 20 ml"
+    "desc": "Lubricante ID Xtreme de larga duración, pensado para sesiones intensas: reduce la fricción y se reactiva con unas gotas de agua o saliva.\n\n- Presentación de 12 ml\n- Compatible con condones y seguro para juguetes\n- No mancha\n\nSuspende su uso si notas irritación."
    }
   },
   {
-   "id": "pEkeKMDZoUApbRn5UKEA",
-   "nombre": "Microfono morado",
+   "id": "094TUbs3rNXoX5J3Guin",
+   "nombre": "Lubricante Multiorgasmico Unisex Tout Temps 30 ml",
    "set": {
-    "name": "Vibrador micrófono morado"
+    "desc": "Lubricante sensibilizante Tout Temps a base de agua, para el clítoris o el glande. Se desliza fácilmente y hace más intensas las sensaciones; sirve para usarlo solo o en pareja.\n\n- Presentación de 30 ml\n- Base agua\n\nModo de uso: aplica en el clítoris o el glande.\n\nPrueba primero en una zona pequeña de la piel y suspende su uso si notas irritación. Protégelo de la luz del sol y guárdalo en un lugar fresco y seco. Mantener fuera del alcance de los niños."
    }
   },
   {
-   "id": "d426LHvHEIA4WDW81n0N",
-   "nombre": "Puerco estimulador de clitoris recargable",
+   "id": "sD8VLBNy3n54RhZ4sOF9",
+   "nombre": "Mini Kit Pareja SXO",
    "set": {
-    "name": "Puerco estimulador de clítoris recargable"
+    "desc": "Mini kit SXO con dos cápsulas de venta como suplemento estimulante: una para hombre y una para mujer.\n\n- 1 cápsula para hombre\n- 1 cápsula para mujer\n\nModo de uso: según el fabricante, 1 cápsula media hora antes de la actividad sexual.\n\nEste producto no es un medicamento y sus efectos varían de una persona a otra. No excedas la dosis indicada. Consulta a tu médico antes de tomarlo, sobre todo si tienes presión alta, problemas del corazón o tomas algún medicamento."
    }
   },
   {
-   "id": "3T6HkUCospwPsSRKUc75",
-   "nombre": "Succionador de clitoris y pezones recargable",
+   "id": "TfAYq82XC64MXisZv1Ms",
+   "nombre": "Retardador en spray Rabbit 4.5 ml",
    "set": {
-    "name": "Succionador de clítoris y pezones recargable"
+    "desc": "Spray retardante Rabbit para el pene, con extractos de plantas. Disminuye la sensibilidad para que el encuentro dure más.\n\n- Presentación de 4.5 ml\n- Sin olor fuerte\n\nModo de uso: limpia y seca la zona, rocía con moderación, masajea y espera de 5 a 10 minutos.\n\nPrueba primero en una zona pequeña de la piel y suspende su uso si notas irritación. Usa poca cantidad: si adormece de más puede costar llegar al orgasmo."
    }
   },
   {
-   "id": "bm6v2UkVANczBKXVj8Fy",
-   "nombre": "Succionador de clitoris y pezones Seahorse",
+   "id": "YvGDXjIyW2GVNRA5tco4",
+   "nombre": "Feromona con aroma para hombre 60 ml",
    "set": {
-    "name": "Succionador de clítoris y pezones Seahorse"
+    "desc": "Fragancia con feromonas Sexto Sentido para hombre, inspirada en aromas clásicos: hierbas frescas, cítricos y un toque amaderado.\n\n- Presentación de 60 ml\n\nEs una fragancia: cómo la perciba cada persona puede variar."
    }
   },
   {
-   "id": "qZewwPIsrkhHiiHta1Ku",
-   "nombre": "Vibrador estimulador clitoris y pene 17 cm",
+   "id": "pfiAnUEhZuAFwrJ2hpI7",
+   "nombre": "Gel lubricante natural con ácido hialurónico y vitamina E Tout Temps 30ML",
    "set": {
-    "name": "Vibrador estimulador de clítoris y pene 17 cm"
+    "desc": "Lubricante Tout Temps a base de agua con ácido hialurónico y vitamina E, que deja la piel humectada y hace que el roce sea más suave.\n\n- Presentación de 30 ml\n- Sin fragancias ni colorantes\n- Compatible con condones de látex y poliisopreno\n- Apto para sexo vaginal, anal y oral\n\nSi tienes molestias frecuentes durante el sexo, consulta a tu médico. Suspende su uso si notas irritación."
    }
   },
   {
-   "id": "sD3vYIpkwPIkeasXIkne",
-   "nombre": "Vibrador y succionador de clitoris Satisfyer Cutie Heart",
+   "id": "Z58oYzUSaN2UkJSV7Tqz",
+   "nombre": "Intimate Lubricant 18 ml RubaXX",
    "set": {
-    "name": "Vibrador y succionador de clítoris Satisfyer Cutie Heart"
+    "desc": "Lubricante RubaXX con efecto adormecedor y CBD, para el pene. Disminuye la sensibilidad para que el encuentro dure más.\n\n- Presentación de 18 ml\n- Uso externo\n\nModo de uso: aplica una pequeña cantidad sobre el pene y masajea hasta que se absorba.\n\nHaz una prueba en la parte interna del brazo antes de usarlo y suspende su uso si notas irritación."
+   }
+  },
+  {
+   "id": "ew9DYvaY242aP7b50cUg",
+   "nombre": "Spray retardante Intemporel Tout Temps 30ML",
+   "set": {
+    "desc": "Spray retardante Intemporel de Tout Temps. Disminuye la sensibilidad del glande para que el encuentro dure más.\n\n- Presentación de 30 ml\n\nModo de uso: aplica de 5 a 20 minutos antes, directo sobre el glande y el surco coronal.\n\nPrueba primero en una zona pequeña de la piel y suspende su uso si notas irritación. Usa poca cantidad: si adormece de más puede costar llegar al orgasmo."
+   }
+  },
+  {
+   "id": "g3ACtLSPVUILF5jdLawr",
+   "nombre": "Crema estimulante para labios vaginales Euphoric XXX 10ML",
+   "set": {
+    "desc": "Crema estimulante Euphoric XXX para el clítoris y los labios vaginales, que da una sensación que hace más intensas las caricias.\n\n- Presentación de 10 ml\n- Sin olor\n- Compatible con condones de látex\n- No grasosa y no mancha\n\nModo de uso: aplica 5 minutos antes de la penetración sobre el clítoris y los labios, con un masaje suave.\n\nPrueba primero en una zona pequeña de la piel y suspende su uso si notas irritación."
+   }
+  },
+  {
+   "id": "AjKscpIdCobFKLeA8DSZ",
+   "nombre": "Plug vibrador anal con anillo para testiculos",
+   "set": {
+    "desc": "Plug anal vibrador con anillo para testículos, para disfrutar estimulación anal y del anillo al mismo tiempo.\n\n- 3 cm de ancho\n- 9 cm insertables\n- Funciona con baterías AA (no incluidas)\n\nUsa lubricante a base de agua. No uses el anillo más de 20 minutos seguidos y retíralo si sientes dolor o adormecimiento."
+   }
+  },
+  {
+   "id": "W5GkRciLpIX02XHBt9wC",
+   "nombre": "Desensibilizante anal en spray 4.5 ml Lions power",
+   "set": {
+    "desc": "Desensibilizante anal Lions Power en spray, con lidocaína, que adormece ligeramente la zona.\n\n- Presentación de 4.5 ml\n- Base agua\n- No comestible\n\nÚsalo con moderación y ve despacio: el dolor es una señal de que algo no está bien, y si la zona está muy adormecida podrías lastimarte sin darte cuenta. Usa siempre lubricante. Suspende su uso si notas irritación."
+   }
+  },
+  {
+   "id": "PiNfdTmbQz0vBWD8unux",
+   "nombre": "Gel lubricante desensibilizador anal Taboo 10ML",
+   "set": {
+    "desc": "Gel lubricante desensibilizante anal Taboo, que relaja y adormece ligeramente la zona.\n\n- Presentación de 10 ml\n- Libre de parabenos y glicerina\n\nModo de uso: aplica en el ano 5 minutos antes.\n\nÚsalo con moderación y ve despacio: el dolor es una señal de que algo no está bien, y si la zona está muy adormecida podrías lastimarte sin darte cuenta. Suspende su uso si notas irritación."
+   }
+  },
+  {
+   "id": "VGx9bhNXMVW0JTHEjScG",
+   "nombre": "Gel Sensibilizador de Clítoris HotSex 30ML",
+   "set": {
+    "desc": "Gel sensibilizador de clítoris HotSex con aplicador, que da una sensación que hace más intensas las caricias.\n\n- Presentación de 30 ml\n- Aplicador incluido\n\nModo de uso: pon el gel en dos dedos y da un masaje ligero sobre el clítoris; la sensación aparece en un par de minutos.\n\nPrueba primero en una zona pequeña de la piel y suspende su uso si notas irritación."
    }
   }
  ]
