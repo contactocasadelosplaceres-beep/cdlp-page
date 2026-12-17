@@ -1,8 +1,32 @@
 {
- "_nota": "Revisión",
- "revisar": true,
+ "_nota": "Foto HotSex a archivo y descripciones",
  "borrarProductos": [],
  "borrarProveedores": [],
  "costos": [],
- "productos": []
+ "productos": [
+  {
+   "id": "wmbepKv7EcMhGgr9bUuz",
+   "nombre": "Crema engrosador HotSex 30ML",
+   "set": {
+    "images": [
+     "img/p/wmbepKv7EcMhGgr9bUuz-0-06d38cace5.webp"
+    ]
+   }
+  },
+  {
+   "id": "1fGaPkd30jsTyr5b5QdB",
+   "nombre": "Slip negro cartoon wear",
+   "set": {
+    "desc": "Slip negro Cartoon Wear para hombre, de corte bajo con cordón naranja al frente para ajustarlo a tu medida.\n\n- Color negro con cordón naranja"
+   }
+  },
+  {
+   "id": "ank5zK6HNeDTAY2Ohvv8",
+   "nombre": "Tanga de encaja para hombre Yutata Talla Grande",
+   "set": {
+    "name": "Tanga de encaje para hombre Yutata Talla Grande",
+    "desc": "Tanga de encaje para hombre Yutata color vino, ligera y transparente, con bolsa frontal y parte trasera mínima.\n\n- Color vino\n- Talla L"
+   }
+  }
+ ]
 }
