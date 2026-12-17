@@ -2,26 +2,24 @@
   "_nota": "Altas de productos con existencias iniciales (oculto: true = se crean ocultos). Cada uno se crea una sola vez.",
   "productos": [
     {
-      "id": "8zSWvtHOcOZ3k5FrRifg",
-      "sku": "ROP-DISF-QVAA",
-      "name": "Disfraz de conejita negro talla XL",
-      "price": 599,
-      "cost": 288,
+      "id": "YyVUDgRUfgkY2Exmp524",
+      "sku": "ANI-ANIL-LQGY",
+      "name": "Anillo levanta bulto ajustable de piel sintética",
+      "price": 149,
+      "cost": 74,
       "proveedor": "",
-      "existencias": 1,
+      "existencias": 0,
       "oculto": true,
-      "cat": "Lencería",
+      "cat": "Anillos y fundas",
       "categories": [
-        "Lencería"
+        "Anillos y fundas"
       ],
       "needs": [
-        "para-ella",
-        "para-pareja"
+        "para-el"
       ],
-      "desc": "Disfraz completo de conejita en negro con acabado brillante tipo charol, perfecto para un juego de rol, una noche especial o una fiesta temática. El body tiene escote en V, tirantes transparentes y cordón con ojillos en la parte de atrás, y se completa con todos los accesorios para un look de impacto.\n\nIncluye:\n- Body de una pieza con cierre de broches\n- Diadema con orejas de conejo\n- Cuello blanco con moño negro\n- 2 puños blancos\n- Medias de red negras de cintura alta\n- Cola de conejo con pompón de peluche\n- Correa para el hombro\n\nTalla XL: busto de 100 a 120 cm, cintura de 85 a 95 cm, peso recomendado de 60 a 67.5 kg. Las medidas pueden variar de 2 a 3 cm.\n\nCuidado: lavar a mano solo con agua fría y colgar para secar.",
+      "desc": "Anillo tipo strap de piel sintética negra que se coloca en la base del pene y los testículos para levantar y realzar el bulto, ideal debajo de tu ropa interior o para un look más atrevido en sus juegos. Se ajusta con broches metálicos, así que es fácil de poner y quitar.\n\n- Piel sintética negra con broches metálicos\n- 3 broches para ajustar la medida\n- 21 cm de largo\n- Fácil de poner y quitar\n\nAjústalo de forma que te quede cómodo, sin apretar de más. No lo uses por más de 30 minutos seguidos y retíralo si sientes dolor, adormecimiento o cambio de color.",
       "images": [
-        "img/p/8zSWvtHOcOZ3k5FrRifg-0-05929bf8ca.webp",
-        "img/p/8zSWvtHOcOZ3k5FrRifg-1-a1187d7220.webp"
+        "img/p/YyVUDgRUfgkY2Exmp524-0-f691d5c985.webp"
       ]
     }
   ]
