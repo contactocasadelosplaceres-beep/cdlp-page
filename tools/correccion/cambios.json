@@ -1,7 +1,9 @@
 {
- "_nota": "Revisi\u00f3n general de productos (solo lectura)",
- "revisar": true,
- "auditar": [],
+ "_nota": "Auditar jaula",
+ "auditar": [
+  "kVsW8iqn7r7y1NON1efp",
+  "CTt8CnkgujIu0SncgVpN"
+ ],
  "borrarProductos": [],
  "borrarProveedores": [],
  "costos": [],
