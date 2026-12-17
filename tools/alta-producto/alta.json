@@ -2,26 +2,26 @@
   "_nota": "Altas de productos con existencias iniciales (oculto: true = se crean ocultos). Cada uno se crea una sola vez.",
   "productos": [
     {
-      "id": "VLPimubrvP2XnVuxhBvc",
-      "sku": "MAS-FERO-7DH9",
-      "name": "Feromonas concentradas sin aroma Sexto Sentido unisex 10 ml",
-      "price": 199,
-      "cost": 65,
-      "proveedor": "ST",
-      "existencias": 0,
+      "id": "8zSWvtHOcOZ3k5FrRifg",
+      "sku": "ROP-DISF-QVAA",
+      "name": "Disfraz de conejita negro talla XL",
+      "price": 599,
+      "cost": 288,
+      "proveedor": "",
+      "existencias": 1,
       "oculto": true,
-      "cat": "Masaje y seducción",
+      "cat": "Lencería",
       "categories": [
-        "Masaje y seducción"
+        "Lencería"
       ],
       "needs": [
-        "compartir-pareja",
-        "para-el",
-        "para-ella"
+        "para-ella",
+        "para-pareja"
       ],
-      "desc": "Feromonas concentradas Sexto Sentido en práctico roll-on de bolsillo. No tienen olor, así que puedes combinarlas con tu perfume o loción favorita sin alterar su aroma, y realzan el aroma natural de tu cuerpo para que te sientas más seguro y seductor.\n\n- Feromonas concentradas sin aroma, en base alcohol\n- Unisex, para hombres y mujeres\n- Combinables con cualquier fragancia\n- Roll-on de 10 ml, fácil de llevar contigo\n\nModo de uso: aplica en los puntos de pulso como cuello, muñecas y detrás de las orejas. Puedes usarlas solas o antes de tu perfume.\n\nUso externo. Evita el contacto con los ojos y no lo apliques sobre piel irritada.",
+      "desc": "Disfraz completo de conejita en negro con acabado brillante tipo charol, perfecto para un juego de rol, una noche especial o una fiesta temática. El body tiene escote en V, tirantes transparentes y cordón con ojillos en la parte de atrás, y se completa con todos los accesorios para un look de impacto.\n\nIncluye:\n- Body de una pieza con cierre de broches\n- Diadema con orejas de conejo\n- Cuello blanco con moño negro\n- 2 puños blancos\n- Medias de red negras de cintura alta\n- Cola de conejo con pompón de peluche\n- Correa para el hombro\n\nTalla XL: busto de 100 a 120 cm, cintura de 85 a 95 cm, peso recomendado de 60 a 67.5 kg. Las medidas pueden variar de 2 a 3 cm.\n\nCuidado: lavar a mano solo con agua fría y colgar para secar.",
       "images": [
-        "img/p/VLPimubrvP2XnVuxhBvc-0-0621c4c67e.webp"
+        "img/p/8zSWvtHOcOZ3k5FrRifg-0-05929bf8ca.webp",
+        "img/p/8zSWvtHOcOZ3k5FrRifg-1-a1187d7220.webp"
       ]
     }
   ]
