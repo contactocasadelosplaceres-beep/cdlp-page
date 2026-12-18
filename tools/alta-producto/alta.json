@@ -2,24 +2,26 @@
   "_nota": "Altas de productos con existencias iniciales (oculto: true = se crean ocultos). Cada uno se crea una sola vez.",
   "productos": [
     {
-      "id": "YyVUDgRUfgkY2Exmp524",
-      "sku": "ANI-ANIL-LQGY",
-      "name": "Anillo levanta bulto ajustable de piel sintética",
-      "price": 149,
-      "cost": 74,
+      "id": "hm2UEssbu5Kivjka9zAe",
+      "sku": "JUG-MUNE-E378",
+      "name": "Muñeca inflable 155 cm",
+      "price": 449,
+      "cost": 269,
       "proveedor": "",
       "existencias": 0,
       "oculto": true,
-      "cat": "Anillos y fundas",
+      "cat": "Juegos y despedidas",
       "categories": [
-        "Anillos y fundas"
+        "Juegos y despedidas",
+        "Masturbadores"
       ],
       "needs": [
         "para-el"
       ],
-      "desc": "Anillo tipo strap de piel sintética negra que se coloca en la base del pene y los testículos para levantar y realzar el bulto, ideal debajo de tu ropa interior o para un look más atrevido en sus juegos. Se ajusta con broches metálicos, así que es fácil de poner y quitar.\n\n- Piel sintética negra con broches metálicos\n- 3 broches para ajustar la medida\n- 21 cm de largo\n- Fácil de poner y quitar\n\nAjústalo de forma que te quede cómodo, sin apretar de más. No lo uses por más de 30 minutos seguidos y retíralo si sientes dolor, adormecimiento o cambio de color.",
+      "desc": "Muñeca inflable de figura adulta, de 155 cm de altura. Es el clásico regalo de broma para despedidas de soltero o soltera y fiestas, y también tiene entradas para uso íntimo.\n\n- 155 cm de altura inflada\n- Material: PVC\n- Ligera y fácil de guardar desinflada\n\nLa foto con vestido es ilustrativa. Ínflala con bomba de aire o con la boca, sin pasarte de presión, y mantenla lejos de objetos punzantes y fuentes de calor. Úsala con lubricante a base de agua y lávala con agua tibia y jabón neutro después de cada uso.",
       "images": [
-        "img/p/YyVUDgRUfgkY2Exmp524-0-f691d5c985.webp"
+        "img/p/hm2UEssbu5Kivjka9zAe-0-e36d1b42f6.webp",
+        "img/p/hm2UEssbu5Kivjka9zAe-1-7962bb4bb5.webp"
       ]
     }
   ]
