@@ -2,26 +2,27 @@
   "_nota": "Altas de productos con existencias iniciales (oculto: true = se crean ocultos). Cada uno se crea una sola vez.",
   "productos": [
     {
-      "id": "hm2UEssbu5Kivjka9zAe",
-      "sku": "JUG-MUNE-E378",
-      "name": "Muñeca inflable 155 cm",
-      "price": 449,
-      "cost": 269,
+      "id": "t8mmMcExLPuHipZZSwdg",
+      "sku": "DIL-TORS-FHPD",
+      "name": "Torso masculino realista con pene de 18 cm",
+      "price": 899,
+      "cost": 495,
       "proveedor": "",
       "existencias": 0,
       "oculto": true,
-      "cat": "Juegos y despedidas",
+      "cat": "Dildos y arneses",
       "categories": [
-        "Juegos y despedidas",
+        "Dildos y arneses",
         "Masturbadores"
       ],
       "needs": [
+        "para-ella",
         "para-el"
       ],
-      "desc": "Muñeca inflable de figura adulta, de 155 cm de altura. Es el clásico regalo de broma para despedidas de soltero o soltera y fiestas, y también tiene entradas para uso íntimo.\n\n- 155 cm de altura inflada\n- Material: PVC\n- Ligera y fácil de guardar desinflada\n\nLa foto con vestido es ilustrativa. Ínflala con bomba de aire o con la boca, sin pasarte de presión, y mantenla lejos de objetos punzantes y fuentes de calor. Úsala con lubricante a base de agua y lávala con agua tibia y jabón neutro después de cada uso.",
+      "desc": "Torso masculino realista con pene de 18 cm y entrada anal. Su base pesada lo mantiene firme sobre la cama o el piso, y el pene gira 360° para acomodarlo en distintas posiciones. Sirve para montarlo o como masturbador por la entrada anal.\n\n- Pene de 18 cm de largo y 4 cm de diámetro\n- Gira 360°\n- Entrada anal\n- Base de 20 x 17 cm y 9 cm de alto\n- Peso: 1.6 kg\n\nÚsalo con lubricante a base de agua. Lávalo antes y después de cada uso con agua tibia y jabón neutro, déjalo secar bien y guárdalo lejos del polvo y de otros juguetes.",
       "images": [
-        "img/p/hm2UEssbu5Kivjka9zAe-0-e36d1b42f6.webp",
-        "img/p/hm2UEssbu5Kivjka9zAe-1-7962bb4bb5.webp"
+        "img/p/t8mmMcExLPuHipZZSwdg-0-541fb11adf.webp",
+        "img/p/t8mmMcExLPuHipZZSwdg-1-c763bef87c.webp"
       ]
     }
   ]
