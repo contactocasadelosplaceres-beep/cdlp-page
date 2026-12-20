@@ -5763,12 +5763,13 @@ function composeAddress(d, zone){
 }
 
 /* Entregas por día (dic 2026): rutas a otros pueblos con día fijo (Configuración → Datos operativos).
-   De inicio: Gómez Farías y Zapotiltic, los lunes, envío $50. La clienta elige ruta, día y horario;
+   De inicio: Gómez Farías y Zapotiltic los lunes, Sayula los sábados; envío $50. La clienta elige ruta, día y horario;
    el pedido lleva delivery:{zone, zoneName, date, slot, cost}. Zona en el borrador: 'local',
    'foraneo' o 'r:<id de la ruta>'. */
 const DEFAULT_DELIVERY_ROUTES = [
   {id:'gomez-farias', name:'Gómez Farías', days:[1], cost:50, slots:['11:00 a 14:00','14:00 a 17:00','17:00 a 20:00'], active:true},
   {id:'zapotiltic', name:'Zapotiltic', days:[1], cost:50, slots:['11:00 a 14:00','14:00 a 17:00','17:00 a 20:00'], active:true},
+  {id:'sayula', name:'Sayula', days:[6], cost:50, slots:['11:00 a 14:00','14:00 a 17:00','17:00 a 20:00'], active:true},
 ];
 const DLV_DOW = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const DLV_DOW_SHORT = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
@@ -5856,7 +5857,7 @@ function renderCheckoutDrawer(){
       <div class="form-field"><label for="ck-phone">WhatsApp / Teléfono</label><input id="ck-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="33 1234 5678" value="${escHtml(p.phone||'')}" oninput="ckFieldInput('phone')" ${ckErr('phone')?'aria-invalid="true" aria-describedby="ck-phone-err"':''}>${ckErrHtml('phone')}</div>
       <div class="form-field"><label for="ck-street">Calle y número</label><input id="ck-street" type="text" autocomplete="address-line1" placeholder="Ej. Av. Juárez 120" value="${escHtml(p.street||'')}" oninput="ckFieldInput('street')" ${ckErr('street')?'aria-invalid="true" aria-describedby="ck-street-err"':''}>${ckErrHtml('street')}</div>
       <div class="form-field"><label for="ck-colonia">Colonia</label><input id="ck-colonia" type="text" autocomplete="address-level3" placeholder="Ej. Centro" value="${escHtml(p.colonia||'')}" oninput="ckFieldInput('colonia')" ${ckErr('colonia')?'aria-invalid="true" aria-describedby="ck-colonia-err"':''}>${ckErrHtml('colonia')}</div>
-      ${ckZone()==='foraneo' ? `<div class="form-field"><label for="ck-city">Ciudad</label><input id="ck-city" type="text" autocomplete="address-level2" placeholder="Ej. Sayula, Jal." value="${escHtml(p.city||'')}" oninput="ckFieldInput('city')" ${ckErr('city')?'aria-invalid="true" aria-describedby="ck-city-err"':''}>${ckErrHtml('city')}</div>` : ''}
+      ${ckZone()==='foraneo' ? `<div class="form-field"><label for="ck-city">Ciudad</label><input id="ck-city" type="text" autocomplete="address-level2" placeholder="Ej. Tamazula, Jal." value="${escHtml(p.city||'')}" oninput="ckFieldInput('city')" ${ckErr('city')?'aria-invalid="true" aria-describedby="ck-city-err"':''}>${ckErrHtml('city')}</div>` : ''}
       <div class="form-field" style="margin-bottom:0;"><label for="ck-notes">Referencias y notas <small>(opcional)</small></label><textarea id="ck-notes" placeholder="Entre qué calles, color de la casa${ckRoute()?'':', horario preferido'}…" oninput="ckFieldInput('notes')">${escHtml(p.notes||'')}</textarea></div>
       </div>
       ${renderCkDeliveryPicker()}

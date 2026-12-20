@@ -10503,7 +10503,7 @@ function orderDefaultStatus(){ try{ return window.matchMedia('(max-width:760px)'
 function orderStatusMatches(o, f){ return f==='Todos' || (f==='Por atender' ? ORDER_OPEN_STATUSES.includes(o.status) : o.status===f); }
 const ORDER_NEXT_STATUS = {"Nuevo":"Preparando","Preparando":"En camino","En camino":"Entregado"};
 /* ============== ENTREGAS PROGRAMADAS (dic 2026) ==============
-   Rutas con día fijo (de inicio: Gómez Farías y Zapotiltic, los lunes, envío $50). La clienta
+   Rutas con día fijo (de inicio: Gómez Farías y Zapotiltic los lunes, Sayula los sábados; envío $50). La clienta
    elige en la tienda la ruta, el día y el horario; el pedido llega con
    delivery:{zone, zoneName, date:'AAAA-MM-DD', slot, cost}. Aquí se ven por día, agrupados por
    pueblo y horario, con lo que hay que cobrar y la hoja de ruta para el repartidor.
@@ -10512,6 +10512,7 @@ const ORDER_NEXT_STATUS = {"Nuevo":"Preparando","Preparando":"En camino","En cam
 const DEFAULT_DELIVERY_ROUTES = [
   {id:'gomez-farias', name:'Gómez Farías', days:[1], cost:50, slots:['11:00 a 14:00','14:00 a 17:00','17:00 a 20:00'], active:true},
   {id:'zapotiltic', name:'Zapotiltic', days:[1], cost:50, slots:['11:00 a 14:00','14:00 a 17:00','17:00 a 20:00'], active:true},
+  {id:'sayula', name:'Sayula', days:[6], cost:50, slots:['11:00 a 14:00','14:00 a 17:00','17:00 a 20:00'], active:true},
 ];
 const DLV_DOW = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const DLV_DOW_SHORT = ['dom','lun','mar','mié','jue','vie','sáb'];
