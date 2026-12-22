@@ -3425,8 +3425,8 @@ function gsLS(k, d){ try{ const v = JSON.parse(localStorage.getItem(k)||'null');
 function gsLSset(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 
 // ---- Enlaces de producto ----
-// Las páginas /p/<nombre>/ (las genera la publicación del catálogo) se ven en WhatsApp con el nombre
-// y el precio del producto; con ?w=1 mandan a la clienta directo al producto en la tienda.
+// Las páginas /p/<nombre>/ (las genera la publicación del catálogo) se ven en WhatsApp con la foto,
+// el nombre y el precio del producto; con ?w=<id> mandan a la clienta directo al producto en la tienda.
 // p/enlaces.json dice qué página le tocó a cada producto. Si todavía no tiene (producto recién
 // creado y sin publicar), se usa el enlace normal de la tienda.
 let _gsLinks = null, _gsLinksLoading = null;
@@ -3438,7 +3438,7 @@ function gsLoadLinks(){
 }
 function storeProductLink(p, vid){
   const base = gsStoreBase(), slug = _gsLinks && _gsLinks[p.id];
-  if(slug) return `${base}p/${slug}/?w=1${vid?'&v='+encodeURIComponent(vid):''}`;
+  if(slug) return `${base}p/${slug}/?w=${encodeURIComponent(p.id)}${vid?'&v='+encodeURIComponent(vid):''}`;
   return `${base}?producto=${encodeURIComponent(p.id)}${vid?'&variante='+encodeURIComponent(vid):''}`;
 }
 // Precio como lo ve la clienta (con promoción y precio propio de la variante).
@@ -4957,10 +4957,9 @@ async function togglePromoVariant(pid, vid){
   catch(e){ console.error(e); showToast('No se pudo actualizar'); }
 }
 function promoPickText(){
-  const base = location.href.replace(/admin(\.html)?([?#].*)?$/, '');
   const priceTxt = (list, promo)=> promo>0 && promo<list ? `${money(promo)} (antes ${money(list)})` : money(list);
   return state.products.filter(p=>p.promoCandidate).map(p=>{
-    const link = `${base}?producto=${encodeURIComponent(p.id)}`;
+    const link = productShareLink(p.id);
     const vs = (p.variants||[]).filter(v=>(p.promoVariantIds||[]).includes(v.id));
     if(vs.length) return vs.map(v=>{ const list = v.priceOverride>0 ? v.priceOverride : p.price; const promo = v.promoPriceOverride>0 ? v.promoPriceOverride : (v.priceOverride>0 ? 0 : p.promoPrice); return `• ${p.name} (${varLabelOf(v)}) — ${priceTxt(list, promo)}\n  ${link}`; }).join('\n');
     return `• ${p.name} — ${priceTxt(p.price, p.promoPrice)}\n  ${link}`;
@@ -12119,7 +12118,10 @@ function renderMermas(){
    "AVÍSAME CUANDO LLEGUE" — lado del panel
    ================================================================ */
 function waNumberMX(phone){ const d = (phone||'').replace(/\D/g,''); return d.length===10 ? '52'+d : d; }
-function productShareLink(id){ return location.href.replace(/admin(\.html)?([?#].*)?$/, '') + '?producto=' + encodeURIComponent(id); }
+// Para textos que se mandan a clientas: con vista previa del producto (foto, nombre y precio).
+function productShareLink(id){ return storeProductLink({id}); }
+// Para códigos QR impresos: el enlace corto con el id, que nunca cambia.
+function productIdLink(id){ return location.href.replace(/admin(\.html)?([?#].*)?$/, '') + '?producto=' + encodeURIComponent(id); }
 // Variante que pidió la persona: por su variantId o, en avisos viejos, por el texto "(Azul)" que quedó en el nombre.
 function restockVariantOf(r, p){
   if(!p || !(p.variants||[]).length) return null;
@@ -13155,7 +13157,7 @@ function postIsMulti(){ return postProducts().length>1; }
 function postFeatureList(){ return (postPrefs().showFeatures && !postIsMulti()) ? String(state.postFeatures||'').split('\n').map(s=>s.trim()).filter(Boolean).slice(0,4) : []; }
 function postPromo(p){ return p.promoPrice>0 && p.promoPrice<p.price; }
 function postStoreLink(){ return location.href.replace(/admin(\.html)?([?#].*)?$/, ''); }
-function postQrLink(){ const ps = postProducts(); return ps.length===1 ? productShareLink(ps[0].id) : postStoreLink(); }
+function postQrLink(){ const ps = postProducts(); return ps.length===1 ? productIdLink(ps[0].id) : postStoreLink(); }
 
 // ---- Fecha límite ("Solo hasta el domingo 23 nov") ----
 function postLocalISO(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }

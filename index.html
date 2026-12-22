@@ -1697,7 +1697,29 @@ async function loadData(attempt){
    de compartir del celular (WhatsApp, Instagram, copiar…) con el enlace exacto, y en computadora
    lo copia. El enlace siempre usa la dirección normal de la tienda, nunca /catalogo. */
 function storeBaseUrl(){ return location.origin + '/'; }
-function productShareUrl(id){ return storeBaseUrl() + '?producto=' + encodeURIComponent(id); }
+/* Cada producto publicado tiene su página /p/<nombre>/ con su foto, nombre y precio ya escritos: es lo
+   que leen WhatsApp, Facebook, etc. para la vista previa (no corren JavaScript, por eso ?producto=
+   siempre salía con el logo). Con ?w=<id> esa página manda a la clienta directo al producto en la
+   tienda. p/enlaces.json dice qué página le tocó a cada uno; si aún no tiene, se usa ?producto=. */
+let _shareLinks = null, _shareLinksLoading = null;
+function loadShareLinks(){
+  if(_shareLinks) return Promise.resolve();
+  if(!_shareLinksLoading) _shareLinksLoading = fetch('/p/enlaces.json').then(r=>{ if(!r.ok) throw 0; return r.json(); })
+    .then(j=>{ _shareLinks = (j && j.links) || {}; updateCanonical(); }).catch(()=>{}).finally(()=>{ _shareLinksLoading = null; });
+  return _shareLinksLoading;
+}
+function productShareUrl(id){
+  const slug = _shareLinks && _shareLinks[id];
+  return slug ? `${storeBaseUrl()}p/${slug}/?w=${encodeURIComponent(id)}` : storeBaseUrl() + '?producto=' + encodeURIComponent(id);
+}
+// El menú "Compartir" del navegador usa la dirección canónica: con un producto abierto, la de su página.
+function updateCanonical(){
+  const l = document.querySelector('link[rel="canonical"]'); if(!l) return;
+  if(!l.dataset.home) l.dataset.home = l.href;
+  const slug = state.detailProductId && _shareLinks && _shareLinks[state.detailProductId];
+  const want = slug ? `${new URL(l.dataset.home).origin}/p/${slug}/` : l.dataset.home;
+  if(l.href!==want) l.href = want;
+}
 function categoryShareUrl(){
   const u = new URL(storeBaseUrl());
   if(state.activeCat && state.activeCat!=='Todos') u.searchParams.set('categoria', state.activeCat);
@@ -1711,8 +1733,9 @@ async function shareLink(url, title, text){
   try{ await navigator.clipboard.writeText(url); showToast('Enlace copiado'); }
   catch(e){ prompt('Copia este enlace:', url); }
 }
-function shareProduct(id){
+async function shareProduct(id){
   const p = state.products.find(x=>x.id===id); if(!p) return;
+  if(!_shareLinks) await Promise.race([loadShareLinks(), new Promise(r=>setTimeout(r,1500))]);
   shareLink(productShareUrl(id), p.name, `${p.name} — ${money(automaticDiscountedPrice(p))} en ${state.settings.storeName||'La Casa de los Placeres'}`);
 }
 function shareCategory(){
@@ -2680,6 +2703,7 @@ function goToFeatured(){
   requestAnimationFrame(()=>scrollToId('catalogo'));
 }
 function openProductDetail(id, vid){
+  loadShareLinks();
   if(!state._fromRelated) state.detailStack = [];
   rememberViewed(id);
   state.detailProductId=id; state.detailImageIndex=0; state.detailSelectedVariant={};
@@ -4007,9 +4031,7 @@ document.addEventListener('keydown', (e)=>{
 /* ============== COMPARTIR FAVORITOS POR WHATSAPP ============== */
 function wishlistShareText(){
   const products = wishlistProducts();
-  // Desde la app instalada la página está en /catalogo: el enlace que se comparte usa la dirección normal de la tienda.
-  const base = location.origin + location.pathname.replace(/^\/catalogo\/?$/,'/');
-  const lines = products.slice(0,15).map(p=>`• ${p.name} — ${money(automaticDiscountedPrice(p))}\n${base}?producto=${encodeURIComponent(p.id)}`);
+  const lines = products.slice(0,15).map(p=>`• ${p.name} — ${money(automaticDiscountedPrice(p))}\n${productShareUrl(p.id)}`);
   const more = products.length>15 ? `\n…y ${products.length-15} más` : '';
   return `Mira mis favoritos en ${state.settings.storeName||'La Casa de los Placeres'}:\n\n${lines.join('\n')}${more}`;
 }
@@ -6310,7 +6332,8 @@ function findBySig(sig){
 { const _renderA11y = render; render = function(){
     const before = document.activeElement;
     _renderA11y();
-    syncProductUrl();
+    syncProductUrl(); updateCanonical();
+    if(state.wishlistOpen) loadShareLinks();
     const open = document.querySelectorAll('.drawer.open').length + (state.zoomOpen?1:0);
     if(open > A11Y.open){
       if(!before || !before.closest || !before.closest('.drawer.open')) A11Y.openerSig = focusSig(before);

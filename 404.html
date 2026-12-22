@@ -21,6 +21,12 @@
   a.btn{display:block;background:var(--primary);color:#fff;text-decoration:none;font-weight:700;padding:14px 18px;border-radius:999px;font-size:16px;}
   a.btn:active{background:var(--deep);}
 </style>
+<script>
+/* Enlace compartido de un producto al que después se le cambió el nombre (/p/<nombre viejo>/?w=<id>):
+   se manda a la tienda con su id, que nunca cambia. */
+try{ var w = new URLSearchParams(location.search).get('w'), v = new URLSearchParams(location.search).get('v');
+  if(location.pathname.indexOf('/p/')===0 && w && w!=='1') location.replace('/?producto='+encodeURIComponent(w)+(v?'&variante='+encodeURIComponent(v):'')); }catch(e){}
+</script>
 </head>
 <body>
   <main class="card">

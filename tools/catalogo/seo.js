@@ -67,7 +67,7 @@ footer{max-width:960px;margin:24px auto;padding:16px;color:var(--soft);font-size
 const AGE_GATE = `<div id="ag" hidden><div><p style="font-weight:800;font-size:20px;margin:0 0 8px">Contenido para mayores de 18 años</p><p style="color:#666;margin:0 0 16px">Al continuar confirmas que eres mayor de edad.</p><button class="btn" onclick="try{localStorage.setItem('cdlp_age_confirmed','1')}catch(e){}document.getElementById('ag').hidden=true">Soy mayor de 18</button><a href="https://www.google.com" style="font-size:14px;color:#666">Salir</a></div></div>
 <script>try{if(!localStorage.getItem('cdlp_age_confirmed'))document.getElementById('ag').hidden=false}catch(e){}</script>`;
 
-function layout({ site, title, desc, canonical, ogImage, jsonld, body }) {
+function layout({ site, title, desc, canonical, ogImage, ogAlt, jsonld, body }) {
   return `<!DOCTYPE html>
 <html lang="es-MX">
 <head>
@@ -84,7 +84,12 @@ function layout({ site, title, desc, canonical, ogImage, jsonld, body }) {
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(canonical)}">
 <meta property="og:image" content="${esc(ogImage || site + '/logo.png')}">
-<meta name="twitter:card" content="summary">
+${ogAlt ? `<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(ogAlt)}">
+<meta name="twitter:image" content="${esc(ogImage)}">
+` : ''}<meta name="twitter:card" content="${ogAlt ? 'summary_large_image' : 'summary'}">
 ${(jsonld || []).map(j => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('\n')}
 <style>${CSS}</style>
 </head>
@@ -122,7 +127,8 @@ function prune(dir, keep) {
   return n;
 }
 
-function writeSeoPages(ROOT, SITE, products, settings, when) {
+// ogImages: Map id -> ruta de la imagen para compartir (tools/catalogo/og.js); sin ella se usa el logo.
+function writeSeoPages(ROOT, SITE, products, settings, when, ogImages) {
   settings = settings || {};
   const day = String(when || new Date().toISOString()).slice(0, 10);
   const hiddenCats = new Set(settings.hiddenCategories || []);
@@ -177,10 +183,11 @@ function writeSeoPages(ROOT, SITE, products, settings, when) {
       ].concat(cs[0] ? [{ '@type': 'ListItem', position: 2, name: cs[0], item: curl(cs[0]) }] : [])
         .concat([{ '@type': 'ListItem', position: cs[0] ? 3 : 2, name: p.name, item: purl(p) }]) },
     ];
+    const og = ogImages && ogImages.get(p.id);
     const shop = `/?producto=${encodeURIComponent(p.id)}`;
-    // Enlace compartido desde el panel (/p/<nombre>/?w=1&v=<variante>): WhatsApp lee la vista previa
+    // Enlace compartido desde la tienda o el panel (/p/<nombre>/?w=<id>&v=<variante>; los de antes traen w=1): WhatsApp lee la vista previa
     // de esta página (no corre JavaScript) y a la clienta la manda directo al producto en la tienda.
-    const go = `<script>(function(){try{var q=new URLSearchParams(location.search);if(q.get('w')==='1'){var v=q.get('v');location.replace(${JSON.stringify(shop)}+(v?'&variante='+encodeURIComponent(v):''))}}catch(e){}})()</script>`;
+    const go = `<script>(function(){try{var q=new URLSearchParams(location.search);if(q.get('w')){var v=q.get('v');location.replace(${JSON.stringify(shop)}+(v?'&variante='+encodeURIComponent(v):''))}}catch(e){}})()</script>`;
     const body = `${go}<main>
 <nav class="bc"><a href="/">Inicio</a>${cs[0] ? ` › <a href="/c/${catSlug.get(cs[0])}/">${esc(cs[0])}</a>` : ''} › ${esc(p.name)}</nav>
 <div class="prod">
@@ -199,7 +206,7 @@ ${cs.length ? `<h2>Categorías</h2><div class="chips">${cs.map(c => `<a href="/c
 ${related.length ? `<h2>También te puede gustar</h2><div class="grid">${related.map(x => card(SITE, x, `/p/${slugOf.get(x.id)}/`)).join('')}</div>` : ''}
 </main>`;
     if (writeIfChanged(path.join(ROOT, 'p', slugOf.get(p.id), 'index.html'),
-      layout({ site: SITE, title, desc, canonical: purl(p), ogImage: SITE + '/logo.png', jsonld, body }))) written++;
+      layout({ site: SITE, title, desc, canonical: purl(p), ogImage: og ? `${SITE}/${og}` : SITE + '/logo.png', ogAlt: og ? p.name : '', jsonld, body }))) written++;
   });
 
   // Páginas de categoría
