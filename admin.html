@@ -2569,7 +2569,14 @@ function playNewOrderChime(){
 }
 // Devuelve true solo si Firestore confirmó el cambio: quien llama no debe tocar la pantalla ni el
 // inventario si el estado no se guardó.
-async function saveOrdersStatus(orderId,status,source){ try{ await db.collection(source==='pos'?'sales':'orders').doc(orderId).update({status}); return true; }catch(e){ console.error(e); showToast('No se pudo actualizar el pedido'); return false; } }
+async function saveOrdersStatus(orderId,status,source){ try{
+  const upd = {status}, o = source==='pos' ? null : state.orders.find(x=>x.id===orderId);
+  // Pedidos en línea: se guarda cuándo se entregó (la Caja cuenta el dinero cuando ya está entregado Y cobrado).
+  if(o && status==='Entregado' && o.status!=='Entregado') upd.deliveredAt = new Date().toISOString();
+  else if(o && status!=='Entregado' && o.deliveredAt) upd.deliveredAt = firebase.firestore.FieldValue.delete();
+  await db.collection(source==='pos'?'sales':'orders').doc(orderId).update(upd);
+  if(o && 'deliveredAt' in upd){ if(status==='Entregado') o.deliveredAt = upd.deliveredAt; else delete o.deliveredAt; }
+  return true; }catch(e){ console.error(e); showToast('No se pudo actualizar el pedido'); return false; } }
 async function saveOrderArchived(orderId,archived,source){ await db.collection(source==='pos'?'sales':'orders').doc(orderId).update({archived}); }
 // "Foto" de settings tomada al cargar y después de cada guardado exitoso — sirve para saber
 // qué campos cambiaron la próxima vez que se llame saveSettings(), sin tener que tocar cada
@@ -6215,6 +6222,20 @@ async function syncOnlineOrderStock(o, newStatus){
    coordinadas por WhatsApp: aquí queda anotado si ya se cobró, cómo, y qué falta conciliar. */
 const PAYMENT_STATUS_LABELS = {pendiente:'Pendiente', por_conciliar:'Por conciliar', pagado:'Pagado'};
 function orderPayState(o){ return (o && o.paymentStatus) || 'pendiente'; }
+/* Momento en que el dinero de un pedido en línea entra: cuando ya está ENTREGADO y COBRADO (lo que
+   haya pasado al último). null = todavía no cuenta. No importa qué día se hizo el pedido. */
+function orderCashedAt(o){
+  if(!o || o.source==='pos' || o.historical || o.status!=='Entregado' || orderPayState(o)!=='pagado') return null;
+  const ts = [o.paidAt, o.deliveredAt].map(x=>x ? new Date(x).getTime() : NaN).filter(t=>!isNaN(t));
+  if(ts.length) return Math.max(...ts);
+  const t = new Date(o.date).getTime(); return isNaN(t) ? null : t;   // pedidos viejos sin hora de cobro
+}
+// Un solo toque al volver de la entrega: queda entregado y pagado, y entra a la Caja en ese momento.
+async function deliverAndCollect(id){
+  const o = state.orders.find(x=>x.id===id); if(!o) return;
+  if(o.status!=='Entregado' && !(await updateOrderStatus(id, 'Entregado'))) return;
+  if(orderPayState(o)!=='pagado') await setOrderPayment(id, {paymentStatus:'pagado'});
+}
 function orderIsUnpaidDelivered(o){ return o.source!=='pos' && !o.archived && o.status==='Entregado' && orderPayState(o)!=='pagado'; }
 function snapshotOrderFields(o, keys){ const s={}; keys.forEach(k=>{ s[k] = (o[k]&&typeof o[k]==='object') ? JSON.parse(JSON.stringify(o[k])) : o[k]; }); return s; }
 async function restoreOrderFields(id, snap, msg){
@@ -10597,7 +10618,7 @@ function renderEntregas(){
   const summary = `<div class="dlv-sum">
       <div class="dlv-sum-t">${sel==='atrasadas' ? 'Pedidos de días pasados sin entregar' : dlvDateLong(sel)}</div>
       <div class="dlv-sum-sub">${list.length} entrega${list.length===1?'':'s'}${Object.keys(byZone).length>1||sel!=='atrasadas' ? ' · '+Object.entries(byZone).map(([z,l])=>`${l.length} en ${escDescHtml(z)}`).join(' · ') : ''}${list.length-open.length?` · ${list.length-open.length} ya entregada${list.length-open.length===1?'':'s'}`:''}</div>
-      ${open.length ? `<div class="dlv-sum-money"><span>Por cobrar</span><b>${money(prodSum+shipSum)}</b><small>productos ${money(prodSum)} + envíos ${money(shipSum)}${paidN?` · ${paidN} ya pagado${paidN===1?'':'s'}`:''}</small></div>` : ''}
+      ${open.length ? `<div class="dlv-sum-money"><span>Por cobrar</span><b>${money(prodSum+shipSum)}</b><small>${money(prodSum)} de productos (tuyo) + ${money(shipSum)} de envíos (repartidor)${paidN?` · ${paidN} ya pagado${paidN===1?'':'s'}`:''}</small></div>` : ''}
       ${open.length && sel!=='atrasadas' ? `<div class="dlv-sum-act">
         <button class="btn-primary" onclick="sendDeliveryRoute('${sel}')">${icon('message-circle',15)} Mandar ruta al repartidor</button>
         <button class="btn-outline" onclick="copyDeliveryRoute('${sel}')">${icon('copy',15)} Copiar</button>
@@ -10623,7 +10644,7 @@ function renderDeliveryCard(o){
   const items = (o.items||[]).filter(it=>it.price>=0 || it.qty).map(it=>`${it.qty}× ${escDescHtml(it.name)}`).join(' · ');
   const phone = orderContactPhone(o);
   const ps = orderPayState(o);
-  return `<div class="dlv-card ${done?'done':''}">
+  return `<div class="dlv-card ${done && ps==='pagado'?'done':''}">
     <div class="dlv-top">
       <button class="order-folio-btn" onclick="openOrderDetailModal('${o.id}')">${formatFolio(o.orderNumber)}</button>
       <div class="dlv-name">${escDescHtml(o.customer||o.customerName||'Cliente')}</div>
@@ -10634,14 +10655,16 @@ function renderDeliveryCard(o){
     ${phone ? `<div class="dlv-line">${icon('user',13)}<span>${escDescHtml(phone)}</span></div>` : ''}
     <div class="dlv-line dlv-items">${icon('package',13)}<span>${items||'—'}</span></div>
     <div class="dlv-money">
-      <span>${done ? 'Cobrado' : 'Cobrar'}</span><b>${money((o.total||0)+ship)}</b>
-      <small>${money(o.total||0)} + envío ${money(ship)}</small>
+      <span>${ps==='pagado' ? 'Cobrado' : done ? 'Falta cobrar' : 'Cobrar'}</span><b>${money((o.total||0)+ship)}</b>
+      <small>${money(o.total||0)} tuyos${ship?` + ${money(ship)} de envío (repartidor)`:''}</small>
       ${ps==='pagado' ? `<span class="order-pay-pill paid">$ Pagado</span>` : ps==='por_conciliar' ? `<span class="order-pay-pill recon">$ Por conciliar</span>` : ''}
     </div>
     <div class="dlv-actions">
       ${phone ? `<a class="btn-outline" href="${waLink(phone, buildDeliveryReminder(o))}" target="_blank" rel="noopener">${icon('message-circle',14)} Avisar</a>` : ''}
       <button class="btn-outline" onclick="openDeliveryEditor('${o.id}')">${icon('calendar',14)} Cambiar</button>
-      ${next && !o.archived ? `<button class="btn-primary dlv-next" onclick="updateOrderStatus('${o.id}','${next}')">→ ${next}</button>` : ''}
+      ${o.archived ? '' : next==='Entregado' && ps!=='pagado' ? `<button class="btn-outline" onclick="updateOrderStatus('${o.id}','Entregado')">Solo entregado</button><button class="btn-primary dlv-next" onclick="deliverAndCollect('${o.id}')">Entregado y cobrado</button>`
+        : next ? `<button class="btn-primary dlv-next" onclick="updateOrderStatus('${o.id}','${next}')">→ ${next}</button>`
+        : done && ps!=='pagado' ? `<button class="btn-primary dlv-next" onclick="setOrderPayment('${o.id}',{paymentStatus:'pagado'})">Ya cobré</button>` : ''}
     </div>
   </div>`;
 }
@@ -14534,30 +14557,61 @@ function renderPromoModal(){
 /* ============== CAJA (aperturas/cierres del Punto de Venta) ============== */
 /* Ventas de la tienda en línea dentro de cada turno de caja. Los pedidos en línea no pasan por la
    caja (no cambian el efectivo esperado ni la diferencia), pero sí son ventas del negocio, así que el
-   historial las suma para ver lo que de verdad se vendió en ese turno. Cada pedido se asigna a un
-   solo turno (el primero abierto que lo cubre) para no contarlo dos veces si hay varias cajas
-   abiertas a la vez. Pedidos cancelados e históricos importados no cuentan. */
+   historial las suma en el turno en que ENTRÓ EL DINERO: cuando el pedido quedó entregado y cobrado
+   (orderCashedAt), no cuando la clienta lo hizo. Así un pedido programado la semana pasada y entregado
+   hoy aparece hoy. Cada pedido se asigna a un solo turno (el primero abierto que lo cubre) para no
+   contarlo dos veces. Lo cobrado sin ninguna caja abierta queda en map._sin, para que no se pierda. */
 function cajaCanSeeOnline(){ return !state.myPermissions || !!state.myPermissions.pedidos; }
 let _cajaOnlineCache = null;
 function cajaOnlineMap(){
   const regs = state.cashRegisters||[], ords = state.orders||[];
-  const key = regs.length+'|'+ords.length+'|'+regs.map(r=>r.id+(r.closedAt||'')).join(',')+'|'+ords.reduce((a,o)=>a+(o.status==='Cancelado'?1:0),0)+'|'+ords.reduce((a,o)=>a+(Number(o.total)||0),0)+'|'+Math.floor(Date.now()/60000);
+  const key = regs.length+'|'+ords.length+'|'+regs.map(r=>r.id+(r.closedAt||'')).join(',')+'|'+ords.reduce((a,o)=>a+(orderCashedAt(o)||0)%1e10,0)+'|'+ords.reduce((a,o)=>a+(Number(o.total)||0),0)+'|'+Math.floor(Date.now()/60000);
   if(_cajaOnlineCache && _cajaOnlineCache.key===key) return _cajaOnlineCache.map;
-  const now = Date.now();
-  const wins = regs.map(r=>({id:r.id, a:new Date(r.openedAt).getTime(), b:r.closedAt?new Date(r.closedAt).getTime():now}))
+  const wins = regs.map(r=>({id:r.id, a:new Date(r.openedAt).getTime(), b:r.closedAt?new Date(r.closedAt).getTime():Infinity}))
     .filter(w=>!isNaN(w.a)).sort((x,y)=>x.a-y.a);
   const map = {};
   wins.forEach(w=>map[w.id]={count:0,total:0,orders:[]});
+  map._sin = {count:0,total:0,orders:[]};
   ords.forEach(o=>{
-    if(o.source==='pos' || o.historical || o.status==='Cancelado') return;
-    const t = new Date(o.date).getTime(); if(isNaN(t)) return;
-    const w = wins.find(w=>t>=w.a && t<w.b); if(!w) return;
-    const m = map[w.id]; m.count++; m.total = Math.round((m.total+(Number(o.total)||0))*100)/100; m.orders.push(o);
+    const t = orderCashedAt(o); if(t===null) return;
+    const w = wins.find(w=>t>=w.a && t<w.b);
+    const m = map[w ? w.id : '_sin']; m.count++; m.total = Math.round((m.total+(Number(o.total)||0))*100)/100; m.orders.push(o);
   });
   _cajaOnlineCache = {key, map};
   return map;
 }
 function cajaOnline(r){ return (cajaOnlineMap()[r.id]) || {count:0,total:0,orders:[]}; }
+/* Panel de arriba de Caja: lo cobrado hoy de la tienda en línea (haya o no caja abierta) y lo que ya se
+   entregó pero falta marcar como cobrado, con su botón. */
+function cajaOrderLine(o, right){
+  const d = orderDelivery(o);
+  return `<div class="list-row"><div class="row-main" style="cursor:pointer;" onclick="openOrderDetailModal('${o.id}')"><div class="row-title">${formatFolio(o.orderNumber)} · ${escDescHtml(o.customer||o.customerName||'Cliente')}</div>
+    <div class="row-sub">Pedido el ${new Date(o.date).toLocaleDateString('es-MX',{day:'numeric',month:'short'})}${d&&d.date?` · entrega ${dlvDateShort(d.date)}`:''}</div></div>${right}</div>`;
+}
+function renderCajaOnlinePanel(){
+  if(!cajaCanSeeOnline()) return '';
+  const t0 = new Date(); t0.setHours(0,0,0,0);
+  const hoy = (state.orders||[]).filter(o=>(orderCashedAt(o)||0)>=t0.getTime()).sort((a,b)=>orderCashedAt(b)-orderCashedAt(a));
+  const unpaid = (state.orders||[]).filter(orderIsUnpaidDelivered).filter(o=>!o.historical).sort((a,b)=>String(b.deliveredAt||b.date).localeCompare(String(a.deliveredAt||a.date)));
+  const sin = cajaOnlineMap()._sin.orders.filter(o=>orderCashedAt(o)>=Date.now()-7*864e5);
+  const sum = l=>l.reduce((a,o)=>a+(Number(o.total)||0),0), ship = l=>l.reduce((a,o)=>a+orderShippingCost(o),0);
+  const by = PAY_METHODS.map(m=>[m, sum(hoy.filter(o=>(o.paymentMethod||'Efectivo')===m))]).filter(x=>x[1]>0);
+  const more = state.cajaUnpaidAll ? unpaid : unpaid.slice(0,8);
+  return `<div class="panel">
+    <div class="panel-title">Cobros de la tienda en línea</div>
+    <div class="panel-sub">Cada pedido entra el día en que queda entregado y cobrado, sin importar cuándo se hizo.</div>
+    <div class="stat-grid" style="margin-bottom:12px;">
+      <div class="stat-card"><div class="stat-label">Cobrado hoy (${hoy.length})</div><div class="stat-value">${money(sum(hoy))}</div>${ship(hoy)?`<div class="row-sub">sin contar ${money(ship(hoy))} de envíos, que son del repartidor</div>`:''}</div>
+      <div class="stat-card"><div class="stat-label">Entregado sin cobrar (${unpaid.length})</div><div class="stat-value">${money(sum(unpaid))}</div>${ship(unpaid)?`<div class="row-sub">sin contar ${money(ship(unpaid))} de envíos, que son del repartidor</div>`:''}</div>
+    </div>
+    ${by.length ? `<div class="row-sub" style="margin-bottom:8px;">Hoy: ${by.map(([m,n])=>`${m} ${money(n)}`).join(' · ')}</div>` : ''}
+    ${hoy.map(o=>cajaOrderLine(o, `<div><strong>${money(o.total||0)}</strong><div class="row-sub">${escDescHtml(o.paymentMethod||'Efectivo')} · ${new Date(orderCashedAt(o)).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})}</div></div>`)).join('')}
+    ${unpaid.length ? `<div class="row-title" style="margin:14px 0 4px;">Entregados que faltan de marcar como cobrados</div>
+      ${more.map(o=>cajaOrderLine(o, `<div style="display:flex;align-items:center;gap:8px;flex-shrink:0;"><strong>${money(o.total||0)}</strong><button class="btn-outline" style="width:auto;white-space:nowrap;" onclick="setOrderPayment('${o.id}',{paymentStatus:'pagado'})">Ya cobré</button></div>`)).join('')}
+      ${unpaid.length>more.length ? `<button class="btn-outline" style="margin-top:8px;" onclick="state.cajaUnpaidAll=true;render()">Ver los ${unpaid.length}</button>` : ''}` : ''}
+    ${sin.length ? `<div class="note-box" style="margin:12px 0 0;">${icon('alert-triangle',13)} En los últimos 7 días se cobraron ${sin.length} pedido${sin.length===1?'':'s'} (${money(sum(sin))}) sin ninguna caja abierta, por eso no aparecen dentro de un corte: ${sin.map(o=>formatFolio(o.orderNumber)).join(', ')}.</div>` : ''}
+  </div>`;
+}
 /* Renglón de ventas del historial: total del turno (caja + en línea) y, si hubo pedidos en línea,
    el desglose para que se vea de dónde salió cada parte. */
 function cajaSalesLine(r){
@@ -14591,6 +14645,7 @@ function renderCaja(){
       </div>
     `).join('')}
   </div>` : ''}
+  ${renderCajaOnlinePanel()}
   <div class="panel">
     <div class="panel-title">Cortes de caja</div>
     <div class="panel-sub">Aperturas y cierres del Punto de Venta, por cajero y centro de distribución.</div>
@@ -14661,10 +14716,10 @@ function renderCajaDetailModal(){
 function cajaOnlineRows(r, closed){
   if(!cajaCanSeeOnline()) return '';
   const on = cajaOnline(r);
-  const list = on.orders.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  const list = on.orders.slice().sort((a,b)=>orderCashedAt(a)-orderCashedAt(b));
   return `
-    <div><span>Pedidos de la tienda en línea${on.count?` (${on.count})`:''}</span><span>${money(on.total)}</span></div>
-    ${on.count ? `<div style="display:block;font-size:12px;color:var(--ink-soft);line-height:1.6;">${list.map(o=>`${formatFolio(o.orderNumber)} · ${new Date(o.date).toLocaleDateString('es-MX',{day:'numeric',month:'short'})} · ${money(o.total||0)}${o.status==='Entregado'?'':` · ${o.status||''}`}`).join('<br>')}</div>` : ''}
+    <div><span>Pedidos en línea cobrados en este turno${on.count?` (${on.count})`:''}</span><span>${money(on.total)}</span></div>
+    ${on.count ? `<div style="display:block;font-size:12px;color:var(--ink-soft);line-height:1.6;">${list.map(o=>`${formatFolio(o.orderNumber)} · cobrado ${new Date(orderCashedAt(o)).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${money(o.total||0)} · ${escDescHtml(o.paymentMethod||'Efectivo')}`).join('<br>')}</div>` : ''}
     ${closed ? `<div style="font-weight:800;"><span>Total vendido (caja + en línea)</span><span>${money((r.totalSales||0)+on.total)}</span></div>` : ''}
     <div style="display:block;font-size:11.5px;color:var(--ink-soft);">Los pedidos en línea no entran al efectivo de la caja: no cambian el efectivo esperado ni la diferencia.</div>`;
 }
