@@ -4946,7 +4946,7 @@ async function bulkSetPromoCandidate(val){
 }
 function onPromoPickSearch(v){
   state.promoPickSearch = v; render();
-  const i = document.getElementById('promo-pick-search'); if(i){ i.focus(); i.setSelectionRange(v.length, v.length); }
+  const i = document.getElementById('promo-pick-search'); focusEnd(i);
 }
 // Variantes en específico dentro de la lista para promocionar (vacío = el producto completo).
 async function togglePromoVariant(pid, vid){
@@ -5666,7 +5666,7 @@ function renderMergeVariantsModal(){
     <div class="mv-sec">Sugerencias (${s.groups.length})</div>
     ${s.groups.length ? s.groups.map(card).join('') : `<div class="empty-state">${icon('check',16)} No hay más sugerencias.</div>`}
     <div class="mv-sec">Elegir a mano</div>
-    <input class="mv-in" type="search" placeholder="Busca productos para unir…" value="${escDescHtml(s.q||'')}" oninput="state.mv.q=this.value;clearTimeout(window.__mvT);window.__mvT=setTimeout(()=>{render();const i=document.querySelector('.mv-modal input[type=search]');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}},250)">
+    <input class="mv-in" type="search" placeholder="Busca productos para unir…" value="${escDescHtml(s.q||'')}" oninput="state.mv.q=this.value;clearTimeout(window.__mvT);window.__mvT=setTimeout(()=>{render();const i=document.querySelector('.mv-modal input[type=search]');focusEnd(i);},250)">
     ${results.map(p=>`<label class="mv-pick"><input type="checkbox" ${s.manual.includes(p.id)?'checked':''} onchange="mvManualToggle('${p.id}')"> ${escDescHtml(p.name)} <small>${money(p.price||0)}</small></label>`).join('')}
     ${s.manual.length ? `<button class="btn-primary" style="width:100%;margin:8px 0 16px;" onclick="mvManualCreate()">Preparar unión de ${s.manual.length} productos</button>` : '<div style="height:16px"></div>'}
   </div></div>`;
@@ -5914,7 +5914,7 @@ function setEditOrderPrice(i, v){
   const m = state.orderEditModal; if(!m||!m.items[i]) return;
   const n = Number(v); if(!(n>=0)) return; m.items[i].price = n; render();
 }
-function editOrderSearch(v){ const m = state.orderEditModal; m.search = v; m.pickProductId = null; render(); const el = document.getElementById('oe-search'); if(el){ el.focus(); el.setSelectionRange(v.length, v.length); } }
+function editOrderSearch(v){ const m = state.orderEditModal; m.search = v; m.pickProductId = null; render(); const el = document.getElementById('oe-search'); focusEnd(el); }
 function editOrderPick(pid){
   const m = state.orderEditModal; const p = state.products.find(x=>x.id===pid); if(!p) return;
   if((p.variants||[]).length){ m.pickProductId = pid; render(); return; }
@@ -8403,7 +8403,7 @@ async function addDashboardNote(){
     id: 'note_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),
     text, done:false, createdAt:new Date().toISOString(), createdBy: currentUserDisplayName(),
   });
-  state.newDashboardNoteText = '';
+  state.newDashboardNoteText = ''; clearTyped('dashboard-note-input');
   await saveSettings();
   render();
 }
@@ -10445,7 +10445,7 @@ function onProductSearchInput(v){
   resetShowMore('inventarioShowMore');
   render();
   const i = document.getElementById('product-search-input') || document.getElementById('inventario-search-input');
-  if(i){ i.focus(); i.setSelectionRange(v.length, v.length); }
+  focusEnd(i);
 }
 
 
@@ -10487,7 +10487,7 @@ function onOrderSearchInput(v){
   resetShowMore('ordersShowMore');
   render();
   const i = document.getElementById('order-search-input');
-  if(i){ i.focus(); i.setSelectionRange(v.length, v.length); }
+  focusEnd(i);
 }
 function resetOrderFilters(){
   state.orderSearch=''; state.orderSourceFilter='Todos'; state.orderStatusFilter=orderDefaultStatus(); state.orderRiskOnly=false; state.orderUnpaidOnly=false;
@@ -11077,7 +11077,7 @@ function filteredStoreMessages(){
 function onMessageSearchInput(v){
   state.messageSearch=v; resetShowMore('messagesShowMore'); render();
   const i=document.getElementById('message-search-input');
-  if(i){ i.focus(); i.setSelectionRange(v.length, v.length); }
+  focusEnd(i);
 }
 function renderMensajes(){
   const list = filteredStoreMessages();
@@ -11631,7 +11631,7 @@ function onTransferSearchInput(v){
   state.transferProductSearch = v;
   render();
   const i = document.getElementById('transfer-search-input');
-  if(i){ i.focus(); i.setSelectionRange(v.length, v.length); }
+  focusEnd(i);
 }
 function setTransferQty(pid, qty){
   qty = Math.max(0, Number(qty)||0);
@@ -12752,7 +12752,7 @@ function roundPriceTo(v, mode){
 function setMassPricePercent(val){
   state.massPricePercent = val; render();
   const i = document.getElementById('mp-percent');
-  if(i){ i.focus(); const pos = String(val).length; i.setSelectionRange(pos,pos); }
+  focusEnd(i);
 }
 function massPriceValid(){
   const pct = Number(state.massPricePercent);
@@ -13538,6 +13538,7 @@ async function addCustomerNote(){
   const el = document.getElementById('cm-new-note');
   const text = (el ? el.value : '').trim();
   if(!text){ showToast('Escribe la nota primero'); return; }
+  clearTyped('cm-new-note');
   const c = state.customerModal;
   c.notesLog = [{date:new Date().toISOString(), text, author: state.user ? state.user.email : ''}, ...(c.notesLog||[])];
   if(c.id){
@@ -13656,7 +13657,7 @@ async function commitCustomerImport(){
 function onCustomerSearchInput(v){
   state.customerSearch=v; resetShowMore('customersShowMore'); render();
   const i=document.getElementById('customer-search-input');
-  if(i){ i.focus(); i.setSelectionRange(v.length, v.length); }
+  focusEnd(i);
 }
 function setCustomerFilter(k,v){ state.customerFilters[k]=v; resetShowMore('customersShowMore'); render(); }
 function resetCustomerFilters(){
@@ -14788,7 +14789,7 @@ function r21CajaShare(id){
   window.open('https://wa.me/?text='+encodeURIComponent(text), '_blank');
 }
 /* ---- Notas fijadas del Resumen: editar texto ---- */
-function r21StartNoteEdit(id){ const n = (state.settings.dashboardNotes||[]).find(x=>x.id===id); if(!n) return; state.noteEditId = id; state.noteEditText = n.text; render(); setTimeout(()=>{ const i = document.getElementById('note-edit-input'); if(i){ i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 0); }
+function r21StartNoteEdit(id){ const n = (state.settings.dashboardNotes||[]).find(x=>x.id===id); if(!n) return; state.noteEditId = id; state.noteEditText = n.text; render(); setTimeout(()=>{ const i = document.getElementById('note-edit-input'); focusEnd(i); }, 0); }
 async function r21SaveNoteEdit(){
   const n = (state.settings.dashboardNotes||[]).find(x=>x.id===state.noteEditId); const t = (state.noteEditText||'').trim();
   if(!n){ state.noteEditId = null; render(); return; }
@@ -15133,7 +15134,7 @@ async function saveSupplierDoc(name){
   try{
     const ref = await db.collection('suppliers').add({name: clean});
     state.suppliers.push({id: ref.id, name: clean});
-    state.newSupplierInput = '';
+    state.newSupplierInput = ''; clearTyped('new-supplier-input');
     render();
   }catch(e){ console.error(e); showToast('No se pudo agregar el proveedor'); }
 }
@@ -15732,14 +15733,14 @@ async function deleteAuditRecord(id){
 function escapeHtmlAudit(s){ return String(s==null?'':s).replace(/[&<>"']/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
 function auditSearchEnter(v){
   const p = auditFindByCode(v);
-  if(p){ state.auditSearch=''; auditScan(v,false); setTimeout(()=>{ const i=document.getElementById('audit-search-input'); if(i) i.focus(); },0); return; }
+  if(p){ state.auditSearch=''; clearTyped('audit-search-input'); auditScan(v,false); setTimeout(()=>{ const i=document.getElementById('audit-search-input'); if(i) i.focus(); },0); return; }
   state.auditSearch = v; state.auditListLimit = 20; render();
-  const i = document.getElementById('audit-search-input'); if(i){ i.focus(); i.setSelectionRange(v.length, v.length); }
+  const i = document.getElementById('audit-search-input'); focusEnd(i);
 }
 function onAuditSearchInput(v){
   state.auditSearch = v; state.auditListLimit = 20; render();
   const i = document.getElementById('audit-search-input');
-  if(i){ i.focus(); i.setSelectionRange(v.length, v.length); }
+  focusEnd(i);
 }
 
 /* ---- Lector de cámara (misma librería que el POS) ---- */
@@ -18776,7 +18777,7 @@ function addVariantProp(name){
   const groups = _varGroups();
   if(groups.some(g=>varKey(g.name)===varKey(name))){ showToast(`Ya agregaste "${name}"`); return; }
   if(groups.length>=3){ showToast('Máximo 3 propiedades por producto'); return; }
-  groups.push({name, values:[]});
+  groups.push({name, values:[]}); clearTyped('var-newprop');
   state.varAddingProp = false;
   render();
   requestAnimationFrame(()=>{ const i = document.getElementById('var-val-'+(groups.length-1)); if(i) i.focus(); });
@@ -18803,6 +18804,7 @@ function addVariantValues(idx, text){
   let added = 0;
   parts.forEach(v=>{ if(!g.values.some(x=>varKey(x)===varKey(v))){ g.values.push(v); added++; } });
   if(!added){ showToast('Esa opción ya está'); return; }
+  clearTyped('var-val-'+idx, text);
   varRegenerate(); render();
   requestAnimationFrame(()=>{ const i = document.getElementById('var-val-'+idx); if(i) i.focus(); });
 }
@@ -18977,6 +18979,53 @@ function restorePendingFocus(root, focusInfo){
   const el = document.getElementById(pt.id);
   if(el && root.contains(el)){ try{ el.focus({preventScroll:true}); }catch(e){ el.focus(); } }
 }
+/* ===== ESCRIBIR SIN QUE SE PIERDAN LETRAS (dic 2026) =====
+   render() volvía a crear TODA la pantalla, incluido el campo donde se estaba escribiendo. El teclado
+   del celular (texto predictivo, autocorrector, deslizar) va armando la palabra dentro de ese campo: si
+   el campo desaparece a media palabra, se pierden o se repiten letras. setRootHtml() dibuja lo nuevo
+   pero deja intacto en la página el mismo campo que tiene el foco (y los contenedores donde vive);
+   solo cambia lo que hay alrededor. Si la pantalla nueva ya no tiene ese campo, dibuja todo normal. */
+const TYPING_TYPES = ['text','search','tel','email','url','password','number',''];
+function isTypingField(el){ return !!el && (el.tagName==='TEXTAREA' || (el.tagName==='INPUT' && TYPING_TYPES.includes((el.getAttribute('type')||'').toLowerCase()))); }
+function syncAttrs(from, to, skip){
+  Array.from(to.attributes).forEach(a=>{ if(!skip.includes(a.name) && !from.hasAttribute(a.name)) to.removeAttribute(a.name); });
+  Array.from(from.attributes).forEach(a=>{ if(!skip.includes(a.name) && to.getAttribute(a.name)!==a.value) to.setAttribute(a.name, a.value); });
+}
+function pathTo(el, top){ const p = []; for(let n = el; n && n!==top; n = n.parentNode) p.unshift(n); return p; }
+function setRootHtml(root, html){
+  const el = document.activeElement;
+  if(!isTypingField(el) || !root.contains(el)){ root.innerHTML = html; return; }
+  const tpl = document.createElement('template'); tpl.innerHTML = html;
+  // El mismo campo en la pantalla nueva: por id o, si no tiene, por lo que hace y su texto de ayuda.
+  const same = n => n.tagName===el.tagName && n.getAttribute('type')===el.getAttribute('type') && (el.id ? n.id===el.id
+    : (!n.id && n.getAttribute('oninput')===el.getAttribute('oninput') && n.getAttribute('onchange')===el.getAttribute('onchange') && n.getAttribute('placeholder')===el.getAttribute('placeholder')));
+  const olds = Array.from(root.querySelectorAll(el.tagName)).filter(same), news = Array.from(tpl.content.querySelectorAll(el.tagName)).filter(same);
+  const twin = olds.length===news.length ? news[olds.indexOf(el)] : null;
+  const a = twin ? pathTo(el, root) : [], b = twin ? pathTo(twin, tpl.content) : [];
+  if(!twin || a.length!==b.length || a.some((n,i)=>n.tagName!==b[i].tagName || n.id!==b[i].id)){ root.innerHTML = html; return; }
+  const newValue = twin.value;
+  let parent = root, newParent = tpl.content;
+  a.forEach((keep, i)=>{
+    const mate = b[i];
+    while(parent.firstChild!==keep) parent.firstChild.remove();
+    while(parent.lastChild!==keep) parent.lastChild.remove();
+    while(newParent.firstChild!==mate) parent.insertBefore(newParent.firstChild, keep);
+    while(mate.nextSibling) parent.appendChild(mate.nextSibling);
+    // Una sección plegable abierta no se cierra mientras se escribe dentro de ella.
+    syncAttrs(mate, keep, keep===el ? ['value'] : (keep.tagName==='DETAILS' ? ['open'] : []));
+    parent = keep; newParent = mate;
+  });
+  if(!el.id && el.value!==newValue) el.value = newValue;
+}
+/* Pone el cursor al final SOLO si el campo no estaba ya activo: moverlo mientras se escribe corta la
+   palabra del teclado predictivo y manda al final a quien estaba corrigiendo una letra de en medio. */
+function focusEnd(i){
+  if(!i || document.activeElement===i) return;
+  i.focus(); try{ i.setSelectionRange(i.value.length, i.value.length); }catch(e){}
+}
+/* Vacía un campo después de agregar lo escrito. Hace falta hacerlo en el campo mismo: render() respeta
+   lo que hay en pantalla en el campo activo. Con "text" solo lo vacía si todavía dice eso. */
+function clearTyped(id, text){ const i = document.getElementById(id); if(i && (text===undefined || i.value===text)) i.value = ''; }
 function captureFocusState(root){
   const el = document.activeElement;
   if(!el || !root || !root.contains(el) || !el.id) return null;
@@ -18991,6 +19040,10 @@ function restoreFocusState(root, info){
   const el = document.getElementById(info.id);
   if(!el) return;
   if('value' in el && el.value !== info.value) el.value = info.value;
+  if(document.activeElement===el){   // el campo nunca se quitó: no se le mueve nada
+    if(info.selStart!=null && (el.selectionStart!==info.selStart || el.selectionEnd!==info.selEnd)){ try{ el.setSelectionRange(info.selStart, info.selEnd); }catch(e){} }
+    root.scrollTop = info.scrollTop; return;
+  }
   try{ el.focus({preventScroll:true}); }catch(e){ el.focus(); }
   if(info.selStart!=null && el.setSelectionRange){
     try{ el.setSelectionRange(info.selStart, info.selEnd); }catch(e){}
@@ -19475,7 +19528,7 @@ function lyRenderList(){
       </button>`; }).join('')}
   </div>`;
 }
-function lyOnSearch(v){ state.lySearch = v; render(); const i = document.getElementById('ly-search'); if(i){ i.focus(); i.setSelectionRange(v.length, v.length); } }
+function lyOnSearch(v){ state.lySearch = v; render(); const i = document.getElementById('ly-search'); focusEnd(i); }
 function lyOpenDetail(id){ state.lyDetailId = id; render(); }
 function lyCloseDetail(){ state.lyDetailId = null; render(); }
 function lyRenderDetail(l){
@@ -19678,7 +19731,7 @@ function lyPickerHtml(key){
   return `<label class="ly-lab">Agregar producto<input class="ly-inp" id="ly-pick-q" placeholder="Buscar por nombre o SKU…" value="${lyEsc(m.q||'')}" oninput="lyPickSearch('${key}',this.value)"></label><div class="ly-picks">${rows}</div>`
    + `<div class="ly-items-edit">${(m.items||[]).map((it,i)=>`<div class="ly-item-row"><span class="ly-item-name">${lyEsc(it.name)}</span><span class="ly-item-ctl"><button type="button" class="btn-tertiary" aria-label="Menos" onclick="lyItemQty('${key}',${i},-1)">−</button><b>${it.qty}</b><button type="button" class="btn-tertiary" aria-label="Más" onclick="lyItemQty('${key}',${i},1)">+</button></span><span class="ly-item-sub">${lyM(it.price*it.qty)}</span><button type="button" class="btn-tertiary" aria-label="Quitar" onclick="lyItemDel('${key}',${i})">✕</button></div>`).join('') || '<div class="ly-hint">Aún no hay productos</div>'}</div>`;
 }
-function lyPickSearch(key, v){ state[key].q = v; render(); const i = document.getElementById('ly-pick-q'); if(i){ i.focus(); i.setSelectionRange(v.length, v.length); } }
+function lyPickSearch(key, v){ state[key].q = v; render(); const i = document.getElementById('ly-pick-q'); focusEnd(i); }
 function lyPickAdd(key, pid, vid){
   const m = state[key]; const p = state.products.find(x=>x.id===pid); if(!p) return;
   const v = vid ? (p.variants||[]).find(x=>x.id===vid) : null;
@@ -19889,7 +19942,7 @@ function ckDeleteList(id){ if(!confirm('¿Eliminar este checklist?')) return; st
 function ckAddItem(id){
   const inp = document.getElementById('ck-new-'+id); const l = ckLists().find(x=>x.id===id); if(!l||!inp) return;
   const t = inp.value.trim().slice(0,120); if(!t) return;
-  l.items.push({id:ckId(), text:t}); render(); ckSave();
+  l.items.push({id:ckId(), text:t}); inp.value = ''; render(); ckSave();
   const n = document.getElementById('ck-new-'+id); if(n) n.focus();
 }
 function ckDeleteItem(id, itemId){ const l = ckLists().find(x=>x.id===id); if(!l) return; l.items = l.items.filter(i=>i.id!==itemId); render(); ckSave(); }
@@ -19948,12 +20001,12 @@ function render(){
   const focusInfo = captureFocusState(root);
   const scrollPositions = captureScrollPositions(root);
   const winY = window.scrollY;
-  if(!state.authChecked){ root.innerHTML = `<div class="loading-screen">Verificando sesión…</div>`; restoreFocusState(root, focusInfo); return; }
-  if(!state.user){ root.innerHTML = renderLogin(); restoreFocusState(root, focusInfo); return; }
-  if(state.mfaEnrollRequired){ root.innerHTML = renderMfaEnrollScreen(); restoreFocusState(root, focusInfo); return; }
-  if(!state.loaded){ root.innerHTML = `<div class="loading-screen">Cargando panel…</div>`; restoreFocusState(root, focusInfo); return; }
-  if(state.loadFailed){ root.innerHTML = renderLoadFailedScreen(); restoreFocusState(root, focusInfo); return; }
-  root.innerHTML = renderAdmin();
+  if(!state.authChecked){ setRootHtml(root, `<div class="loading-screen">Verificando sesión…</div>`); restoreFocusState(root, focusInfo); return; }
+  if(!state.user){ setRootHtml(root, renderLogin()); restoreFocusState(root, focusInfo); return; }
+  if(state.mfaEnrollRequired){ setRootHtml(root, renderMfaEnrollScreen()); restoreFocusState(root, focusInfo); return; }
+  if(!state.loaded){ setRootHtml(root, `<div class="loading-screen">Cargando panel…</div>`); restoreFocusState(root, focusInfo); return; }
+  if(state.loadFailed){ setRootHtml(root, renderLoadFailedScreen()); restoreFocusState(root, focusInfo); return; }
+  setRootHtml(root, renderAdmin());
   try{ a11yNamePass(root); }catch(e){}
   if(state.productModal && document.getElementById('pf-barcode-svg')){ drawProductBarcode(); }
   if(state.postModalProductId && document.getElementById('post-canvas')){ drawPostCanvas(); }

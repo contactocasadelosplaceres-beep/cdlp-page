@@ -1107,7 +1107,7 @@ function onPosSearchInput(v){
   state.prodGridLimit = PROD_GRID_PAGE_SIZE;
   render();
   const i = document.getElementById('pos-search-input');
-  if(i){ i.focus(); i.setSelectionRange(v.length, v.length); }
+  focusEnd(i);
 }
 // Un escáner de código de barras físico (USB o Bluetooth) casi siempre funciona como si fuera
 // un teclado: "escribe" el código carácter por carácter y al final manda un Enter, solo. Por
@@ -1128,9 +1128,10 @@ async function handlePosSearchKeydown(e){
     if(res.length===1) match = res[0];
     else { showToast(res.length ? 'Hay varios resultados: toca el que quieres' : 'Ningún producto tiene ese código'); return; }
   }
+  state.search = ''; clearTyped('pos-search-input');   // antes del siguiente escaneo, para que los códigos no se peguen
   if(vmatch){ await posEnsureFresh([match.id]); state.variantPickerProduct = match.id; pickVariant(vmatch.id); }
   else addToCart(match.id);
-  state.search = ''; state.prodGridLimit = PROD_GRID_PAGE_SIZE; render();
+  state.prodGridLimit = PROD_GRID_PAGE_SIZE; render();
   const i = document.getElementById('pos-search-input');
   if(i) i.focus();
 }
@@ -1276,7 +1277,7 @@ function renderExchangeModal(){
           ${exVariantsOf(vp).map(v=>{ const st = vCenterStock(v, state.activeCenter.id); const dis = side==='in' && st<=0; return `<button class="cashier-item" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;" ${dis?'disabled':''} onclick="pickExchangeVariant('${v.id}')"><span style="display:flex;align-items:center;gap:8px;min-width:0;">${vImage(vp,v)?`<img src="${vImage(vp,v)}" alt="" style="width:34px;height:34px;border-radius:7px;object-fit:cover;flex-shrink:0;">`:''}<span style="overflow-wrap:anywhere;text-align:left;">${variantLabel(v)}</span></span><span style="font-size:12px;color:var(--ink-soft);white-space:nowrap;">${side==='in'?(st<=0?'Agotado':'Stock: '+st):money(itemPrice(vp,v))}</span></button>`; }).join('')}
           <button class="btn-tertiary" onclick="state.exchangeVarPick=null;render()">Elegir otro producto</button>
         ` : `
-          <input id="exchange-search-${side}" class="field-input" placeholder="Nombre o SKU..." value="${searchVal||''}" oninput="state.exchangeSearch${side==='out'?'Out':'In'}=this.value;render();var i=document.getElementById('exchange-search-${side}');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}">
+          <input id="exchange-search-${side}" class="field-input" placeholder="Nombre o SKU..." value="${searchVal||''}" oninput="state.exchangeSearch${side==='out'?'Out':'In'}=this.value;render();var i=document.getElementById('exchange-search-${side}');focusEnd(i);">
           ${results.length>0 ? `<div style="max-height:160px;overflow-y:auto;margin-top:6px;">${results.map(p=>`
             <button class="cashier-item" style="width:100%;text-align:left;margin-bottom:6px;" onclick="pickExchangeProduct('${side}','${p.id}')">${p.name}${exVariantsOf(p).length?` ${icon('layers',13)}`:` — ${money(effectivePrice(p))}`}</button>
           `).join('')}</div>` : ''}
@@ -3519,7 +3520,7 @@ function openCatalog(cat){
 function closeCatalog(){ state.catalogOpen = false; state.catSearch = ''; state.prodGridLimit = PROD_GRID_PAGE_SIZE; render(); }
 function onCatSearchInput(v){
   state.catSearch = v; state.prodGridLimit = PROD_GRID_PAGE_SIZE; render();
-  const i = document.getElementById('cat-search-input'); if(i){ i.focus(); i.setSelectionRange(v.length, v.length); }
+  const i = document.getElementById('cat-search-input'); focusEnd(i);
 }
 /* ============== BÚSQUEDA TOLERANTE (misma lógica que la tienda) ==============
    Ignora acentos y mayúsculas, acepta las palabras en cualquier orden, entiende plurales y perdona
@@ -4226,6 +4227,53 @@ function renderReceipt(){
 /* ============== PRESERVAR EL CAMPO QUE SE ESTÁ EDITANDO AL VOLVER A DIBUJAR LA PANTALLA ==============
    Mismo mecanismo que en admin.html: captura qué campo tenía el foco y en qué posición iba el
    cursor justo antes de que render() reconstruya el HTML, y lo restaura después. */
+/* ===== ESCRIBIR SIN QUE SE PIERDAN LETRAS (dic 2026) =====
+   render() volvía a crear TODA la pantalla, incluido el campo donde se estaba escribiendo. El teclado
+   del celular (texto predictivo, autocorrector, deslizar) va armando la palabra dentro de ese campo: si
+   el campo desaparece a media palabra, se pierden o se repiten letras. setRootHtml() dibuja lo nuevo
+   pero deja intacto en la página el mismo campo que tiene el foco (y los contenedores donde vive);
+   solo cambia lo que hay alrededor. Si la pantalla nueva ya no tiene ese campo, dibuja todo normal. */
+const TYPING_TYPES = ['text','search','tel','email','url','password','number',''];
+function isTypingField(el){ return !!el && (el.tagName==='TEXTAREA' || (el.tagName==='INPUT' && TYPING_TYPES.includes((el.getAttribute('type')||'').toLowerCase()))); }
+function syncAttrs(from, to, skip){
+  Array.from(to.attributes).forEach(a=>{ if(!skip.includes(a.name) && !from.hasAttribute(a.name)) to.removeAttribute(a.name); });
+  Array.from(from.attributes).forEach(a=>{ if(!skip.includes(a.name) && to.getAttribute(a.name)!==a.value) to.setAttribute(a.name, a.value); });
+}
+function pathTo(el, top){ const p = []; for(let n = el; n && n!==top; n = n.parentNode) p.unshift(n); return p; }
+function setRootHtml(root, html){
+  const el = document.activeElement;
+  if(!isTypingField(el) || !root.contains(el)){ root.innerHTML = html; return; }
+  const tpl = document.createElement('template'); tpl.innerHTML = html;
+  // El mismo campo en la pantalla nueva: por id o, si no tiene, por lo que hace y su texto de ayuda.
+  const same = n => n.tagName===el.tagName && n.getAttribute('type')===el.getAttribute('type') && (el.id ? n.id===el.id
+    : (!n.id && n.getAttribute('oninput')===el.getAttribute('oninput') && n.getAttribute('onchange')===el.getAttribute('onchange') && n.getAttribute('placeholder')===el.getAttribute('placeholder')));
+  const olds = Array.from(root.querySelectorAll(el.tagName)).filter(same), news = Array.from(tpl.content.querySelectorAll(el.tagName)).filter(same);
+  const twin = olds.length===news.length ? news[olds.indexOf(el)] : null;
+  const a = twin ? pathTo(el, root) : [], b = twin ? pathTo(twin, tpl.content) : [];
+  if(!twin || a.length!==b.length || a.some((n,i)=>n.tagName!==b[i].tagName || n.id!==b[i].id)){ root.innerHTML = html; return; }
+  const newValue = twin.value;
+  let parent = root, newParent = tpl.content;
+  a.forEach((keep, i)=>{
+    const mate = b[i];
+    while(parent.firstChild!==keep) parent.firstChild.remove();
+    while(parent.lastChild!==keep) parent.lastChild.remove();
+    while(newParent.firstChild!==mate) parent.insertBefore(newParent.firstChild, keep);
+    while(mate.nextSibling) parent.appendChild(mate.nextSibling);
+    // Una sección plegable abierta no se cierra mientras se escribe dentro de ella.
+    syncAttrs(mate, keep, keep===el ? ['value'] : (keep.tagName==='DETAILS' ? ['open'] : []));
+    parent = keep; newParent = mate;
+  });
+  if(!el.id && el.value!==newValue) el.value = newValue;
+}
+/* Pone el cursor al final SOLO si el campo no estaba ya activo: moverlo mientras se escribe corta la
+   palabra del teclado predictivo y manda al final a quien estaba corrigiendo una letra de en medio. */
+function focusEnd(i){
+  if(!i || document.activeElement===i) return;
+  i.focus(); try{ i.setSelectionRange(i.value.length, i.value.length); }catch(e){}
+}
+/* Vacía un campo después de agregar lo escrito. Hace falta hacerlo en el campo mismo: render() respeta
+   lo que hay en pantalla en el campo activo. Con "text" solo lo vacía si todavía dice eso. */
+function clearTyped(id, text){ const i = document.getElementById(id); if(i && (text===undefined || i.value===text)) i.value = ''; }
 function captureFocusState(root){
   const el = document.activeElement;
   if(!el || !root || !root.contains(el) || !el.id) return null;
@@ -4240,6 +4288,10 @@ function restoreFocusState(root, info){
   const el = document.getElementById(info.id);
   if(!el) return;
   if('value' in el && el.value !== info.value) el.value = info.value;
+  if(document.activeElement===el){   // el campo nunca se quitó: no se le mueve nada
+    if(info.selStart!=null && (el.selectionStart!==info.selStart || el.selectionEnd!==info.selEnd)){ try{ el.setSelectionRange(info.selStart, info.selEnd); }catch(e){} }
+    root.scrollTop = info.scrollTop; return;
+  }
   el.focus();
   if(info.selStart!=null && el.setSelectionRange){
     try{ el.setSelectionRange(info.selStart, info.selEnd); }catch(e){}
@@ -4717,7 +4769,7 @@ function lyRenderList(){
       </button>`; }).join('')}
   </div>`;
 }
-function lyOnSearch(v){ state.lySearch = v; render(); const i = document.getElementById('ly-search'); if(i){ i.focus(); i.setSelectionRange(v.length, v.length); } }
+function lyOnSearch(v){ state.lySearch = v; render(); const i = document.getElementById('ly-search'); focusEnd(i); }
 function lyOpenDetail(id){ state.lyDetailId = id; render(); }
 function lyCloseDetail(){ state.lyDetailId = null; render(); }
 function lyRenderDetail(l){
@@ -5081,18 +5133,18 @@ function render(){
   const root = document.getElementById('root');
   const focusInfo = captureFocusState(root);
   const scrollPositions = captureScrollPositions(root);
-  if(!state.authChecked){ root.innerHTML = `<div class="loading-screen">Verificando sesión…</div>`; restoreFocusState(root, focusInfo); return; }
-  if(!state.user){ root.innerHTML = renderLogin(); restoreFocusState(root, focusInfo); return; }
-  if(!state.loaded){ root.innerHTML = `<div class="loading-screen">Cargando…</div>`; restoreFocusState(root, focusInfo); return; }
-  if(state.loadFailed){ root.innerHTML = `<div class="loading-screen" style="flex-direction:column;gap:14px;padding:24px;text-align:center;"><div style="font-size:18px;">No se pudo conectar</div><div style="font-family:Inter,system-ui,sans-serif;font-size:14px;color:var(--ink-soft);max-width:320px;">Revisa el internet del dispositivo y vuelve a intentar.</div><button class="btn-primary" style="width:auto;padding:12px 22px;" onclick="state.loaded=false;state.loadFailed=false;render();loadData()">Reintentar</button></div>`; restoreFocusState(root, focusInfo); return; }
-  if(!state.activeCashier){ root.innerHTML = renderCashierSelect(); }
-  else if(!state.pinConfirmed){ root.innerHTML = renderPinScreen(); }
-  else if(!state.activeCenter){ root.innerHTML = renderCenterSelect(); }
+  if(!state.authChecked){ setRootHtml(root, `<div class="loading-screen">Verificando sesión…</div>`); restoreFocusState(root, focusInfo); return; }
+  if(!state.user){ setRootHtml(root, renderLogin()); restoreFocusState(root, focusInfo); return; }
+  if(!state.loaded){ setRootHtml(root, `<div class="loading-screen">Cargando…</div>`); restoreFocusState(root, focusInfo); return; }
+  if(state.loadFailed){ setRootHtml(root, `<div class="loading-screen" style="flex-direction:column;gap:14px;padding:24px;text-align:center;"><div style="font-size:18px;">No se pudo conectar</div><div style="font-family:Inter,system-ui,sans-serif;font-size:14px;color:var(--ink-soft);max-width:320px;">Revisa el internet del dispositivo y vuelve a intentar.</div><button class="btn-primary" style="width:auto;padding:12px 22px;" onclick="state.loaded=false;state.loadFailed=false;render();loadData()">Reintentar</button></div>`); restoreFocusState(root, focusInfo); return; }
+  if(!state.activeCashier){ setRootHtml(root, renderCashierSelect()); }
+  else if(!state.pinConfirmed){ setRootHtml(root, renderPinScreen()); }
+  else if(!state.activeCenter){ setRootHtml(root, renderCenterSelect()); }
   else if(!state.cashRegisterChecked){
     if(!state.cashRegisterLoading) loadCashRegister();
-    root.innerHTML = `<div class="loading-screen">Verificando caja…</div>`;
+    setRootHtml(root, `<div class="loading-screen">Verificando caja…</div>`);
   }
-  else if(!state.activeCashRegister){ root.innerHTML = renderCashOpenScreen(); }
+  else if(!state.activeCashRegister){ setRootHtml(root, renderCashOpenScreen()); }
   else{
     if(!state.posSessionReported) reportActivePosSession();
     let html = state.saleDone ? renderReceipt() : (state.closingLoading ? `<div class="loading-screen">Preparando cierre…</div>` : (state.closingOpen ? renderCashCloseScreen() : renderPOS()));
@@ -5114,7 +5166,7 @@ function render(){
     if(state.lyForm) html += lyRenderFormModal();
     html += lyRenderOverlays();
     if(state.drawerModalOpen) html += renderDrawerModal();
-    root.innerHTML = html;
+    setRootHtml(root, html);
   }
   toastStack();
   restoreFocusState(root, focusInfo);

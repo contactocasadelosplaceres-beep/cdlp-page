@@ -2783,7 +2783,7 @@ function onSearchInput(v){
   state.searchQuery=v; state.gridRenderLimit=20;
   if(has){ state.activeBestSellers=false; state.activeCat='Todos'; state.activeNeed=null; }
   else if(had) restoreSearchContext();
-  render(); const i=document.getElementById('search-input'); if(i){ i.focus(); i.setSelectionRange(v.length,v.length);}
+  render(); const i=document.getElementById('search-input'); focusEnd(i);
 }
 /* Sale de la búsqueda. keepTyping=true (la ✕ con el teclado abierto): borra el texto y deja el
    cursor listo para escribir otra cosa. Si no, cierra el buscador y regresa al catálogo donde estaba. */
@@ -4893,7 +4893,7 @@ function setPriceFilter(which, val){
   state[which] = val; state.gridRenderLimit = 20; render();
   const id = which==='priceMin' ? 'price-min-input' : 'price-max-input';
   const i = document.getElementById(id);
-  if(i){ i.focus(); const pos = String(val).length; i.setSelectionRange(pos,pos); }
+  focusEnd(i);
 }
 function setSortBy(v){ state.sortBy = v; state.gridRenderLimit = 20; render(); }
 function toggleOnlyAvailable(){ state.onlyAvailable = !state.onlyAvailable; state.gridRenderLimit = 20; render(); }
@@ -6003,6 +6003,50 @@ function renderStore(){
    cursor justo antes de que render() reconstruya el HTML, y lo restaura después — así nunca se
    pierde lo que un cliente está escribiendo (su nombre, dirección, etc.) si algo en segundo
    plano dispara un redibujado mientras tanto. */
+/* ===== ESCRIBIR SIN QUE SE PIERDAN LETRAS (dic 2026) =====
+   render() volvía a crear TODA la pantalla, incluido el campo donde se estaba escribiendo. El teclado
+   del celular (texto predictivo, autocorrector, deslizar) va armando la palabra dentro de ese campo: si
+   el campo desaparece a media palabra, se pierden o se repiten letras. setRootHtml() dibuja lo nuevo
+   pero deja intacto en la página el mismo campo que tiene el foco (y los contenedores donde vive);
+   solo cambia lo que hay alrededor. Si la pantalla nueva ya no tiene ese campo, dibuja todo normal. */
+const TYPING_TYPES = ['text','search','tel','email','url','password','number',''];
+function isTypingField(el){ return !!el && (el.tagName==='TEXTAREA' || (el.tagName==='INPUT' && TYPING_TYPES.includes((el.getAttribute('type')||'').toLowerCase()))); }
+function syncAttrs(from, to, skip){
+  Array.from(to.attributes).forEach(a=>{ if(!skip.includes(a.name) && !from.hasAttribute(a.name)) to.removeAttribute(a.name); });
+  Array.from(from.attributes).forEach(a=>{ if(!skip.includes(a.name) && to.getAttribute(a.name)!==a.value) to.setAttribute(a.name, a.value); });
+}
+function pathTo(el, top){ const p = []; for(let n = el; n && n!==top; n = n.parentNode) p.unshift(n); return p; }
+function setRootHtml(root, html){
+  const el = document.activeElement;
+  if(!isTypingField(el) || !root.contains(el)){ root.innerHTML = html; return; }
+  const tpl = document.createElement('template'); tpl.innerHTML = html;
+  // El mismo campo en la pantalla nueva: por id o, si no tiene, por lo que hace y su texto de ayuda.
+  const same = n => n.tagName===el.tagName && n.getAttribute('type')===el.getAttribute('type') && (el.id ? n.id===el.id
+    : (!n.id && n.getAttribute('oninput')===el.getAttribute('oninput') && n.getAttribute('onchange')===el.getAttribute('onchange') && n.getAttribute('placeholder')===el.getAttribute('placeholder')));
+  const olds = Array.from(root.querySelectorAll(el.tagName)).filter(same), news = Array.from(tpl.content.querySelectorAll(el.tagName)).filter(same);
+  const twin = olds.length===news.length ? news[olds.indexOf(el)] : null;
+  const a = twin ? pathTo(el, root) : [], b = twin ? pathTo(twin, tpl.content) : [];
+  if(!twin || a.length!==b.length || a.some((n,i)=>n.tagName!==b[i].tagName || n.id!==b[i].id)){ root.innerHTML = html; return; }
+  const newValue = twin.value;
+  let parent = root, newParent = tpl.content;
+  a.forEach((keep, i)=>{
+    const mate = b[i];
+    while(parent.firstChild!==keep) parent.firstChild.remove();
+    while(parent.lastChild!==keep) parent.lastChild.remove();
+    while(newParent.firstChild!==mate) parent.insertBefore(newParent.firstChild, keep);
+    while(mate.nextSibling) parent.appendChild(mate.nextSibling);
+    // Una sección plegable abierta no se cierra mientras se escribe dentro de ella.
+    syncAttrs(mate, keep, keep===el ? ['value'] : (keep.tagName==='DETAILS' ? ['open'] : []));
+    parent = keep; newParent = mate;
+  });
+  if(!el.id && el.value!==newValue) el.value = newValue;
+}
+/* Pone el cursor al final SOLO si el campo no estaba ya activo: moverlo mientras se escribe corta la
+   palabra del teclado predictivo y manda al final a quien estaba corrigiendo una letra de en medio. */
+function focusEnd(i){
+  if(!i || document.activeElement===i) return;
+  i.focus(); try{ i.setSelectionRange(i.value.length, i.value.length); }catch(e){}
+}
 function captureFocusState(root){
   const el = document.activeElement;
   if(!el || !root || !root.contains(el) || !el.id) return null;
@@ -6017,6 +6061,10 @@ function restoreFocusState(root, info){
   const el = document.getElementById(info.id);
   if(!el) return;
   if('value' in el && el.value !== info.value) el.value = info.value;
+  if(document.activeElement===el){   // el campo nunca se quitó: no se le mueve nada
+    if(info.selStart!=null && (el.selectionStart!==info.selStart || el.selectionEnd!==info.selEnd)){ try{ el.setSelectionRange(info.selStart, info.selEnd); }catch(e){} }
+    root.scrollTop = info.scrollTop; return;
+  }
   el.focus();
   if(info.selStart!=null && el.setSelectionRange){
     try{ el.setSelectionRange(info.selStart, info.selEnd); }catch(e){}
@@ -6049,11 +6097,11 @@ function render(){
   const root = document.getElementById('root');
   const focusInfo = captureFocusState(root);
   const scrollPositions = captureScrollPositions(root);
-  if(!state.loaded){ root.innerHTML = renderSkeleton(); restoreFocusState(root, focusInfo); return; }
-  if(state.settings.ageGateEnabled!==false && !hasConfirmedAge()){ root.innerHTML = renderAgeGate(); restoreFocusState(root, focusInfo); return; }
+  if(!state.loaded){ setRootHtml(root, renderSkeleton()); restoreFocusState(root, focusInfo); return; }
+  if(state.settings.ageGateEnabled!==false && !hasConfirmedAge()){ setRootHtml(root, renderAgeGate()); restoreFocusState(root, focusInfo); return; }
   if(state.cartOpen && !cartStockWasOpen) setTimeout(checkCartStock, 0);
   cartStockWasOpen = !!state.cartOpen;
-  root.innerHTML = state.orderPlaced ? renderSuccess() : renderStore();
+  setRootHtml(root, state.orderPlaced ? renderSuccess() : renderStore());
   toastStack();
   adjustTopbarSpacer();
   restoreFocusState(root, focusInfo);
