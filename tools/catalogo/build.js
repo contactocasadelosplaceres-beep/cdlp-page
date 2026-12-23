@@ -39,7 +39,7 @@ const PRIV_SETTINGS = ['recurringExpenses', 'salesGoalMonthly', 'duplicatesIgnor
   'repurchaseProductIds', 'repurchaseDays', 'churnRiskDays', 'churnRiskMinPurchases', 'deliverySurveyQuestions',
   'bestSellersUpdatedAt', 'slackWebhookUrl', 'ai',
   // notas y controles internos del panel: la tienda no los usa
-  'dashboardNotes', 'checklists', 'monthCloses', 'repurchaseNotified', 'churnRiskNotified', 'dismissedHealthItems', 'spellIgnore'];
+  'noSaleReviewed', 'cashCutFreq', 'dashboardNotes', 'checklists', 'monthCloses', 'repurchaseNotified', 'churnRiskNotified', 'dismissedHealthItems', 'spellIgnore'];
 const SECRET_KEY = /(secret|token|password|passwd|apikey|api_key|privatekey)/i;
 
 const isData = s => typeof s === 'string' && s.startsWith('data:');

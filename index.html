@@ -285,6 +285,14 @@
   .cat-tile.active .cat-tile-img{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary);}
   .cat-tile.active .cat-tile-name{color:var(--primary);}
   @media(min-width:900px){ .cats-hint{display:none;} .cat-tiles{flex-wrap:wrap;} }
+  @media(max-width:899px){ .cats-block .cat-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px;overflow:visible;padding:0 16px 6px !important;-webkit-mask-image:none !important;mask-image:none !important;} .cats-block .cat-tile{min-width:0;justify-content:flex-start;} }
+  #catalogo{scroll-margin-top:64px;} @media(min-width:900px){#catalogo{scroll-margin-top:120px;}}
+  /* El nombre de la tienda no se corta: los 7 grupos se juntan y, si no caben, el menú se recorre. */
+  @media(min-width:900px){ .topbar-main .brand{flex:0 0 auto;} .topbar-main .header-nav{gap:clamp(10px,1.1vw,22px);min-width:0;overflow-x:auto;scrollbar-width:none;justify-content:safe center;} .topbar-main .header-nav a{white-space:nowrap;flex:0 0 auto;} }
+  @media(min-width:900px) and (max-width:1379px){ .topbar-main .brand-text > :not(.brand-name){display:none;} .topbar-main .header-nav{gap:12px;font-size:13px;} }
+  .subcat-row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -20px 12px;padding:2px 20px;-webkit-overflow-scrolling:touch;}
+  .subcat-row::-webkit-scrollbar{display:none;}
+  .subcat-row .cat-chip{flex:0 0 auto;min-height:44px;white-space:nowrap;}
   .similar-note{margin:-4px 0 14px;font-size:13px;color:var(--ink-soft);line-height:1.45;}
   .nr-wa{margin-top:18px;font-size:12.5px;color:var(--ink-soft);text-align:center;}
   .nr-wa a{color:var(--ink-soft);font-weight:700;text-decoration:underline;display:inline-flex;align-items:center;gap:4px;}
@@ -1520,6 +1528,39 @@ function visibleCategories(){
   return cats;
 }
 
+/* ============== GRUPOS DE CATEGORÍAS (dic 2026) ==============
+   La tienda muestra 7 grupos; adentro se afina con las categorías de siempre, que no cambian (ni los
+   productos, ni los enlaces viejos). "activeCat" puede ser un grupo o una categoría. Una categoría
+   nueva que no esté en ningún grupo sale sola al final, para que nunca se pierda. */
+const CATEGORY_GROUPS = [
+  {name:'Juguetes', cats:['Vibradores','Succionadores','Masturbadores','Anillos y fundas','Anal']},
+  {name:'Dildos', cats:['Dildos y arneses']},
+  {name:'Bondage', cats:['Bondage']},
+  {name:'Lubricantes y cuidado', cats:['Lubricantes','Condones y cuidado']},
+  {name:'Sensaciones', cats:['Estimulantes y retardantes'], split:['Geles, gotas y cremas','Cápsulas y kits']},
+  {name:'Juegos y regalos', cats:['Juegos y despedidas','Masaje y seducción','Dulce tentación','Tarjetas de regalo']},
+  {name:'Ropa y lencería', cats:['Lencería','Ropa para él']},
+];
+// Nombre que ve el cliente cuando el interno sugiere un efecto. No cambia el dato guardado.
+const CAT_LABELS = {'Estimulantes y retardantes':'Geles, gotas y cremas'};
+// Dentro de "Sensaciones" se separa por presentación, sin decir para qué sirve. Es solo un filtro.
+const SPLIT_CAPS = 'Cápsulas y kits', SPLIT_REST = 'Geles, gotas y cremas';
+function isCapsKit(p){ return /c[aá]psula|suplemento|\bmini kit\b|\bcaja con \d+ piezas/i.test(p.name||''); }
+function catLabel(c){ return CAT_LABELS[c] || c; }
+function categoryGroups(){
+  const vis = visibleCategories(), used = new Set();
+  const out = CATEGORY_GROUPS.map(g=>{ const cats = g.cats.filter(c=>vis.includes(c)); cats.forEach(c=>used.add(c)); return {name:g.name, cats, split:g.split}; }).filter(g=>g.cats.length);
+  vis.filter(c=>!used.has(c)).forEach(c=>out.push({name:c, cats:[c]}));
+  return out;
+}
+function groupOf(cat){ return categoryGroups().find(g=>g.name===cat) || categoryGroups().find(g=>g.cats.includes(cat) || (g.split||[]).includes(cat)) || null; }
+function catMatches(p, cat){ if(cat===SPLIT_CAPS || cat===SPLIT_REST) return productCats(p).includes('Estimulantes y retardantes') && isCapsKit(p)===(cat===SPLIT_CAPS); const g = CATEGORY_GROUPS.find(x=>x.name===cat); const list = g ? g.cats : [cat]; return productCats(p).some(c=>list.includes(c)); }
+function renderSubcatRow(){
+  const g = groupOf(state.activeCat); const subs = g ? (g.split || g.cats) : []; if(subs.length<2) return '';
+  const b = (c,l)=>`<button type="button" class="cat-chip ${state.activeCat===c?'active':''}" aria-pressed="${state.activeCat===c}" onclick="state.activeCat='${c.replace(/'/g,"\\'")}';state.gridRenderLimit=20;render()">${escHtml(l)}</button>`;
+  return `<div class="subcat-row" role="group" aria-label="Tipos de ${escHtml(g.name)}">${b(g.name,'Todo')}${subs.map(c=>b(c,catLabel(c))).join('')}</div>`;
+}
+
 const DEFAULT_SECTIONS = [
   {key:"hero", label:"Mensaje de bienvenida", visible:true},
   {key:"promoBanner", label:"Banner promocional", visible:false},
@@ -1740,7 +1781,7 @@ async function shareProduct(id){
 }
 function shareCategory(){
   const need = state.activeNeed ? needLabelOf(state.activeNeed) : '';
-  const name = [need, state.activeCat!=='Todos'?state.activeCat:''].filter(Boolean).join(' · ');
+  const name = [need, state.activeCat!=='Todos'?catLabel(state.activeCat):''].filter(Boolean).join(' · ');
   shareLink(categoryShareUrl(), name, `Mira ${name} en ${state.settings.storeName||'La Casa de los Placeres'}`);
 }
 async function openProductFromURL(){
@@ -1752,7 +1793,7 @@ async function openProductFromURL(){
   const id = params.get('producto');
   const catParam = params.get('categoria'), paraParam = params.get('para');
   if(catParam || paraParam){
-    const match = catParam ? visibleCategories().find(c=>c.toLowerCase()===catParam.toLowerCase()) : null;
+    const match = catParam ? [...categoryGroups().map(g=>g.name), ...visibleCategories()].find(c=>c.toLowerCase()===catParam.toLowerCase()) : null;
     const need = paraParam && needKeys(paraParam).every(k=>(state.settings.needs||DEFAULT_NEEDS).some(n=>n.key===k)) ? {key:paraParam} : null;
     if(need){ filterByNeed(need.key); if(match){ state.activeCat = match; render(); } }
     else if(match) goToCatalog(match);
@@ -2582,6 +2623,13 @@ function refResolve(r){
   return variantDisplayProduct(p, v);
 }
 function featuredRefsValid(){ return (state.settings.featuredProductIds||[]).filter(r=>refResolve(r)); }
+/* "Nuestros favoritos": la mezcla de más vendidos y más vistos que calcula el panel cada semana; si en
+   Tienda en línea → Productos destacados se eligió "Los elijo yo", la lista a mano. */
+function favoriteRefs(){
+  const s = state.settings, mix = (s.favoritesMixIds||[]).filter(r=>refResolve(r)), manual = featuredRefsValid(), auto = s.bestSellerProductIds||[];
+  if(s.favoritesMode==='manual') return manual.length ? manual : (mix.length ? mix : auto);
+  return mix.length>=4 ? mix : (manual.length ? manual : auto);
+}
 function featuredPidSet(){ return new Set((state.settings.featuredProductIds||[]).map(refPid)); }
 // Los que de verdad más se venden (lista que el panel calcula sola con las ventas reales). La
 // etiqueta "Más vendido" sale SOLO con estos; la lista elegida a mano se llama "Nuestros favoritos".
@@ -3578,10 +3626,10 @@ function withinOneEdit(a,b){
 }
 function productSearchEntry(p){
   const cats = productCats(p).join(' ');
-  const sig = (p.name||'')+'|'+(p.desc||'').length+'|'+cats+'|'+(p.sku||'')+'|'+(p.barcode||'');
+  const sig = (p.name||'')+'|'+(p.searchAlias||'')+'|'+(p.desc||'').length+'|'+cats+'|'+(p.sku||'')+'|'+(p.barcode||'');
   let e = _searchIdx.get(p.id);
   if(e && e.sig===sig) return e;
-  const name = searchClean(p.name), catsN = searchClean(cats), desc = searchClean(p.desc), code = searchClean((p.sku||'')+' '+(p.barcode||''));
+  const name = searchClean((p.name||'')+' '+(p.searchAlias||'')), catsN = searchClean(cats), desc = searchClean(p.desc), code = searchClean((p.sku||'')+' '+(p.barcode||''));
   e = {sig, name, cats:catsN, desc, code, words:new Set((name+' '+catsN).split(' ').filter(w=>w.length>=3))};
   _searchIdx.set(p.id, e);
   return e;
@@ -3798,7 +3846,7 @@ function savingsLabel(p){
 function cardAction(p, kind){
   const base = kind==='mini' ? 'rel-add' : 'card-add';
   const hasVariants = p.variantGroups && p.variantGroups.length>0;
-  if(p.stock<=0) return `<button class="${base}" disabled>Agotado</button>`;
+  if(p.stock<=0) return `<button class="${base} alt" aria-label="Avísame cuando llegue: ${escHtml(p.name)}" onclick="event.stopPropagation();openProductDetail('${p.id}')">Avísame</button>`;
   if(p._fv){
     const vkey = cartKey(p.id, p._fv), vq = state.cart[vkey] || 0;
     if(vq>0) return `<div class="qty-step ${kind==='mini'?'mini':''}" onclick="event.stopPropagation()">
@@ -3818,8 +3866,7 @@ function cardAction(p, kind){
 
 /* ============== POPULARES Y TARJETAS CHICAS ============== */
 function popularProducts(n){
-  const manual = featuredRefsValid();
-  const ids = manual.length ? manual : (state.settings.bestSellerProductIds||[]);
+  const ids = favoriteRefs();
   const out = ids.map(id=>refResolve(id)).filter(p=>p && p.stock>0);
   if(out.length < n){
     const have = new Set(out.map(p=>p.id));
@@ -3865,7 +3912,7 @@ function renderSearchSuggest(){
   const q = state.searchQuery.trim();
   let inner = '';
   if(!q){
-    const pop = popularProducts(4), cats = visibleCategories().slice(0,6);
+    const pop = popularProducts(4), cats = categoryGroups().map(g=>g.name);
     if(!pop.length && !cats.length) return '';
     inner = (pop.length ? `<div class="sg-title">Populares ahora</div>${pop.map(suggestRow).join('')}` : '')
       + (cats.length ? `<div class="sg-title">Categorías</div><div class="sg-chips">${cats.map(c=>`<button class="cat-chip" onclick="pickSuggestCat('${c.replace(/'/g,"\\'")}')">${c}</button>`).join('')}</div>` : '');
@@ -4548,7 +4595,7 @@ function renderQuizDrawer(){
 }
 
 function renderHeader(){
-  const cats = visibleCategories();
+  const cats = categoryGroups().map(g=>g.name);
   return `
     <div class="topbar-main">
       <button class="brand" onclick="goHome()" aria-label="Ir al inicio">
@@ -4562,7 +4609,7 @@ function renderHeader(){
       </button>
       <nav class="header-nav">
         <a href="#" onclick="event.preventDefault();goToFeatured()">Favoritos</a>
-        ${cats.slice(0,6).map(c=>`<a href="#" onclick="event.preventDefault();goToCatalog('${c.replace(/'/g,"\\'")}')">${c}</a>`).join('')}
+        ${cats.map(c=>`<a href="#" onclick="event.preventDefault();goToCatalog('${c.replace(/'/g,"\\'")}')">${c}</a>`).join('')}
       </nav>
       <div class="header-actions">
         ${isKioskMode() ? `<span class="badge badge-best" style="background:var(--navy);">Vitrina</span>` : `
@@ -4691,9 +4738,7 @@ function sparkIcon(sz){ return ''; }
 function sparkIconOld(sz){ return `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/><path d="M19 3v4M17 5h4"/></svg>`; }
 function renderBestRow(){
   if(state.activeNeed || (state.activeCat && state.activeCat!=='Todos')) return '';
-  const manualIds = featuredRefsValid();
-  const ids = manualIds.length ? manualIds : (state.settings.bestSellerProductIds||[]);
-  const items = ids.map(id=>refResolve(id)).filter(p=>p && p.stock>0).slice(0,10);
+  const items = favoriteRefs().map(id=>refResolve(id)).filter(p=>p && p.stock>0).slice(0,10);
   if(items.length<3) return '';
   return `<div class="best-row-block" id="destacados">
     <div class="best-row-head"><div><h2 class="section-heading" style="margin:0;">Nuestros favoritos</h2></div><button class="best-row-all" onclick="goToFeatured()">Ver todos</button></div>
@@ -4771,26 +4816,25 @@ function seasonGiftArt(){
     <circle cx="14" cy="22" r="3" fill="#F6A030"/><circle cx="104" cy="18" r="2.5" fill="#fff"/><circle cx="110" cy="70" r="2" fill="#ED7578"/></svg>`;
 }
 function renderSeasonBlock(){
-  const c = seasonCfg(); if(!c || !homeIsClean()) return '';
+  if(!homeIsClean()) return '';
+  const c = seasonCfg(); if(!c) return renderStarterRow();
   const items = seasonItems(c).slice(0,12);
-  if(items.length<3) return '';
+  if(items.length<3) return renderStarterRow();
   return `<section class="best-row-block sz2 sz4" id="temporada" aria-label="${escHtml(c.title)}">
     <div class="best-row-head"><div><div class="k4">Temporada</div><h2 class="section-heading" style="margin:0;">${escHtml(c.title)}</h2><div class="best-sub">${escHtml(c.sub)}</div></div><button class="best-row-all" onclick="seeSeasonAll()">Ver todos</button></div>
     <div class="best-row sz-row">${items.map(p=>renderMiniCard(p,{})).join('')}</div>
   </section>`;
 }
-function giftNeed(){ return (state.settings.needs||DEFAULT_NEEDS).find(n=>/regal/i.test(n.label||'')); }
-function renderGiftRow(){
-  if(!homeIsClean()) return '';
-  const need = giftNeed(); if(!need) return '';
-  const feat = featuredPidSet();
-  const items = dailyShuffledProducts().filter(p=>p.stock>0 && (p.images||[]).length && (p.needs||[]).includes(need.key) && giftFriendly(p))
-    .map((p,i)=>({p,i})).sort((a,b)=>(feat.has(b.p.id)-feat.has(a.p.id)) || a.i-b.i).map(x=>x.p).slice(0,10);
+// Sin temporada activa, su lugar lo toma "Para empezar" (etiqueta "Estoy empezando" del panel).
+function renderStarterRow(){
+  const need = (state.settings.needs||DEFAULT_NEEDS).find(n=>/empez/i.test(n.label||'')); if(!need) return '';
+  const fav = new Set(favoriteRefs().map(refPid));
+  const items = dailyShuffledProducts().filter(p=>p.stock>0 && (p.images||[]).length && !p.isMysteryBox && (p.needs||[]).includes(need.key) && !fav.has(p.id)).slice(0,10);
   if(items.length<4) return '';
-  return `<div class="best-row-block" id="regalos">
-    <div class="best-row-head"><div><h2 class="section-heading" style="margin:0;">Ideas para regalar</h2></div><button class="best-row-all" onclick="filterByNeed('${need.key}')">Ver todas</button></div>
+  return `<section class="best-row-block" id="para-empezar" aria-label="Para empezar">
+    <div class="best-row-head"><div><h2 class="section-heading" style="margin:0;">Para empezar</h2></div><button class="best-row-all" onclick="filterByNeed('${need.key}')">Ver todos</button></div>
     <div class="best-row">${items.map(p=>renderMiniCard(p,{})).join('')}</div>
-  </div>`;
+  </section>`;
 }
 /* ============== PRIMERA COMPRA (fixed) ============== */
 function renderFirstTimeSection(){
@@ -4810,20 +4854,20 @@ function categoryCoverImg(cat){
   state._catCover = state._catCover || {};
   if(state._catCover[cat]) return state._catCover[cat];
   const best = (state.settings.bestSellerProductIds||[]).map(id=>refResolve(id)).filter(Boolean);
-  const pick = [...best, ...state.products].find(p=>p.stock>0 && (p.images||[]).length && productCats(p).includes(cat));
+  const pick = [...best, ...state.products].find(p=>p.stock>0 && (p.images||[]).length && catMatches(p, cat));
   if(!pick) return '';   // sin guardar: puede aparecer cuando termine de cargar el catálogo
   return (state._catCover[cat] = thumbSrc(pick.images[0]));
 }
 function renderCategoriesSection(){
-  const cats = visibleCategories();
+  const cats = categoryGroups().map(g=>g.name), curGroup = (state.activeCat!=='Todos' && groupOf(state.activeCat)) || {};
   const allActive = state.activeCat==='Todos' && !state.searchQuery && !state.activeNeed;
-  const count = c => state.products.filter(p=>productCats(p).includes(c)).length;
+  const count = c => state.products.filter(p=>catMatches(p, c)).length;
   const tile = (c, label, img, n, active) => `<button class="cat-tile ${active?'active':''}" aria-pressed="${active}" onclick="goToCatalog('${c.replace(/'/g,"\\'")}')">
       <span class="cat-tile-img">${img ? `<img src="${img}" alt="" loading="lazy">` : icon('grid',22)}</span>
       <span class="cat-tile-name">${label}</span><span class="cat-tile-n">${n}</span></button>`;
   return `<div class="cats-block">
     <div class="cats-head"><div><h2 class="section-heading" style="margin:0;">Categorías</h2></div></div>
-    <div class="cat-tiles">${tile('Todos','Todo',null,state.products.length,allActive)}${cats.map(c=>tile(c,c,categoryCoverImg(c),count(c), state.activeCat===c && !state.searchQuery && !state.activeNeed)).join('')}</div>
+    <div class="cat-tiles">${tile('Todos','Todo',null,state.products.length,allActive)}${cats.map(c=>tile(c,c,categoryCoverImg(c),count(c), curGroup.name===c && !state.searchQuery && !state.activeNeed)).join('')}</div>
   </div>`;
 }
 
@@ -4965,7 +5009,7 @@ function renderPriceFilterDrawer(){
   <div class="drawer-body">
     <div class="dw-card-t" style="margin-bottom:10px;">Categoría</div>
     <div class="price-presets" style="margin-bottom:18px;">
-      ${['Todos', ...visibleCategories()].map(c=>`<button class="dw-chip ${state.activeCat===c?'on':''}" onclick="state.activeCat='${c.replace(/'/g,"\\'")}';state.activeBestSellers=false;state.gridRenderLimit=20;render()">${c==='Todos'?'Todas':c}</button>`).join('')}
+      ${['Todos', ...categoryGroups().map(g=>g.name)].map(c=>`<button class="dw-chip ${state.activeCat===c||(c!=='Todos'&&(groupOf(state.activeCat)||{}).name===c)?'on':''}" onclick="state.activeCat='${c.replace(/'/g,"\\'")}';state.activeBestSellers=false;state.gridRenderLimit=20;render()">${c==='Todos'?'Todas':c}</button>`).join('')}
     </div>
     <div class="dw-card-t" style="margin-bottom:10px;">Precio</div>
     <div class="dw-card-t" style="margin-bottom:10px;">Rangos rápidos</div>
@@ -5007,9 +5051,7 @@ function renderGridSection(){
     heading = escHtml(seasonC.title);
     emptyMsg = `Por ahora no hay regalos en ese precio. <a style="color:var(--primary);font-weight:700;cursor:pointer;" onclick="goToCatalog('Todos')">Mira todo el catálogo</a>.`;
   } else if(state.activeBestSellers){
-    const manualIds = featuredRefsValid();
-    const idsList = manualIds.length ? manualIds : (state.settings.bestSellerProductIds||[]);
-    filtered = idsList.map(id=>refResolve(id)).filter(Boolean);
+    filtered = favoriteRefs().map(id=>refResolve(id)).filter(Boolean);
     heading = 'Nuestros favoritos';
     showClearBtn = true;
     emptyMsg = `Todavía no tenemos suficientes ventas para armar esta lista. Mientras tanto, <a style="color:var(--primary);font-weight:700;" onclick="goToCatalog('Todos')">conoce el catálogo completo</a>.`;
@@ -5025,12 +5067,12 @@ function renderGridSection(){
   } else if(state.activeNeed){
     const nks = needKeys(state.activeNeed), need = needLabelOf(state.activeNeed) ? {label:needLabelOf(state.activeNeed)} : null;
     filtered = filtered.filter(p=>(p.needs||[]).some(x=>nks.includes(x)));
-    if(state.activeCat && state.activeCat!=='Todos') filtered = filtered.filter(p=>productCats(p).includes(state.activeCat));
-    heading = (need ? need.label : 'Catálogo completo') + (state.activeCat && state.activeCat!=='Todos' ? ' · '+state.activeCat : '');
+    if(state.activeCat && state.activeCat!=='Todos') filtered = filtered.filter(p=>catMatches(p, state.activeCat));
+    heading = (need ? need.label : 'Catálogo completo') + (state.activeCat && state.activeCat!=='Todos' ? ' · '+catLabel(state.activeCat) : '');
     emptyMsg = `Aún no hemos elegido productos para esta opción. Prueba otra categoría o <a style="color:var(--primary);font-weight:700;cursor:pointer;" onclick="openQuiz()">haz el quiz y encuentra tu producto ideal</a>.`;
   } else if(state.activeCat!=="Todos"){
-    filtered = filtered.filter(p=>productCats(p).includes(state.activeCat));
-    heading = state.activeCat;
+    filtered = filtered.filter(p=>catMatches(p, state.activeCat));
+    heading = catLabel(state.activeCat);
     emptyMsg = `Todavía no tenemos productos en esta categoría. Prueba otra categoría o <a style="color:var(--primary);font-weight:700;cursor:pointer;" onclick="openQuiz()">haz el quiz y encuentra tu producto ideal</a>.`;
     // Si Ale fijó un orden a mano para esta categoría (Productos → filtrar por categoría →
     // flechas), esos productos van primero en ese orden; el resto sigue mezclándose entre sí
@@ -5065,6 +5107,7 @@ function renderGridSection(){
 
     </div>
     ${similarMode ? `<div class="similar-note">No encontramos exactamente "${escHtml(state.searchQuery.trim())}", pero esto se parece a lo que buscas.</div>` : ''}
+    ${!state.searchQuery.trim() && !state.activeBestSellers && !state.activeSeason && state.activeCat && state.activeCat!=='Todos' ? renderSubcatRow() : ''}
     ${renderPriceFilterRow()}
     ${filterBar}
     ${filtered.length
@@ -5082,7 +5125,7 @@ function renderGridSection(){
 // Una búsqueda sin resultados ya no es un callejón sin salida: se ofrece pedirlo por WhatsApp
 // (con lo que buscó ya escrito en el mensaje) y se sugieren las categorías para seguir mirando.
 function renderNoResults(q){
-  const cats = visibleCategories().slice(0,8);
+  const cats = categoryGroups().map(g=>g.name);
   const safe = escHtml(q);
   return `<div class="noresults">
     <span class="nr-ico">${icon('search',24)}</span>
@@ -5389,7 +5432,7 @@ function renderFooterSection(){
       </div>
       ${(()=>{ const cs = visibleCategories().filter(c=>state.products.some(p=>productCats(p).includes(c))); return cs.length ? `<div class="foot-col foot-cats">
         <h4>Categorías</h4>
-        ${cs.map(c=>`<a href="/c/${catPageSlug(c)}/" onclick="event.preventDefault();goToCatalog('${c.replace(/'/g,"\\'")}')">${escHtml(c)}</a>`).join('')}
+        ${cs.map(c=>`<a href="/c/${catPageSlug(c)}/" onclick="event.preventDefault();goToCatalog('${c.replace(/'/g,"\\'")}')">${escHtml(catLabel(c))}</a>`).join('')}
       </div>` : ''; })()}
       <div class="foot-col">
         <h4>Información legal</h4>
@@ -5953,12 +5996,12 @@ function renderStore(){
     order.splice(insertPos, 0, defSection.key);
     knownKeys.add(defSection.key);
   });
-  const before = { grid: ['kits','newrow','firsttime','giftrow'] }; // fixed sections inserted right before a configurable one
+  const before = { grid: ['kits','newrow','firsttime','recent'] }; // fixed sections inserted right before a configurable one
   // Orden pensado para vender: promesa + 2 botones → ofertas relámpago → para quién → lo más
   // vendido (prueba social) → categorías y catálogo → "¿no te decides?" (quiz) → confianza → pie.
   // La franja de 3 íconos (compra segura/empaque/pago) se quitó: ya lo dicen la barra de arriba y el hero.
-  const after = { hero: ['flash','needs','bestrow','recent','season'], categories: ['discretion','reviews'], grid: ['faqfix','advice'] };
-  const FIXED = { flash: renderFlashSection, trust: renderTrustBar, needs: renderNeedsSection, bestrow: renderBestRow, newrow: renderNewRow, giftrow: renderGiftRow, season: renderSeasonBlock, recent: renderRecentRow, firsttime: renderFirstTimeSection, kits: renderKitsSection, discretion: renderDiscretionSection, faqfix: renderFaqSection, advice: renderAdviceBox, reviews: renderReviews4 };
+  const after = { hero: ['flash','needs','bestrow','season'], categories: ['discretion','reviews'], grid: ['faqfix','advice'] };
+  const FIXED = { flash: renderFlashSection, trust: renderTrustBar, needs: renderNeedsSection, bestrow: renderBestRow, newrow: renderNewRow, season: renderSeasonBlock, recent: renderRecentRow, firsttime: renderFirstTimeSection, kits: renderKitsSection, discretion: renderDiscretionSection, faqfix: renderFaqSection, advice: renderAdviceBox, reviews: renderReviews4 };
 
   const searching = state.searchQuery.trim().length>0;
   let body = '';
@@ -6144,7 +6187,7 @@ function updateDocumentTitle(){
     if(p){ document.title = `${p.name} — ${storeName}`; return; }
   }
   if(state.activeBestSellers){ document.title = `Nuestros favoritos — ${storeName}`; return; }
-  if(state.activeCat && state.activeCat!=='Todos'){ document.title = `${state.activeCat} — ${storeName}`; return; }
+  if(state.activeCat && state.activeCat!=='Todos'){ document.title = `${catLabel(state.activeCat)} — ${storeName}`; return; }
   document.title = DEFAULT_PAGE_TITLE;
 }
 /* ===== BUSCADOR QUE SE CONTRAE AL BAJAR ===== */
@@ -6191,7 +6234,7 @@ window.addEventListener('resize', adjustTopbarSpacer);
 // habían apagado porque la primera opción quedaba cortada a la izquierda; ahora cada fila espera
 // quieta unos segundos al aparecer y al llegar a cada orilla, así la primera opción siempre se ve
 // completa antes de que empiece a moverse.
-const AUTOSCROLL_SELECTORS = ['.hx-needs-row', '#destacados .best-row', '.cat-tiles', '.sz-row'];
+const AUTOSCROLL_SELECTORS = ['.hx-needs-row', '#destacados .best-row', '.sz-row'];
 const AUTOSCROLL_START_WAIT = 2500, AUTOSCROLL_EDGE_WAIT = 1800;
 const autoScrollSeen = new WeakSet();
 const autoScrollDir = {};

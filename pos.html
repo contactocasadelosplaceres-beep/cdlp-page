@@ -24,7 +24,7 @@ document.addEventListener('wheel', function(e){
 <!-- App instalable (PWA): cada plataforma tiene SU manifest, con id y alcance propios
      (/catalogo, /pos, /admin) para que en Android se instalen como 3 apps separadas. -->
 <link rel="manifest" href="/manifest-pos.json">
-<meta name="theme-color" content="#20B7CA">
+<meta name="theme-color" content="#2B1620">
 <link rel="apple-touch-icon" href="/assets/apps/pos-apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -469,6 +469,44 @@ document.addEventListener('wheel', function(e){
   }, true);
 })();
 </script>
+<style id="disenopos">
+  /* ===== DISEÑO DEL PUNTO DE VENTA (dic 2026) ===== Mismo lenguaje que el panel: tinta de marca en la
+     navegación, hojas blancas con renglones y un solo color fuerte, el de cobrar. Pensado para una mano. */
+  :root{--tinta:#2B1620;--bg:#F3F1F3;--surface-soft:#F1EEF1;--border:#E2DDE1;--ink:#241820;--ink-soft:#675C64;--primary-deep:#241820;--radius-sm:8px;--radius-md:10px;--radius-lg:14px;--shadow-sm:none;--linea:#CFC7CD;}
+  #root .ps,#root{font-variant-numeric:tabular-nums;}
+  .ps.v2-app{flex-direction:column;} .ps-main{flex:1;min-height:0;display:flex;flex-direction:column;order:1;} .ps-nav{order:2;}
+  .ps-head{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--tinta);color:#fff;padding:calc(6px + env(safe-area-inset-top)) 8px 6px 16px;min-height:56px;flex:0 0 auto;} .ps-head h1{font-size:22px;font-weight:600;letter-spacing:0;padding-top:3px;} .ps-head button{color:#E4D9E0;font-size:14px;min-height:44px;padding:0 10px;max-width:50%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .ps-nav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--surface);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom);flex:0 0 auto;} .ps-nav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:60px;font-size:12px;font-weight:500;color:var(--ink-soft);} .ps-nav button.on{color:var(--primary);font-weight:600;} .ps-nav em{position:absolute;top:6px;left:calc(50% + 6px);font-style:normal;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--rose);color:#fff;font-size:11px;font-weight:600;line-height:18px;text-align:center;} .ps-brand,.ps-who{display:none;}
+  .ps-page{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg);} .ps-col{max-width:640px;margin:0 auto;padding:16px 16px 28px;}
+  .ps-sheet,.ps-links{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:16px;overflow:hidden;} .ps-sheet{padding:16px;} .ps-sheet h2,.ps-h{font-size:18px;font-weight:600;color:var(--ink);letter-spacing:0;} .ps-sheet h2{margin-bottom:8px;} .ps-h{margin:22px 0 10px;} .ps-h:first-child{margin-top:2px;}
+  .ps-total small{display:block;font-size:14px;color:var(--ink-soft);line-height:1.4;} .ps-total strong{display:block;font-family:'League Spartan',sans-serif;font-size:42px;font-weight:600;letter-spacing:-.02em;line-height:1;margin:10px 0 6px;} .ps-total strong.void{text-decoration:line-through;color:var(--ink-soft);} .ps-total span{font-size:14px;color:var(--ink-soft);} .ps-total + .ps-kv{margin-top:14px;border-top:1px solid var(--border);}
+  .ps-by{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--border);margin:16px -16px -16px;} .ps-by > div{padding:12px 8px 12px 16px;} .ps-by > div + div{border-left:1px solid var(--border);padding-left:12px;} .ps-by small{display:block;font-size:13px;color:var(--ink-soft);} .ps-by b{font-size:15px;font-weight:600;}
+  .ps-kv{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--border);font-size:15px;line-height:1.4;} .ps-kv:last-child{border-bottom:0;padding-bottom:0;} .ps-kv span{min-width:0;overflow-wrap:anywhere;} .ps-kv b{font-weight:600;white-space:nowrap;} .ps-kv.sum b,.ps-kv.sum span{font-weight:600;} .ps-inline{padding:0;color:var(--primary);font-weight:600;font-size:15px;min-height:44px;margin-bottom:-12px;}
+  .ps-list{padding:0;} .ps-list h2{padding:16px 16px 8px;margin:0;font-size:16px;} .ps-list button,.ps-list .row{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;padding:12px 16px;min-height:62px;text-align:left;border-top:1px solid var(--border);color:var(--ink);} .ps-list > button:first-child{border-top:0;} .ps-list button:active{background:var(--surface-soft);} .ps-list span{min-width:0;} .ps-list b{display:block;font-size:15px;font-weight:500;line-height:1.35;overflow-wrap:anywhere;} .ps-list small{display:block;font-size:13px;color:var(--ink-soft);margin-top:2px;} .ps-list strong{font-size:15px;font-weight:600;white-space:nowrap;} .ps-list .void b,.ps-list .void strong{text-decoration:line-through;color:var(--ink-soft);}
+  .ps-links > *{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:54px;padding:10px 16px;text-align:left;font-size:15px;font-weight:500;color:var(--ink);text-decoration:none;border-top:1px solid var(--border);} .ps-links > :first-child{border-top:0;} .ps-links small{display:block;font-size:13px;font-weight:400;color:var(--ink-soft);margin-top:2px;} .ps-links i{font-style:normal;font-size:18px;color:var(--ink-soft);} .ps-links .danger{color:var(--rose);}
+  .ps-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:#E6E0E4;border-radius:9px;padding:3px;margin-bottom:16px;} .ps-seg button{min-height:42px;border-radius:7px;font-size:14.5px;font-weight:500;color:var(--ink-soft);} .ps-seg button.on{background:var(--surface);color:var(--ink);font-weight:600;}
+  .ps-note{font-size:14px;line-height:1.45;color:var(--ink-soft);margin-bottom:14px;} .ps-note.warn{background:#FFF0D9;color:#6E3D00;border-radius:8px;padding:12px 14px;} .ps-back{padding:0;color:var(--ink-soft);font-size:15px;min-height:44px;margin:-8px 0 4px;} .ps-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+  .ps-empty{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:36px 16px;font-size:14.5px;color:var(--ink-soft);} .ps-empty b{color:var(--ink);font-size:16px;font-weight:600;} .ps-empty button{margin-top:12px;width:auto !important;padding:0 20px;}
+  #root .btn-primary,#root .v2-charge{background:var(--primary);box-shadow:none;border-radius:8px;font-weight:600;font-size:16px;min-height:50px;padding:0 18px;} #root .btn-primary:hover,#root .v2-charge:hover{background:#7F2962;} #root .btn-secondary,#root .btn-cancel,#root .btn-outline,#root .v2-secondary,#root .v2-mini,#root .pill-btn,#root .denom-toggle{background:var(--surface);border:1px solid var(--linea);color:var(--ink);border-radius:8px;font-weight:600;font-size:14.5px;min-height:46px;box-shadow:none;} #root .v2-mini,#root .pill-btn{min-height:40px;font-size:13.5px;} #root .ps-two .btn-secondary{margin:0;}
+  #root .select-screen,#root .login-screen,#root .receipt-screen{background:var(--bg);} #root .card,#root .receipt-card{box-shadow:none;border:1px solid var(--border);border-radius:12px;} #root .card h2,#root .receipt-card h2{font-size:24px;font-weight:600;color:var(--ink);} #root .card p{font-size:14.5px;} #root .cashier-item{background:var(--surface);border:1px solid var(--linea);border-radius:8px;min-height:54px;font-weight:600;font-size:15.5px;color:var(--ink);}
+  #root .modal{border-radius:14px 14px 0 0;} #root .modal h3{font-size:21px;font-weight:600;color:var(--ink);} #root .field-input,#root .v2-cash,#root .ly-inp{border:1px solid var(--linea);border-radius:8px;background:var(--surface);} #root .pay-btn{border:1px solid var(--linea);background:var(--surface);color:var(--ink);font-weight:500;font-size:14.5px;border-radius:8px;} #root .pay-btn.active{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:none;font-weight:600;}
+  /* Vender */
+  #root .v2-search{margin:12px 16px 10px;border:1px solid var(--linea);border-radius:8px;} #root .v2-scan{background:none;color:var(--ink);min-width:44px;min-height:44px;justify-content:center;} #root .v2-cats{gap:4px;padding:0 16px 8px;} #root .v2-chip{border:0;background:none;border-radius:8px;font-weight:500;font-size:14.5px;color:var(--ink-soft);min-height:42px;padding:0 12px;} #root .v2-chip.on{background:var(--ink);color:#fff;font-weight:600;} #root .v2-resinfo{font-size:13.5px;padding:0 16px 8px;}
+  #root .v2-grid{display:block;padding:0 0 20px;background:var(--surface);border-top:1px solid var(--border);} #root .pt{border:0;border-bottom:1px solid var(--border);border-radius:0;box-shadow:none;transform:none;flex-direction:row;align-items:center;background:var(--surface);} #root .pt-main{flex-direction:row;align-items:center;gap:12px;min-height:72px;padding:9px 0 9px 16px;} #root .pt:active{background:var(--surface-soft);} .pt-img{flex:0 0 52px;width:52px;height:52px;border-radius:6px;border:1px solid var(--border);overflow:hidden;background:#fff;} .pt-img img{width:100%;height:100%;object-fit:contain;display:block;} .pt-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;} #root .pt-name{font-size:15px;font-weight:500;line-height:1.3;-webkit-line-clamp:2;padding:0;} #root .pt-meta{gap:4px 12px;flex-wrap:wrap;} #root .pt-price{margin:0;font-size:15px;font-weight:600;color:var(--ink);} #root .pt-stock{font-size:13px;} #root .pt-stock.low{color:#8A4B00;font-weight:500;} #root .pt-in{background:#FAF3F8;} #root .pt-badge{position:static;order:2;background:var(--primary);box-shadow:none;font-weight:600;margin-left:8px;border-radius:8px;min-width:30px;height:30px;font-size:14px;} #root .pt-info{position:static;order:3;border:0;background:none;width:48px;height:52px;font:500 13px 'Inter',sans-serif;font-size:0;} #root .pt-info::after{content:"⋯";font-size:20px;color:var(--ink-soft);}
+  #root .btn-ver-mas-pos{display:block;width:calc(100% - 32px);margin:14px 16px;border:1px solid var(--linea);border-radius:8px;color:var(--ink);font-weight:600;min-height:48px;padding:0;}
+  #root .v2-bar{position:static;box-shadow:none;padding:10px 16px;gap:12px;align-items:stretch;} #root .v2-bar-sum{background:none;padding:0;} #root .order-detail{background:none;border:0;padding:0;font-size:15px;} #root .order-detail > div{padding:9px 0;border-bottom:1px solid var(--border);margin:0;} #root .receipt-card .mark{box-shadow:none;} #root .v2-bar-sum small{font-size:13px;margin-bottom:5px;text-decoration:underline;text-underline-offset:3px;} #root .v2-bar-sum b{font-family:'League Spartan',sans-serif;font-size:24px;font-weight:600;line-height:1.15;} #root .v2-bar .v2-charge{min-width:150px;}
+  #root .v2-ticket-head h2{font-size:21px;font-weight:600;} #root .v2-ctxbtn{border:1px solid var(--linea);border-radius:8px;color:var(--ink);font-weight:500;font-size:14px;min-height:44px;} #root .v2-ctxbtn.on{border-color:var(--ink);background:var(--surface);font-weight:600;} #root .v2-line-name{font-size:15px;font-weight:500;} #root .v2-line-unit,#root .v2-sub2{font-size:13px;} #root .v2-line-total,#root .v2-stepper span{font-weight:600;font-size:15px;} #root .v2-stepper{border:1px solid var(--linea);border-radius:8px;} #root .v2-stepper button{width:42px;height:42px;font-weight:500;} #root .v2-row.total{font-size:26px;font-weight:600;}
+  #root .v2-pay-total{font-weight:600;font-size:46px;letter-spacing:-.02em;color:var(--ink);} #root .v2-pay-total small{font-size:14px;font-weight:400;letter-spacing:0;margin-bottom:6px;} #root .v2-methods{grid-template-columns:1fr 1fr;gap:8px;} #root .v2-method{flex-direction:row;justify-content:flex-start;gap:10px;border:1px solid var(--linea);border-radius:8px;font-size:15px;font-weight:500;padding:0 14px;min-height:52px;} #root .v2-method.on{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:none;font-weight:600;} #root .v2-lab{font-size:14px;font-weight:600;color:var(--ink);} #root .v2-cash{font-weight:600;} #root .v2-quick button{border:1px solid var(--linea);background:var(--surface);border-radius:8px;font-weight:500;font-size:15px;min-height:46px;} #root .v2-change,#root .v2-note{background:none;font-size:15px;} #root .v2-change b{color:#3F6E0A;} #root .v2-banner{font-size:14px;font-weight:500;padding:10px 16px;}
+  #root .wh-head{background:var(--tinta);} #root .wh-head h3{color:#fff;} #root .card input.pin{background:var(--surface);border:1px solid var(--linea);} #root .ly-actions button,#root .ly-mini button{flex:1 1 140px;} #root .wh-section-title{text-transform:none;letter-spacing:0;font-size:15px;color:var(--ink);font-weight:600;} #root .wh-scan,#root .wh-loc,#root .v2-loc,#root .wh-locbtn em{background:var(--surface-soft);color:var(--ink);} #root .wh-locbtn{color:var(--ink);border:1px solid var(--linea);border-radius:8px;font-weight:500;} #root .wh-loc.none{background:#FFF0D9;color:#6E3D00;} #root .wh-card{box-shadow:none;border-radius:10px;}
+  #root .ly-stats{grid-template-columns:1fr 1fr;gap:0;background:var(--surface);border:1px solid var(--border);border-radius:10px;} #root .ly-stat{background:none;border-radius:0;padding:12px 16px;} #root .ly-stat:nth-child(even){border-left:1px solid var(--border);} #root .ly-stat:nth-child(n+3){border-top:1px solid var(--border);} #root .ly-stat b{font-weight:600;} #root .ly-stat span,#root .ly-sub{font-size:13px;} #root .ly-chip{border:0;background:none;border-radius:8px;font-weight:500;font-size:14px;min-height:42px;color:var(--ink-soft);} #root .ly-chip.on{background:var(--ink);color:#fff;font-weight:600;} #root .ly-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px;} #root .ly-chip{flex:0 0 auto;} #root .ly-row,#root .ly-box{border:1px solid var(--border);border-radius:10px;background:var(--surface);} #root .ly-name{font-weight:600;} #root .ly-sec{text-transform:none;letter-spacing:0;font-size:15px;color:var(--ink);font-weight:600;} #root .ly-mini button{border:1px solid var(--linea);border-radius:8px;min-height:40px;font-weight:500;font-size:13.5px;} #root .ly-badge{border-radius:6px;font-weight:600;font-size:12px;}
+  @media(max-width:899px){#root .v2-ticket.sheet{max-height:92dvh;border-radius:14px 14px 0 0;}}
+  @media(min-width:900px){
+    .ps.v2-app{flex-direction:row;} .ps-nav{order:0;display:flex;flex-direction:column;width:216px;background:var(--tinta);border:0;padding:20px 14px;gap:2px;} .ps-brand{display:flex;align-items:center;gap:11px;padding:0 6px 20px;color:#fff;} .ps-brand img{border-radius:8px;} .ps-brand b{display:block;font-family:'League Spartan',sans-serif;font-size:15.5px;font-weight:600;line-height:1.1;} .ps-brand small,.ps-who small{display:block;font-size:12.5px;color:#C5B3BE;margin-top:3px;}
+    .ps-nav button{flex-direction:row;justify-content:flex-start;gap:12px;min-height:46px;padding:0 12px;font-size:15px;color:#E4D9E0;border-radius:8px;} .ps-nav button:hover{background:rgba(255,255,255,.07);} .ps-nav button.on{background:rgba(255,255,255,.13);color:#fff;} .ps-nav em{position:static;margin-left:auto;} .ps-who{display:block;margin-top:auto;color:#fff;font-size:14.5px;padding:14px 12px 0;border-top:1px solid rgba(255,255,255,.14);} .ps-who b{font-weight:600;}
+    .ps-main{order:1;min-width:0;} .ps-head{background:none;color:var(--ink);padding:22px 24px 8px;min-height:0;} .ps-head h1{font-size:28px;} .ps-head button{display:none;} .ps-sell .ps-head{display:none;} .ps-col{margin:0;padding:12px 24px 40px;max-width:680px;} #root .modal{border-radius:14px;} #root .modal-overlay{align-items:center;}
+    #root .v2-search{margin:20px 20px 10px;} #root .v2-cats{padding:0 20px 12px;flex-wrap:wrap;} #root .v2-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));padding:0 0 24px;gap:0;} #root .pt{border-right:1px solid var(--border);} #root .pt:hover{background:#FAF8FA;} #root .v2-body>.v2-ticket{box-shadow:none;}
+  }
+</style>
 </head>
 <body>
 <div id="root"></div>
@@ -946,6 +984,7 @@ let state = {
   manualDiscount:null, discountModalOpen:false, discountType:"fixed", discountValueInput:"", discountCouponInput:"", discountReasonInput:"", discountError:"",
   saleNotes:"", notesModalOpen:false, notesDraft:"",
   barcodeScannerOpen:false, scannerLoading:false,
+  posTab:'vender', salesPeriod:'hoy', salesListError:false,
   salesListOpen:false, salesListLoading:false, salesListItems:[], salesListDetailId:null,
   exchangeModalOpen:false, exchangeSearchOut:'', exchangeSearchIn:'', exchangeOut:null, exchangeIn:null, exchangeMode:'cambio', exchangeVarPick:null, exchangeCondition:'bueno', exchangeReason:'', exchangeMethod:'Efectivo', exchangeBusy:false,
   checkoutReminderOpen:false, checkoutReminderShown:false, pendingPayMethod:null,
@@ -1070,6 +1109,9 @@ function icon(name, size){
   size = size || 15;
   const P = {
     x:'<path d="M18 6 6 18"/><path d="M6 6l12 12"/>',
+    'sale':'<path d="M5 2.5v19l2.3-1.5 2.4 1.5 2.3-1.5 2.3 1.5 2.4-1.5 2.3 1.5v-19l-2.3 1.5-2.4-1.5L12 4 9.7 2.5 7.3 4 5 2.5Z"/><path d="M14.5 9.2c-.4-.8-1.4-1.2-2.5-1.2-1.400 0-2.500.6-2.500 1.800 0 2.600 5 1.300 5 4 0 1.200-1.100 1.900-2.500 1.900-1.200 0-2.200-.5-2.600-1.400"/><path d="M12 6.800v10.200"/>',
+    'register':'<rect x="3" y="15" width="18" height="6" rx="1.500"/><path d="M10.500 18h3"/><path d="M5 15l1.300-6h11.400L19 15"/><path d="M9.500 9V6.500"/><rect x="6" y="2.500" width="7" height="4" rx="1"/><path d="M9.500 12h.01M12 12h.01M14.500 12h.01"/>',
+    bag:'<path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
     check:'<path d="M20 6 9 17l-5-5"/>',
     printer:'<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
     pause:'<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>',
@@ -1141,6 +1183,7 @@ async function handlePosSearchKeydown(e){
 const EXCHANGE_METHODS = ['Efectivo','Transferencia','Tarjeta'];
 function exVariantsOf(p){ return (p && p.variants && p.variants.length) ? p.variants : []; }
 function openExchangeModal(){
+  if(posDeny('cambios')) return;
   state.exchangeModalOpen = true; state.exchangeMode='cambio'; state.exchangeSearchOut=''; state.exchangeSearchIn='';
   state.exchangeOut=null; state.exchangeIn=null; state.exchangeVarPick=null; state.exchangeCondition='bueno';
   state.exchangeReason=''; state.exchangeMethod='Efectivo'; state.exchangeBusy=false;
@@ -1607,7 +1650,7 @@ function resumeHeldSale(id){
   state.cart = h2.cart; state.manualDiscount = h2.manualDiscount || null; state.activeCustomer = h2.customer || null;
   state.saleNotes = h2.notes || ''; state.payMethod = h2.payMethod || 'Efectivo'; state.splitAmounts = h2.splitAmounts || {};
   saveHeldSales(); savePosCart();
-  state.heldOpen = false; showToast('Venta retomada'); render();
+  state.heldOpen = false; state.posTab = 'vender'; showToast('Venta retomada'); render();
 }
 function discardHeldSale(id){
   const h = state.heldSales.find(x=>x.id===id); if(!h) return;
@@ -1691,7 +1734,7 @@ async function posRestoreStock(sale){
   });
 }
 /* Corregir una venta ya cobrada (cliente, nota, método de pago) sin anularla. */
-function openSaleEdit(id){
+function openSaleEdit(id){ if(posDeny('anular')) return;
   const v = state.salesListItems.find(x=>x.id===id); if(!v) return;
   if(v.status==='Cancelado'){ showToast('Esa venta está cancelada'); return; }
   if(v.cashRegisterId !== (state.activeCashRegister && state.activeCashRegister.id)){ alert('Esa venta pertenece a una caja que ya se cerró; corrígela desde el panel de administración.'); return; }
@@ -1721,6 +1764,7 @@ function renderSaleEditModal(){
   </div></div>`;
 }
 function openVoidSale(id){
+  if(posDeny('anular')) return;
   const v = state.salesListItems.find(x=>x.id===id); if(!v) return;
   if(v.status==='Cancelado'){ showToast('Esa venta ya está cancelada'); return; }
   if(v.cashRegisterId !== (state.activeCashRegister && state.activeCashRegister.id)){
@@ -1809,63 +1853,20 @@ function sendSaleReceiptWhatsapp(sale){
 }
 
 /* ---- Lista de ventas del día, sin salir del Punto de Venta ---- */
-function openSalesList(){
-  state.salesListOpen = true; state.salesListLoading = true; state.salesListItems = []; state.salesListDetailId = null;
-  render();
-  loadSalesList();
-}
+function openSalesList(){ posGo('ventas'); }
 async function loadSalesList(){
+  const t0 = new Date(); t0.setHours(0,0,0,0);
+  const cr = state.activeCashRegister, op = cr && cr.openedAt ? new Date(cr.openedAt) : t0, since = op < t0 ? op : t0;
   try{
-    const todayStart = new Date(); todayStart.setHours(0,0,0,0);
-    // ANTES: traía TODAS las ventas del centro desde siempre y filtraba "hoy" en el navegador (miles de
-    // lecturas cada vez que se abría la lista). Ahora el servidor solo entrega lo de hoy (un solo campo,
-    // sin índice compuesto) y el centro se filtra aquí.
-    const snap = await db.collection('sales').where('date','>=', todayStart.toISOString()).get();
-    const items = snap.docs.map(d=>({id:d.id, ...d.data()})).filter(s=> s.centerId===state.activeCenter.id && new Date(s.date) >= todayStart);
+    // Una sola consulta (un campo, sin índice compuesto): desde que se abrió la caja o desde hoy, lo que sea antes.
+    const snap = await db.collection('sales').where('date','>=', since.toISOString()).get();
+    const items = snap.docs.map(d=>({id:d.id, ...d.data()})).filter(v=> v.centerId===state.activeCenter.id && new Date(v.date) >= since);
     items.sort((a,b)=> new Date(b.date) - new Date(a.date));
-    state.salesListItems = items;
-  }catch(e){ console.error('No se pudo cargar la lista de ventas', e); state.salesListItems = []; }
+    state.salesListItems = items; state.salesListError = false;
+  }catch(e){ console.error('No se pudo cargar la lista de ventas', e); state.salesListItems = []; state.salesListError = true; }
   state.salesListLoading = false; render();
 }
-function closeSalesList(){ state.salesListOpen = false; state.salesListDetailId = null; render(); }
-function renderSalesListModal(){
-  const total = state.salesListItems.filter(v=>v.status!=='Cancelado').reduce((s,v)=>s+(v.total||0),0);
-  const detail = state.salesListDetailId ? state.salesListItems.find(v=>v.id===state.salesListDetailId) : null;
-  return `
-  <div class="modal-overlay">
-    <div class="modal" style="max-width:420px;max-height:80vh;overflow-y:auto;">
-      ${detail ? `
-        <h3>Venta ${detail.orderNumber?'#'+String(detail.orderNumber).padStart(4,'0'):''}</h3>
-        <div class="panel-sub">${new Date(detail.date).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'})} · ${detail.cashierName||''}</div>
-        <div style="margin:12px 0;">
-          ${(detail.items||[]).map(it=>`<div style="display:flex;justify-content:space-between;padding:6px 0;font-size:13px;"><span>${it.qty}x ${it.name}</span><span>${money(it.price*it.qty)}</span></div>`).join('')}
-        </div>
-        <div style="display:flex;justify-content:space-between;font-weight:800;border-top:1px solid var(--border);padding-top:10px;">
-          <span>Total (${detail.paymentMethod||''})</span><span>${money(detail.total)}</span>
-        </div>
-        ${detail.customerName ? `<div class="panel-sub" style="margin-top:8px;">Cliente: ${detail.customerName}</div>` : ''}
-        ${detail.status==='Cancelado' ? `<div class="note-box" style="margin-top:12px;color:var(--rose);font-weight:700;">${icon('ban',14)} Venta cancelada${detail.cancelReason?': '+String(detail.cancelReason).replace(/</g,'&lt;'):''}${detail.cancelledBy?' · '+String(detail.cancelledBy).replace(/</g,'&lt;'):''}</div>` : ''}
-        <button class="btn-secondary" style="margin-top:14px;" onclick="printSaleTicket(state.salesListItems.find(v=>v.id===state.salesListDetailId))">${icon('printer',15)} Imprimir ticket</button>
-        <button class="btn-secondary" style="color:var(--green);" onclick="sendSaleReceiptWhatsapp(state.salesListItems.find(v=>v.id===state.salesListDetailId))">${icon('message-circle',15)} Enviar recibo por WhatsApp</button>
-        <button class="btn-secondary" onclick="sendSaleToDelivery(state.salesListItems.find(v=>v.id===state.salesListDetailId))">${icon('truck',15)} Enviar al repartidor</button>
-        ${detail.status!=='Cancelado' ? `<button class="btn-secondary" onclick="openSaleEdit('${detail.id}')">Corregir cliente / nota / pago</button><button class="btn-secondary" style="color:var(--rose);" onclick="openVoidSale('${detail.id}')">${icon('ban',15)} Anular venta</button>` : ''}
-        <button class="btn-secondary" style="margin-top:8px;" onclick="state.salesListDetailId=null;render()">← Volver a la lista</button>
-      ` : `
-        <h3>Ventas de hoy</h3>
-        ${state.salesListLoading ? `<div style="padding:20px 0;text-align:center;color:var(--ink-soft);">Cargando…</div>` :
-          state.salesListItems.length===0 ? `<div style="padding:20px 0;text-align:center;color:var(--ink-soft);">Todavía no hay ventas hoy en ${state.activeCenter.name}.</div>` : `
-          <div class="panel-sub" style="margin-bottom:10px;">${state.salesListItems.filter(v=>v.status!=='Cancelado').length} venta(s) · Total: ${money(total)}</div>
-          ${state.salesListItems.map(v=>`
-            <button class="cashier-item" style="width:100%;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;text-align:left;" onclick="state.salesListDetailId='${v.id}';render()">
-              <span>${v.orderNumber?'#'+String(v.orderNumber).padStart(4,'0'):''} · ${new Date(v.date).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})}${v.cashierName?' · '+v.cashierName:''}${v.status==='Cancelado'?' · <b style="color:var(--rose);">Cancelada</b>':''}</span>
-              <span style="font-weight:800;${v.status==='Cancelado'?'text-decoration:line-through;opacity:.5;':''}">${money(v.total)}</span>
-            </button>`).join('')}
-        `}
-      `}
-      <button class="btn-secondary" onclick="closeSalesList()">Cerrar</button>
-    </div>
-  </div>`;
-}
+function closeSalesList(){ posGo('vender'); }
 // El catálogo puede tener cientos de productos: en vez de dibujar todas las tarjetas
 // de golpe (lento en tablets y hace scroll interminable), se muestran de a poco con
 // un botón "Ver más". Se reinicia cada que cambia la búsqueda o la categoría activa.
@@ -2002,6 +2003,10 @@ function handleLogout(){
   state.activeCashRegister=null; state.cashRegisterChecked=false;
 }
 
+/* Permisos del cajero en el Punto de Venta (dic 2026): se ponen en el panel → Usuarios → Permisos.
+   Sin configurar = permitido. Un administrador siempre puede. */
+function posCan(k){ const c = state.activeCashier; return !c || c.role==='administrador' || !c.posPerms || c.posPerms[k]!==false; }
+function posDeny(k){ if(posCan(k)) return false; showToast('Tu usuario no tiene permiso para esto'); return true; }
 function selectCashier(c){ if(typeof c==='string') c = state.cashiers.find(x=>x.id===c); if(!c) return; state.activeCashier = c; state.pinInput=''; state.pinError=''; state.pinConfirmed=false; render(); }
 /* PIN (QA-06): el panel guarda solo una huella SHA-256 con sal (pinHash + pinSalt), ya no el PIN en
    texto, y el botón de cada cajero ya no lleva sus datos dentro de la página. Tras 5 intentos
@@ -2175,7 +2180,7 @@ async function loadCashRegister(){
     state.activeCashRegister = snap.empty ? null : {id:snap.docs[0].id, ...snap.docs[0].data()};
     // Si la caja que se retoma se abrió otro día (se le olvidó cerrarla al terminar el
     // turno anterior), se avisa en vez de dejarla resumir en silencio como si nada.
-    state.cashRegisterStale = state.activeCashRegister ? (new Date(state.activeCashRegister.openedAt).toDateString() !== new Date().toDateString()) : false;
+    state.cashRegisterStale = state.activeCashRegister ? posCashLate(state.activeCashRegister) : false;
   }catch(e){ console.error(e); showToast('No se pudo verificar la caja'); state.activeCashRegister=null; }
   state.cashRegisterChecked = true; state.cashRegisterLoading = false; render();
 }
@@ -2198,7 +2203,7 @@ async function openCashRegister(){
   try{
     const ref = await db.collection('cashRegisters').add(payload);
     state.activeCashRegister = {id:ref.id, ...payload};
-    state.openingAmountInput=''; state.openingDenomMode=false; state.openingDenoms={};
+    state.openingAmountInput=''; state.openingDenomMode=false; state.openingDenoms={}; state.posTab='vender'; state.cashRegisterStale=false;
     showToast('Caja abierta');
   }catch(e){ console.error(e); showToast('No se pudo abrir la caja'); }
   state.openingSubmitting = false; render();
@@ -2219,7 +2224,7 @@ function renderCashOpenScreen(){
 
 function movId(){ return 'm'+Date.now().toString(36)+Math.random().toString(36).slice(2,4); }
 /* Corregir o quitar un retiro/ingreso mal capturado (los de apartados se corrigen desde Apartados). */
-function openMovEdit(i){
+function openMovEdit(i){ if(posDeny('movimientos')) return;
   const m = (state.activeCashRegister.movements||[])[i];
   if(!m) return;
   if(m.layawayId){ showToast('Ese movimiento viene de un apartado: corrígelo desde Apartados (anular abono)'); return; }
@@ -2250,7 +2255,7 @@ async function deleteMovement(i){
 function renderMovEditModal(){
   const e = state.movEdit; if(!e) return '';
   return `<div class="modal-overlay"><div class="modal" style="max-width:360px;"><h3>Corregir movimiento</h3>
-    <div class="pay-row" style="margin:14px 0 12px;"><button class="pay-btn ${e.type==='retiro'?'active':''}" onclick="state.movEdit.type='retiro';render()">Retiro</button><button class="pay-btn ${e.type==='ingreso'?'active':''}" onclick="state.movEdit.type='ingreso';render()">Ingreso</button></div>
+    <div class="pay-row" style="margin:14px 0 12px;"><button class="pay-btn ${e.type==='retiro'?'active':''}" onclick="state.movEdit.type='retiro';render()">Sacar</button><button class="pay-btn ${e.type==='ingreso'?'active':''}" onclick="state.movEdit.type='ingreso';render()">Meter</button></div>
     <div class="form-field"><label>Monto</label><input class="field-input" type="number" inputmode="decimal" value="${e.amount}" oninput="state.movEdit.amount=this.value"></div>
     <div class="form-field"><label>Motivo (opcional)</label><input class="field-input" type="text" value="${String(e.note).replace(/"/g,'&quot;')}" oninput="state.movEdit.note=this.value"></div>
     <div class="err">${e.error||''}</div>
@@ -2260,6 +2265,7 @@ function renderMovEditModal(){
   </div></div>`;
 }
 async function saveCashMovement(){
+  if(posDeny('movimientos')) return;
   const amount = Number(state.movementAmount);
   if(state.movementAmount.trim()==='' || isNaN(amount) || amount<=0){ state.movementError='Ingresa un monto válido'; render(); return; }
   const mov = {id: movId(), type: state.movementType, amount, note: state.movementNote.trim(), date: new Date().toISOString()};
@@ -2274,44 +2280,14 @@ async function saveCashMovement(){
   }catch(e){ console.error(e); showToast('No se pudo registrar el movimiento'); }
   render();
 }
-function renderCashPanelModal(){
-  const cr = state.activeCashRegister;
-  const movs = cr.movements||[];
-  const totalRetiros = movs.filter(m=>m.type==='retiro').reduce((s,m)=>s+m.amount,0);
-  const totalIngresos = movs.filter(m=>m.type==='ingreso').reduce((s,m)=>s+m.amount,0);
-  return `
-  <div class="modal-overlay">
-    <div class="modal">
-      <h3>Caja · ${cr.centerName}</h3>
-      <p style="font-size:12.5px;color:var(--ink-soft);margin-bottom:12px;">Abierta por ${cr.cashierName} desde ${new Date(cr.openedAt).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</p>
-      <div class="order-detail" style="margin-bottom:12px;">
-        <div><span>Fondo inicial</span><span>${money(cr.openingAmount)}</span></div>
-        <div><span>Ingresos registrados</span><span>${money(totalIngresos)}</span></div>
-        <div><span>Retiros registrados</span><span>-${money(totalRetiros)}</span></div>
-      </div>
-      ${movs.length ? `
-        <div style="max-height:190px;overflow-y:auto;margin-bottom:14px;">
-          ${movs.map((m,i)=>({m,i})).reverse().map(({m,i})=>`
-            <div class="sale-item" style="font-size:12px;padding:6px 0;gap:8px;">
-              <div class="name" style="min-width:0;overflow-wrap:anywhere;">${m.type==='retiro'?'↓ Retiro':'↑ Ingreso'}${m.note?` — ${String(m.note).replace(/</g,'&lt;')}`:''}${m.editedAt?' <i>(corregido)</i>':''}</div>
-              <div style="font-weight:700;white-space:nowrap;">${m.type==='retiro'?'-':''}${money(m.amount)}</div>
-              ${m.layawayId?'':`<button class="pill-btn" style="padding:2px 8px;font-size:11px;" aria-label="Corregir movimiento" onclick="openMovEdit(${i})">Editar</button>`}
-            </div>`).join('')}
-        </div>` : ''}
-      <button class="btn-primary" style="margin-bottom:8px;" onclick="state.cashPanelOpen=false;state.movementModalOpen=true;render()">Registrar retiro / ingreso</button>
-      <button class="btn-primary" style="background:var(--navy);margin-bottom:0;" onclick="state.cashPanelOpen=false;openCashClose()">Cerrar caja</button>
-      <button class="btn-secondary" onclick="state.cashPanelOpen=false;render()">Cerrar</button>
-    </div>
-  </div>`;
-}
 function renderMovementModal(){
   return `
   <div class="modal-overlay">
     <div class="modal" style="max-width:360px;">
-      <h3>Registrar movimiento</h3>
+      <h3>${state.movementType==='retiro'?'Sacar dinero de la caja':'Meter dinero a la caja'}</h3>
       <div class="pay-row" style="margin:14px 0 12px;">
-        <button class="pay-btn ${state.movementType==='retiro'?'active':''}" onclick="state.movementType='retiro';render()">Retiro</button>
-        <button class="pay-btn ${state.movementType==='ingreso'?'active':''}" onclick="state.movementType='ingreso';render()">Ingreso</button>
+        <button class="pay-btn ${state.movementType==='retiro'?'active':''}" onclick="state.movementType='retiro';render()">Sacar</button>
+        <button class="pay-btn ${state.movementType==='ingreso'?'active':''}" onclick="state.movementType='ingreso';render()">Meter</button>
       </div>
       <div class="form-field"><label>Monto</label>
         <input class="field-input" type="number" inputmode="decimal" placeholder="Ej. 200" value="${state.movementAmount}" oninput="state.movementAmount=this.value">
@@ -2445,16 +2421,16 @@ function renderCashCloseScreen(){
   const counted = Number(state.closingCountedCash)||0;
   const diff = hasCounted ? (counted - s.expectedCash) : null;
   return `<div class="receipt-screen"><div class="receipt-card close-card" style="text-align:left;">
-    <h2 style="text-align:center;margin-bottom:14px;">Cerrar caja</h2>
+    <h2 style="margin-bottom:14px;">Corte de caja</h2>
     <div class="order-detail" style="margin-bottom:12px;">
       <div><span>Cajero</span><span>${cr.cashierName}</span></div>
       <div><span>Centro</span><span>${cr.centerName}</span></div>
       <div><span>Fondo inicial</span><span>${money(cr.openingAmount)}</span></div>
       ${PAY_METHODS.map(m=>`<div><span>Ventas en ${m}</span><span>${money(s.byPayment[m]||0)}</span></div>`).join('')}
-      ${s.lyBy && (s.lyBy.Efectivo||s.lyBy.Tarjeta||s.lyBy.Transferencia) ? `<div style="font-weight:700;margin-top:6px;"><span>Abonos de apartados</span><span></span></div>${PAY_METHODS.map(m=>s.lyBy[m]?`<div><span>&nbsp;&nbsp;en ${m}${m==='Efectivo'?' (incluido en ingresos)':''}</span><span>${money(s.lyBy[m])}</span></div>`:'').join('')}` : ''}
-      <div><span>Ingresos de caja</span><span>${money(s.ingresos)}</span></div>
-      <div><span>Retiros de caja</span><span>-${money(s.retiros)}</span></div>
-      <div style="font-weight:800;border-top:1px dashed var(--border);margin-top:6px;padding-top:6px;"><span>Efectivo esperado</span><span>${money(s.expectedCash)}</span></div>
+      ${s.lyBy && (s.lyBy.Efectivo||s.lyBy.Tarjeta||s.lyBy.Transferencia) ? `<div style="font-weight:700;margin-top:6px;"><span>Abonos de apartados</span><span></span></div>${PAY_METHODS.map(m=>s.lyBy[m]?`<div><span>&nbsp;&nbsp;en ${m}${m==='Efectivo'?' (incluido en lo que entró)':''}</span><span>${money(s.lyBy[m])}</span></div>`:'').join('')}` : ''}
+      <div><span>Dinero que entró</span><span>${money(s.ingresos)}</span></div>
+      <div><span>Dinero que salió</span><span>-${money(s.retiros)}</span></div>
+      <div style="font-weight:800;border-top:1px dashed var(--border);margin-top:6px;padding-top:6px;"><span>Efectivo que debe haber</span><span>${money(s.expectedCash)}</span></div>
     </div>
     <button type="button" class="denom-toggle" onclick="toggleDenomMode()">${state.closingDenomMode?'Escribir el total directo':'Contar por billetes y monedas'}</button>
     ${state.closingDenomMode ? renderDenomBox() : `<div class="form-field"><label>Efectivo contado</label>
@@ -2465,7 +2441,7 @@ function renderCashCloseScreen(){
       <input class="field-input" type="text" placeholder="Ej. faltó cambio al inicio del turno" value="${state.closingNotes}" oninput="state.closingNotes=this.value">
     </div>
     <div class="err">${state.closingError||''}</div>
-    <button class="btn-primary" onclick="confirmCashClose()">Confirmar cierre</button>
+    <button class="btn-primary" onclick="confirmCashClose()">Cerrar caja</button>
     <button class="btn-secondary" onclick="state.closingOpen=false;render()">Cancelar</button>
   </div></div>`;
 }
@@ -2737,6 +2713,7 @@ function currentDiscountAmount(){
 }
 function saleTotal(){ return Math.max(0, cartTotal() - currentDiscountAmount()); }
 function openDiscountModal(){
+  if(posDeny('descuentos')) return;
   state.discountType = state.manualDiscount ? state.manualDiscount.type : 'fixed';
   state.discountValueInput = state.manualDiscount && state.manualDiscount.type!=='coupon' ? String(state.manualDiscount.value) : '';
   state.discountCouponInput = state.manualDiscount && state.manualDiscount.type==='coupon' ? state.manualDiscount.coupon.code : '';
@@ -3403,7 +3380,7 @@ async function chargeSaleInner(payments){
     console.error(e); showToast('No se pudo registrar la venta');
   }
 }
-function newSale(){ state.saleDone=false; state.checkoutReminderShown=false; state.lastChange=null; state.lastCashReceived=null; render(); setTimeout(()=>{ const i=document.getElementById("pos-search-input"); if(i && posDesktop()) i.focus(); },30); }
+function newSale(){ state.posTab='vender'; state.saleDone=false; state.checkoutReminderShown=false; state.lastChange=null; state.lastCashReceived=null; render(); setTimeout(()=>{ const i=document.getElementById("pos-search-input"); if(i && posDesktop()) i.focus(); },30); }
 function renderLogin(){
   return `
   <div class="login-screen"><div class="card">
@@ -3548,10 +3525,10 @@ const _searchIdx = new Map();
 function productSearchEntry(p){
   const cats = ((p.categories&&p.categories.length)?p.categories:(p.cat?[p.cat]:[])).join(' ');
   const vs = (p.variants||[]).map(v=>(v.sku||'')+' '+(v.name||'')+' '+Object.values(v.combo||{}).join(' ')).join(' ');
-  const sig = (p.name||'')+'|'+cats+'|'+(p.sku||'')+'|'+(p.barcode||'')+'|'+(p.location||'')+'|'+vs;
+  const sig = (p.name||'')+'|'+(p.searchAlias||'')+'|'+cats+'|'+(p.sku||'')+'|'+(p.barcode||'')+'|'+(p.location||'')+'|'+vs;
   let e = _searchIdx.get(p.id);
   if(e && e.sig===sig) return e;
-  const name = searchClean(p.name), catsN = searchClean(cats), loc = searchClean(p.location), code = searchClean((p.sku||'')+' '+(p.barcode||'')+' '+vs);
+  const name = searchClean((p.name||'')+' '+(p.searchAlias||'')), catsN = searchClean(cats), loc = searchClean(p.location), code = searchClean((p.sku||'')+' '+(p.barcode||'')+' '+vs);
   e = {sig, name, cats:catsN, loc, code, words:new Set((name+' '+catsN).split(' ').filter(w=>w.length>=3))};
   _searchIdx.set(p.id, e);
   return e;
@@ -3724,7 +3701,10 @@ function renderDeskCart(entries){
    · al cobrar se revisa todo en una transacción, como siempre;
    · si catalogo.json no está disponible, se lee de Firebase como antes (sin los costos). */
 const POS_CAT_KEY = 'cdlp_pos_catalog_v1';
-function posSlim(p){ const c = {...p}; delete c.desc; delete c.images; delete c.longDesc; return c; }
+// Foto chica para la lista: sale del catálogo. Se guarda aparte porque al leer el producto fresco de Firebase puede no venir la ruta.
+const POS_THUMBS = {};
+function posRowImg(p){ if(p.thumb) POS_THUMBS[p.id] = p.thumb; return p.thumb || POS_THUMBS[p.id] || ''; }
+function posSlim(p){ const c = {...p}, im = (p.images||[])[0]; if(typeof im==='string' && im.length<600) c.thumb = im; delete c.desc; delete c.images; delete c.longDesc; return c; }
 function posMarkApprox(p){ p._cat = true; (p.variants||[]).forEach(v=>{ if(v && !v.stockByCenter) v._approx = true; }); return p; }
 async function posLoadProducts(){
   // Antes, si el navegador decía "sin conexión" (algunos lo dicen aunque sí hay internet) no se
@@ -3889,15 +3869,12 @@ function posProdCard(p){
   const stock = posStockOf(p), out = stock<=0, inCart = posCartQtyOf(p.id);
   const color = catColor(p.cat), loading = state.freshLoadingId===p.id;
   return `
-  <div class="pt ${out?'pt-out':''} ${inCart?'pt-in':''}" style="--cc:${color};">
+  <div class="pt ${out?'pt-out':''} ${inCart?'pt-in':''}">
     <button type="button" class="pt-main" ${out?'disabled aria-disabled="true"':''} onclick="addToCart('${p.id}')" aria-label="Agregar ${escHtml(p.name)}, ${money(dp.price)}${out?', agotado':''}">
-      <span class="pt-cat">${escHtml(posCatOf(p))}</span>
-      <span class="pt-name">${escHtml(p.name)}</span>
-      <span class="pt-price">${dp.from?'<small>Desde</small> ':''}${money(dp.price)}${dp.was?` <s>${money(dp.was)}</s>`:''}</span>
-      <span class="pt-meta">
-        <span class="pt-stock ${out?'zero':stock<=2?'low':''}">${loading?'Revisando…':out?'Agotado':hasVariants?`${(p.variants||[]).length} opciones`:`${stock} disp.`}</span>
-        ${dp.was?`<span class="pt-sale">Oferta</span>`:''}
-      </span>
+      <span class="pt-img">${posRowImg(p)?`<img src="${escHtml(posThumb(posRowImg(p)))}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}</span>
+      <span class="pt-txt"><span class="pt-name">${escHtml(p.name)}</span>
+        <span class="pt-meta"><span class="pt-price">${dp.from?'<small>Desde</small> ':''}${money(dp.price)}${dp.was?` <s>${money(dp.was)}</s>`:''}</span>
+        <span class="pt-stock ${out?'zero':stock<=2?'low':''}">${loading?'Revisando…':out?'Agotado':hasVariants?`${(p.variants||[]).length} opciones`:`${stock} disponible${stock===1?'':'s'}`}</span></span></span>
     </button>
     ${inCart?`<span class="pt-badge" aria-label="${inCart} en la venta">${inCart}</span>`:''}
     <button type="button" class="pt-info" onclick="openPosInfo('${p.id}')" aria-label="Ver precio y existencias de ${escHtml(p.name)}" title="Ver precio y existencias al día">i</button>
@@ -3909,52 +3886,124 @@ function posFilteredProducts(){
   if(state.activeCat===FREQUENT_CAT){
     const byId = {}; state.products.forEach(p=>byId[p.id]=p);
     list = frequentIds.map(id=>byId[id]).filter(Boolean);
-  } else list = (!state.activeCat || state.activeCat==="Todos") ? state.products : state.products.filter(p=>(p.categories||[p.cat]).includes(state.activeCat));
+  } else list = (!state.activeCat || state.activeCat==="Todos") ? state.products : state.products.filter(p=>posInCat(p, state.activeCat));
   if(state.search.trim()) list = searchProducts(state.search, state.activeCat===FREQUENT_CAT ? state.products : list);
   // Disponibles primero
   return list.slice().sort((a,b)=>(posStockOf(b)>0)-(posStockOf(a)>0));
 }
+// Los mismos 7 grupos de la tienda (ver CATEGORY_GROUPS en index.html). Una categoría suelta sale al final.
+const POS_GROUPS = [
+  ['Juguetes',['Vibradores','Succionadores','Masturbadores','Anillos y fundas','Anal']], ['Dildos',['Dildos y arneses']], ['Bondage',['Bondage']],
+  ['Lubricantes y cuidado',['Lubricantes','Condones y cuidado']], ['Sensaciones',['Estimulantes y retardantes']],
+  ['Juegos y regalos',['Juegos y despedidas','Masaje y seducción','Dulce tentación','Tarjetas de regalo']], ['Ropa y lencería',['Lencería','Ropa para él']],
+];
+function posGroupNames(){ const all = state.categories||[], used = new Set(POS_GROUPS.flatMap(g=>g[1])); return [...POS_GROUPS.filter(g=>g[1].some(c=>all.includes(c))).map(g=>g[0]), ...all.filter(c=>!used.has(c))]; }
+function posInCat(p, c){ const g = POS_GROUPS.find(x=>x[0]===c), l = g ? g[1] : [c]; return (p.categories||[p.cat]).some(x=>l.includes(x)); }
 function posSetCat(c){ state.activeCat = c; state.prodGridLimit = PROD_GRID_PAGE_SIZE; render(); const g = document.querySelector('.v2-grid'); if(g) g.scrollTop = 0; }
-function renderPosHeader(){
-  const stale = state.cashRegisterStale;
+/* ============== NAVEGACIÓN DEL PUNTO DE VENTA (dic 2026) ==============
+   Cinco lugares fijos, abajo en el celular y a la izquierda en pantallas grandes. Cada uno es una
+   pantalla completa, no una ventanita: Vender, Ventas (lo que ya se vendió), Apartados, Caja (el
+   dinero) y Más. Ventas y Caja se enlazan entre sí porque salen de los mismos datos. */
+const POS_TABS = [
+  {k:'vender', label:'Vender', ic:'bag'}, {k:'ventas', label:'Ventas', ic:'sale'}, {k:'apartados', label:'Apartados', ic:'calendar'},
+  {k:'caja', label:'Caja', ic:'register'}, {k:'mas', label:'Más', ic:'menu'},
+];
+function posGo(k){
+  if(k==='ventas' && posDeny('ventas')) return;
+  state.posTab = k; state.ticketOpen = false; state.salesListDetailId = null; state.lyDetailId = null;
+  if(k==='ventas' || k==='caja'){ state.salesListLoading = true; state.salesListError = false; }
+  render(); const pg = document.querySelector('.ps-page'); if(pg) pg.scrollTop = 0;
+  if(k==='ventas' || k==='caja') loadSalesList();
+  if(k==='apartados') lyLoad(true);
+}
+// Las banderas viejas (abrir caja, ventas o apartados desde otra parte) ahora llevan a su pantalla.
+function posNormalizeTab(){
+  if(state.cashPanelOpen){ state.cashPanelOpen = false; if(state.posTab!=='caja') state.posTab = 'caja'; }
+  if(state.lyOpen){ state.lyOpen = false; state.posTab = 'apartados'; }
+  if(state.salesListOpen){ state.salesListOpen = false; state.posTab = 'ventas'; }
+}
+function renderPosNav(){
+  const n = cartCount(), od = (state.lyList||[]).filter(l=>{ try{ return lyOverdue(l); }catch(e){ return false; } }).length;
+  const bd = {vender:n, apartados:od, caja:state.cashRegisterStale?'!':0, mas:state.heldSales.length};
+  return `<nav class="ps-nav" aria-label="Secciones">
+    <div class="ps-brand"><img src="/assets/apps/pos-192.png" alt="" width="34" height="34"><div><b>${escHtml((state.settings&&state.settings.storeName)||'Punto de venta')}</b><small>Punto de venta</small></div></div>
+    ${POS_TABS.filter(t=>t.k!=='ventas'||posCan('ventas')).map(t=>`<button class="${state.posTab===t.k?'on':''}" ${state.posTab===t.k?'aria-current="page"':''} onclick="posGo('${t.k}')">${icon(t.ic,21)}<span>${t.label}</span>${bd[t.k]?`<em>${bd[t.k]}</em>`:''}</button>`).join('')}
+    <div class="ps-who"><b>${escHtml(state.activeCashier.name)}</b><small>${escHtml(state.activeCenter.name)}</small></div>
+  </nav>`;
+}
+function renderPosHead(){
+  const t = POS_TABS.find(x=>x.k===state.posTab) || POS_TABS[0];
+  return `<header class="ps-head"><h1>${t.label}</h1><button onclick="posGo('mas')" aria-label="${escHtml(state.activeCashier.name)}, ver opciones">${escHtml(state.activeCashier.name)}</button></header>`;
+}
+/* ---- Datos de la caja abierta: mismas cuentas que el corte (openCashClose) ---- */
+function posRegisterSummary(){
+  const cr = state.activeCashRegister, by = {}; PAY_METHODS.forEach(m=>by[m]=0);
+  const sales = (state.salesListItems||[]).filter(v=>v.cashRegisterId===cr.id && v.status!=='Cancelado');
+  sales.forEach(v=>salePayments(v).forEach(pm=>{ const m = by.hasOwnProperty(pm.method) ? pm.method : 'Efectivo'; by[m] += (pm.amount||0); }));
+  const movs = cr.movements||[], sum = t=>movs.filter(m=>m.type===t).reduce((a,m)=>a+m.amount,0);
+  const ingresos = sum('ingreso'), retiros = sum('retiro');
+  return {n:sales.length, total:sales.reduce((a,v)=>a+(v.total||0),0), by, ingresos, retiros, expected:(cr.openingAmount||0)+(by['Efectivo']||0)+ingresos-retiros};
+}
+// Cada cuánto se hace el corte: lo elige en el panel, Dinero > Caja (semanal si no ha elegido).
+function posCashLate(cr){ const days = state.settings && state.settings.cashCutFreq==='diario' ? 1 : 8; return Date.now()-new Date(cr.openedAt).getTime() >= days*86400000; }
+function posOpenedLabel(){ return new Date(state.activeCashRegister.openedAt).toLocaleString('es-MX',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}); }
+function posSalesError(){ return `<div class="ps-empty"><b>No se pudieron cargar las ventas</b><span>Revisa el internet y vuelve a intentar.</span><button class="btn-secondary" onclick="posGo(state.posTab)">Reintentar</button></div>`; }
+const psRow = (l,v,cls)=>`<div class="ps-kv ${cls||''}"><span>${l}</span><b>${v}</b></div>`;
+function renderVentasPage(){
+  const d = state.salesListDetailId ? state.salesListItems.find(v=>v.id===state.salesListDetailId) : null;
+  if(d) return renderSaleDetail(d);
+  const t0 = new Date(); t0.setHours(0,0,0,0);
+  const P = state.salesPeriod, list = state.salesListItems.filter(v=>P==='hoy' ? new Date(v.date)>=t0 : v.cashRegisterId===state.activeCashRegister.id);
+  const ok = list.filter(v=>v.status!=='Cancelado'), total = ok.reduce((a,v)=>a+(v.total||0),0), by = {};
+  ok.forEach(v=>salePayments(v).forEach(pm=>{ by[pm.method] = (by[pm.method]||0)+(pm.amount||0); }));
+  const day = v=>new Date(v.date).toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'}); let last = '';
   return `
-  <header class="v2-top">
-    <div class="v2-who">
-      <div class="v2-avatar" aria-hidden="true">${escHtml(posInitials(state.activeCashier.name))}</div>
-      <div style="min-width:0;">
-        <div class="v2-name">${escHtml(state.activeCashier.name)}</div>
-        <div class="v2-sub">${icon('map-pin',12)} ${escHtml(state.activeCenter.name)} · <span class="v2-dot ${stale?'warn':''}"></span> ${stale?'Caja de otro día':'Caja abierta'}</div>
-      </div>
-    </div>
-    <nav class="v2-actions" aria-label="Opciones del punto de venta">
-      <button class="v2-act" aria-label="Ventas de hoy" onclick="openSalesList()">${icon('receipt',18)}<span>Ventas</span></button>
-      <button class="v2-act" aria-label="Apartados" onclick="openLayaways()">${icon('wallet',18)}<span>Apartados</span></button>
-      <button class="v2-act" aria-label="Caja" onclick="state.cashPanelOpen=true;render()">${icon('dollar-sign',18)}<span>Caja</span></button>
-      <div class="top-more-wrap">
-        <button class="v2-act" onclick="event.stopPropagation();state.posMoreMenuOpen=!state.posMoreMenuOpen;render()" aria-label="Más opciones" aria-expanded="${!!state.posMoreMenuOpen}">${icon('menu',18)}<span>Más</span></button>
-        ${state.posMoreMenuOpen ? `
-        <div class="top-more-overlay" onclick="state.posMoreMenuOpen=false;render()"></div>
-        <div class="top-more-menu" onclick="event.stopPropagation()">
-          <button onclick="state.posMoreMenuOpen=false;openExchangeModal()">${icon('refresh-cw')} Devolución o cambio</button>
-          <button onclick="state.posMoreMenuOpen=false;openWarehouseView()">${icon('map-pin')} Almacén: dónde está cada producto</button>
-          <button onclick="state.posMoreMenuOpen=false;posReloadProducts()">${icon('refresh-cw')} Actualizar lista de productos</button>
-          <button onclick="state.posMoreMenuOpen=false;state.drawerModalOpen=true;render()">${icon('wallet')} Abrir cajón de dinero</button>
-          ${state.heldSales.length ? `<button onclick="state.posMoreMenuOpen=false;state.heldOpen=true;render()">${icon('pause')} Ventas en espera (${state.heldSales.length})</button>` : ''}
-          <hr>
-          <button onclick="state.posMoreMenuOpen=false;changeCenter()">Cambiar centro</button>
-          <button onclick="state.posMoreMenuOpen=false;changeCashier()">Cambiar cajero</button>
-          <hr>
-          <button onclick="state.posMoreMenuOpen=false;handleLogout()">Salir</button>
-        </div>` : ''}
-      </div>
-    </nav>
-  </header>
-  ${stale ? `<div class="stale-cash-banner">${icon('alert-triangle',15)} Esta caja se abrió el ${new Date(state.activeCashRegister.openedAt).toLocaleDateString('es-MX',{day:'numeric',month:'short'})} y sigue abierta — ¿se te olvidó cerrarla? <button onclick="state.cashPanelOpen=true;render()">Ver caja</button></div>` : ''}`;
+    <div class="ps-seg" role="tablist"><button role="tab" aria-selected="${P==='hoy'}" class="${P==='hoy'?'on':''}" onclick="state.salesPeriod='hoy';render()">Hoy</button><button role="tab" aria-selected="${P==='caja'}" class="${P==='caja'?'on':''}" onclick="state.salesPeriod='caja';render()">Desde que abrí caja</button></div>
+    ${state.offlineQueueCount>0 ? `<div class="ps-note">Faltan ${state.offlineQueueCount} venta${state.offlineQueueCount===1?'':'s'} por subir. Aparecen aquí cuando regrese el internet.</div>` : ''}
+    ${state.salesListLoading ? `<div class="ps-empty"><span>Cargando ventas…</span></div>` : state.salesListError ? posSalesError() : `
+    <section class="ps-sheet"><div class="ps-total"><small>${P==='hoy'?'Vendido hoy':'Vendido desde el '+escHtml(posOpenedLabel())}</small><strong>${money(total)}</strong><span>${ok.length} venta${ok.length===1?'':'s'}</span></div>
+      ${Object.keys(by).length ? `<div class="ps-by">${PAY_METHODS.map(m=>`<div><small>${m}</small><b>${money(by[m]||0)}</b></div>`).join('')}</div>` : ''}</section>
+    ${list.length ? `<section class="ps-sheet ps-list">${list.map(v=>{ const dd = day(v), h = P==='caja' && dd!==last ? `<h2>${dd.charAt(0).toUpperCase()+dd.slice(1)}</h2>` : ''; last = dd; const its = (v.items||[]).filter(i=>i.name), c = v.status==='Cancelado';
+      return `${h}<button class="${c?'void':''}" onclick="state.salesListDetailId='${v.id}';render()"><span><b>${its.length?escHtml(its[0].name):'Venta'}${its.length>1?` y ${its.length-1} más`:''}</b><small>${new Date(v.date).toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'})}${v.orderNumber?`, venta ${String(v.orderNumber).padStart(4,'0')}`:''}${c?', cancelada':`, ${escHtml(String(v.paymentMethod||'').toLowerCase())}`}</small></span><strong>${money(v.total)}</strong></button>`; }).join('')}</section>`
+    : `<div class="ps-empty"><b>${P==='hoy'?'Todavía no hay ventas hoy':'Todavía no hay ventas en esta caja'}</b>${P==='hoy'?`<span>Para ver las de otros días elige "Desde que abrí caja".</span>`:''}<button class="btn-primary" onclick="posGo('vender')">Hacer una venta</button></div>`}
+    <div class="ps-links"><button onclick="posGo('caja')"><span>Ver el dinero de la caja</span><i>›</i></button><button onclick="openExchangeModal()"><span>Devolución o cambio</span><i>›</i></button></div>`}`;
+}
+function renderSaleDetail(d){
+  const id = d.id, find = `state.salesListItems.find(v=>v.id==='${id}')`, c = d.status==='Cancelado';
+  return `<button class="ps-back" onclick="state.salesListDetailId=null;render()">‹ Todas las ventas</button>
+    <section class="ps-sheet"><div class="ps-total"><small>${d.orderNumber?`Venta ${String(d.orderNumber).padStart(4,'0')}, `:''}${new Date(d.date).toLocaleString('es-MX',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'})}</small><strong class="${c?'void':''}">${money(d.total)}</strong><span>${c?`Cancelada${d.cancelReason?': '+escHtml(d.cancelReason):''}`:escHtml(d.paymentMethod||'')}</span></div>
+      ${(d.items||[]).map(it=>psRow(`${it.qty} × ${escHtml(it.name)}`, money(it.price*it.qty))).join('')}
+      ${d.customerName ? psRow('Cliente', escHtml(d.customerName)) : ''}${d.cashierName ? psRow('Atendió', escHtml(d.cashierName)) : ''}</section>
+    <div class="ps-links"><button onclick="sendSaleReceiptWhatsapp(${find})"><span>Enviar recibo por WhatsApp</span><i>›</i></button><button onclick="printSaleTicket(${find})"><span>Imprimir ticket</span><i>›</i></button><button onclick="sendSaleToDelivery(${find})"><span>Enviar al repartidor</span><i>›</i></button>
+      ${!c && posCan('anular') ? `<button onclick="openSaleEdit('${id}')"><span>Corregir cliente, nota o forma de pago</span><i>›</i></button><button class="danger" onclick="openVoidSale('${id}')"><span>Cancelar esta venta</span><i>›</i></button>` : ''}</div>`;
+}
+function renderCajaPage(){
+  const cr = state.activeCashRegister, s = posRegisterSummary(), movs = cr.movements||[], see = posCan('ventas');
+  return `${state.cashRegisterStale ? `<div class="ps-note warn">Ya toca hacer el corte. La caja sigue abierta desde el ${escHtml(posOpenedLabel())}</div>` : ''}
+    ${state.salesListLoading ? `<div class="ps-empty"><span>Haciendo cuentas…</span></div>` : state.salesListError ? posSalesError() : see ? `
+    <section class="ps-sheet"><div class="ps-total"><small>Efectivo que debe haber en la caja</small><strong>${money(s.expected)}</strong><span>Abierta desde el ${escHtml(posOpenedLabel())}</span></div>
+      ${psRow('Fondo inicial', money(cr.openingAmount||0))}${psRow('Ventas en efectivo', money(s.by['Efectivo']||0))}${psRow('Dinero que entró', money(s.ingresos))}${psRow('Dinero que salió', s.retiros?'−'+money(s.retiros):money(0))}</section>
+    <section class="ps-sheet"><h2>Vendido en esta caja</h2>${PAY_METHODS.map(m=>psRow(m, money(s.by[m]||0))).join('')}${psRow('Total', money(s.total), 'sum')}<button class="ps-inline" onclick="state.salesPeriod='caja';posGo('ventas')">${s.n?`Ver ${s.n===1?'la venta':`las ${s.n} ventas`}`:'Ir a Ventas'}</button></section>` : `<section class="ps-sheet">${psRow('Fondo inicial', money(cr.openingAmount||0))}${psRow('Dinero que entró', money(s.ingresos))}${psRow('Dinero que salió', money(s.retiros))}</section>`}
+    ${posCan('movimientos') ? `<div class="ps-two"><button class="btn-secondary" onclick="state.movementType='retiro';state.movementModalOpen=true;render()">Sacar dinero</button><button class="btn-secondary" onclick="state.movementType='ingreso';state.movementModalOpen=true;render()">Meter dinero</button></div>` : ''}
+    <button class="btn-primary" onclick="openCashClose()">Hacer corte y cerrar caja</button>
+    ${movs.length ? `<section class="ps-sheet ps-list" style="margin-top:16px;"><h2>Entradas y salidas</h2>${movs.map((m,i)=>({m,i})).reverse().map(({m,i})=>{ const t = `<span><b>${m.type==='retiro'?'Salió':'Entró'}${m.note?`: ${escHtml(m.note)}`:''}</b><small>${new Date(m.date||cr.openedAt).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}${m.editedAt?', corregido':''}</small></span><strong>${m.type==='retiro'?'−':''}${money(m.amount)}</strong>`; return m.layawayId || !posCan('movimientos') ? `<div class="row">${t}</div>` : `<button aria-label="Corregir movimiento" onclick="openMovEdit(${i})">${t}</button>`; }).join('')}</section>` : ''}
+    <div class="ps-links"><button onclick="state.drawerModalOpen=true;render()"><span>Abrir cajón de dinero</span><i>›</i></button></div>`;
+}
+function renderApartadosPage(){
+  lyEnsureCss(); const l = state.lyDetailId ? state.lyList.find(x=>x.id===state.lyDetailId) : null;
+  return `${l?`<button class="ps-back" onclick="lyCloseDetail()">‹ Todos los apartados</button>`:`<div class="ps-note">Para crear uno: agrega los productos en Vender y toca Apartar.</div>`}<section class="ps-ly">${l ? lyRenderDetail(l) : lyRenderList()}</section>`;
+}
+function renderMasPage(){
+  const li = (label, js, sub, cls)=>`<button class="${cls||''}" onclick="${js}"><span>${label}${sub?`<small>${sub}</small>`:''}</span><i>›</i></button>`;
+  const when = state.catalogGeneratedAt ? `Lista del ${new Date(state.catalogGeneratedAt).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}` : '';
+  return `<h2 class="ps-h">Ventas</h2><div class="ps-links">${li('Ventas en espera', 'state.heldOpen=true;render()', state.heldSales.length?`${state.heldSales.length} guardada${state.heldSales.length===1?'':'s'}`:'Ninguna por ahora')}${posCan('cambios')?li('Devolución o cambio','openExchangeModal()'):''}</div>
+    <h2 class="ps-h">Productos</h2><div class="ps-links">${li('¿Dónde está guardado?','openWarehouseView()','Busca el anaquel o la caja de un producto')}${li(state.reloadingProducts?'Actualizando…':'Actualizar productos','posReloadProducts()',when)}</div>
+    <h2 class="ps-h">${escHtml(state.activeCashier.name)}</h2><div class="ps-links">${li('Cambiar de cajero','changeCashier()')}${state.centers.length>1?li('Cambiar de centro','changeCenter()',escHtml(state.activeCenter.name)):''}<a href="admin.html" target="_blank"><span>Abrir el panel de administración</span><i>›</i></a>${li('Cerrar sesión','handleLogout()','','danger')}</div>`;
 }
 function renderPosCatalog(){
   const list = posFilteredProducts();
   const frequentIds = getFrequentProductIds();
-  const cats = ["Todos", ...state.categories];
+  const cats = ["Todos", ...posGroupNames()];
   const q = state.search.trim();
   if(state.activeCat==null) state.activeCat = frequentIds.length ? FREQUENT_CAT : 'Todos';
   return `
@@ -3966,7 +4015,7 @@ function renderPosCatalog(){
       <button class="v2-scan" onclick="openBarcodeScanner()" aria-label="Escanear con la cámara">${icon('camera',18)}<span>Escanear</span></button>
     </div>
     <div class="v2-cats" role="tablist">
-      ${frequentIds.length ? `<button role="tab" aria-selected="${state.activeCat===FREQUENT_CAT}" class="v2-chip ${state.activeCat===FREQUENT_CAT?'on':''}" onclick="posSetCat('${FREQUENT_CAT}')">${icon('star',13)} Más vendidos aquí</button>` : ''}
+      ${frequentIds.length ? `<button role="tab" aria-selected="${state.activeCat===FREQUENT_CAT}" class="v2-chip ${state.activeCat===FREQUENT_CAT?'on':''}" onclick="posSetCat('${FREQUENT_CAT}')">Más vendidos</button>` : ''}
       ${cats.map(c=>`<button role="tab" aria-selected="${state.activeCat===c}" class="v2-chip ${state.activeCat===c?'on':''}" onclick="posSetCat('${c.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}')">${escHtml(c)}</button>`).join('')}
     </div>
     ${q ? `<div class="v2-resinfo">${list.length} resultado${list.length===1?'':'s'} para “${escHtml(q)}”${state.activeCat!=='Todos'&&state.activeCat!==FREQUENT_CAT?` en ${escHtml(state.activeCat)}`:''}</div>` : ''}
@@ -4062,7 +4111,7 @@ async function confirmPay(){
   await chargeSale();
   if(state.saleDone){ state.payOpen = false; state.cashReceived = ''; render(); }
 }
-const PAY_ICONS = {Efectivo:'dollar-sign', Tarjeta:'credit-card', Transferencia:'smartphone', Dividido:'layers'};
+const PAY_ICONS = {Efectivo:'wallet', Tarjeta:'credit-card', Transferencia:'smartphone', Dividido:'layers'};
 function renderPaySheet(){
   const total = saleTotal();
   const m = state.payMethod || 'Efectivo';
@@ -4107,29 +4156,28 @@ function posPayHint(){
   const btn = document.querySelector('.v2-pay .v2-charge'); if(btn) btn.disabled = state.sending || (hasRec && rec<total);
 }
 function renderPOS(){
-  const desk = posDesktop();
-  const n = cartCount();
+  posNormalizeTab();
+  const desk = posDesktop(), n = cartCount(), T = state.posTab;
+  const page = {ventas:renderVentasPage, caja:renderCajaPage, apartados:renderApartadosPage, mas:renderMasPage}[T];
   return `
-  <div class="v2-app">
-    ${state.posOffline ? `<div class="v2-banner warn">${icon('alert-triangle',14)} Sin conexión — puedes seguir vendiendo; las ventas se suben solas cuando regrese el internet.</div>`
-      : state.offlineQueueCount>0 ? `<div class="v2-banner ok">${icon('history',14)} Subiendo ${state.offlineQueueCount} venta(s) hechas sin internet…</div>` : ''}
-    ${renderPosHeader()}
-    ${state.catalogStale ? `<div class="v2-banner info">${icon('history',14)} <span style="flex:1;">${state.catalogPending?'Hay cambios de productos que aún no llegan aquí.':'La lista de productos tiene más de 6 horas.'} Al tocar un producto ves su precio real.</span><button class="v2-mini" onclick="posReloadProducts()" ${state.reloadingProducts?'disabled':''}>${state.reloadingProducts?'Actualizando…':'Actualizar'}</button></div>` : ''}
-    <div class="v2-body">
-      ${renderPosCatalog()}
-      ${desk ? `<aside class="v2-ticket" aria-label="Venta actual">${renderPosTicket()}</aside>` : ''}
-    </div>
-    ${!desk ? `
-      <div class="v2-bar">
-        <button class="v2-bar-sum" onclick="state.ticketOpen=true;render()" ${n?'':'disabled'} aria-label="Ver venta actual">
-          <span class="v2-bar-n">${n}</span>
-          <span><small>${n?'Ver venta':'Venta vacía'}</small><b>${money(saleTotal())}</b></span>
-          ${n?icon('chevron-up',16):''}
-        </button>
-        <button class="v2-charge" ${n&&!state.sending?'':'disabled'} onclick="openPay()">Cobrar</button>
+  <div class="v2-app ps ${T==='vender'?'ps-sell':''} ${n?'has-cart':''}">
+    ${renderPosNav()}
+    <div class="ps-main">
+      ${renderPosHead()}
+      ${state.posOffline ? `<div class="v2-banner warn">Sin internet. Puedes seguir vendiendo; las ventas se suben solas al regresar.</div>`
+        : state.offlineQueueCount>0 ? `<div class="v2-banner ok">Subiendo ${state.offlineQueueCount} venta${state.offlineQueueCount===1?'':'s'} hecha${state.offlineQueueCount===1?'':'s'} sin internet…</div>` : ''}
+      ${page ? `<main class="ps-page"><div class="ps-col">${page()}</div></main>` : `
+      ${state.catalogPending ? `<div class="v2-banner info"><span style="flex:1;">Hay cambios de productos que aún no llegan aquí.</span><button class="v2-mini" onclick="posReloadProducts()" ${state.reloadingProducts?'disabled':''}>${state.reloadingProducts?'Actualizando…':'Actualizar'}</button></div>` : ''}
+      <div class="v2-body">
+        ${renderPosCatalog()}
+        ${desk ? `<aside class="v2-ticket" aria-label="Venta actual">${renderPosTicket()}</aside>` : ''}
       </div>
-      ${state.ticketOpen ? `<div class="modal-overlay v2-sheet-wrap" onclick="if(event.target===this){state.ticketOpen=false;render()}"><div class="v2-ticket sheet" role="dialog" aria-label="Venta actual">${renderPosTicket()}</div></div>` : ''}
-    ` : ''}
+      ${!desk && n ? `<div class="v2-bar">
+        <button class="v2-bar-sum" onclick="state.ticketOpen=true;render()" aria-label="Ver venta actual"><span><small>${n} artículo${n===1?'':'s'}, ver venta</small><b>${money(saleTotal())}</b></span></button>
+        <button class="v2-charge" ${state.sending?'disabled':''} onclick="openPay()">Cobrar</button>
+      </div>` : ''}
+      ${!desk && state.ticketOpen ? `<div class="modal-overlay v2-sheet-wrap" onclick="if(event.target===this){state.ticketOpen=false;render()}"><div class="v2-ticket sheet" role="dialog" aria-label="Venta actual">${renderPosTicket()}</div></div>` : ''}`}
+    </div>
   </div>
   ${state.payOpen ? renderPaySheet() : ''}
   ${state.posInfoId ? renderPosInfoSheet() : ''}
@@ -4547,7 +4595,7 @@ async function lyDeliver(id){
   }catch(e){ console.error(e); showToast('No se pudo registrar la entrega'); }
   state.lyBusy = false; render();
 }
-function lyOpenCancel(id){ const l = state.lyList.find(x=>x.id===id); if(!l) return; state.lyCancel = {id, reason:LY_CANCEL_REASONS[0], refund:String(lyPaid(l)), method:'Efectivo', note:''}; render(); }
+function lyOpenCancel(id){ if(posDeny('apartados')) return; const l = state.lyList.find(x=>x.id===id); if(!l) return; state.lyCancel = {id, reason:LY_CANCEL_REASONS[0], refund:String(lyPaid(l)), method:'Efectivo', note:''}; render(); }
 async function lyDoCancel(l, m){
   const paid = lyPaid(l); const refund = Math.min(paid, Math.max(0, lyR2(m.refund)));
   const host = lyHost();
@@ -4577,7 +4625,7 @@ async function lyConfirmCancel(){
 }
 /* ---- Anular / corregir un abono ---- */
 const LY_VOID_REASONS = ['Error de captura','Monto equivocado','Método equivocado','Cliente no pagó','Otro'];
-function lyOpenVoid(id, payId){ const l = state.lyList.find(x=>x.id===id); if(!l) return; state.lyVoid = {id, payId, reason:LY_VOID_REASONS[0], note:'', thenPay:true}; render(); }
+function lyOpenVoid(id, payId){ if(posDeny('apartados')) return; const l = state.lyList.find(x=>x.id===id); if(!l) return; state.lyVoid = {id, payId, reason:LY_VOID_REASONS[0], note:'', thenPay:true}; render(); }
 async function lyConfirmVoid(){
   const m = state.lyVoid; if(!m || state.lyBusy) return;
   const host = lyHost(); state.lyBusy = true; render();
@@ -4690,7 +4738,7 @@ function lyBulkRemind(id){
   const l = state.lyList.find(x=>x.id===id); if(!l) return;
   lyReminderWa(id); state.lyBulk.done[id] = true; render();
 }
-async function lyBulkCancel(){
+async function lyBulkCancel(){ if(posDeny('apartados')) return;
   const b = state.lyBulk; if(!b || state.lyBusy) return;
   const ids = Object.keys(b.sel).filter(k=>b.sel[k] && !b.done[k]);
   if(!ids.length){ showToast('Selecciona al menos un apartado'); return; }
@@ -4942,19 +4990,8 @@ function lyHost(){
   };
 }
 function lyAfterPay(pay){ if(pay && pay.method==='Efectivo') drawerPulse(); }
-function openLayaways(){ state.lyOpen = true; state.lyDetailId = null; render(); lyLoad(true); }
-function closeLayaways(){ state.lyOpen = false; state.lyDetailId = null; state.lyPay = null; state.lyCancel = null; state.lyReceipt = null; render(); }
-function renderLayawayScreen(){
-  lyEnsureCss();
-  const l = state.lyDetailId ? state.lyList.find(x=>x.id===state.lyDetailId) : null;
-  return `<div class="modal-overlay" style="z-index:1100;"><div class="modal ly-modal">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
-      <h3 style="margin:0;">${l?'<button class="icon-btn" aria-label="Volver" onclick="lyCloseDetail()">←</button> ':''}Apartados</h3>
-      <button class="icon-btn" aria-label="Cerrar" onclick="closeLayaways()">${icon('x',18)}</button>
-    </div>
-    ${l ? lyRenderDetail(l) : lyRenderList()}
-  </div></div>`;
-}
+function openLayaways(){ posGo('apartados'); }
+function closeLayaways(){ state.lyPay = null; state.lyCancel = null; state.lyReceipt = null; posGo('vender'); }
 /* ---- Crear un apartado desde el carrito ---- */
 function lyOpenForm(){
   if(cartCount()===0){ showToast('Agrega los productos al carrito primero'); return; }
@@ -5148,13 +5185,11 @@ function render(){
   else{
     if(!state.posSessionReported) reportActivePosSession();
     let html = state.saleDone ? renderReceipt() : (state.closingLoading ? `<div class="loading-screen">Preparando cierre…</div>` : (state.closingOpen ? renderCashCloseScreen() : renderPOS()));
-    if(state.cashPanelOpen) html += renderCashPanelModal();
     if(state.movementModalOpen) html += renderMovementModal();
     if(state.customerPickerOpen) html += renderCustomerPickerModal();
     if(state.discountModalOpen) html += renderDiscountModal();
     if(state.notesModalOpen) html += renderNotesModal();
     if(state.barcodeScannerOpen) html += renderBarcodeScannerModal();
-    if(state.salesListOpen) html += renderSalesListModal();
     if(state.saleEdit) html += renderSaleEditModal();
     if(state.movEdit) html += renderMovEditModal();
     if(state.voidModal) html += renderVoidModal();
@@ -5162,7 +5197,6 @@ function render(){
     if(state.exchangeModalOpen) html += renderExchangeModal();
     if(state.checkoutReminderOpen) html += renderCheckoutReminderModal();
     if(state.warehouseOpen) html += renderWarehouseModal();
-    if(state.lyOpen) html += renderLayawayScreen();
     if(state.lyForm) html += lyRenderFormModal();
     html += lyRenderOverlays();
     if(state.drawerModalOpen) html += renderDrawerModal();
@@ -5224,8 +5258,6 @@ function navLayers(){
   if(s.lyReceipt) L.push(()=>{ s.lyReceipt=null; render(); });
   if(s.drawerModalOpen) L.push(()=>{ s.drawerModalOpen=false; render(); });
   if(s.lyForm) L.push(()=>{ s.lyForm=null; render(); });
-  if(s.lyOpen) L.push(()=>{ if(s.lyDetailId) s.lyDetailId=null; else s.lyOpen=false; render(); });
-  if(s.posMoreMenuOpen) L.push(()=>{ s.posMoreMenuOpen=false; render(); });
   if(s.checkoutReminderOpen) L.push(()=>closeCheckoutReminder(false));
   if(s.warehouseOpen) L.push(()=>closeWarehouseView());
   if(s.exchangeModalOpen) L.push(()=>closeExchangeModal());
@@ -5234,13 +5266,14 @@ function navLayers(){
   if(s.saleEdit) L.push(()=>{ s.saleEdit=null; render(); });
   if(s.movEdit) L.push(()=>{ s.movEdit=null; s.cashPanelOpen=true; render(); });
   if(s.heldEditId) L.push(()=>{ s.heldEditId=null; render(); });
-  if(s.salesListOpen) L.push(()=>closeSalesList());
   if(s.barcodeScannerOpen) L.push(()=>closeBarcodeScanner());
   if(s.notesModalOpen) L.push(()=>{ s.notesModalOpen=false; render(); });
   if(s.discountModalOpen) L.push(()=>{ s.discountModalOpen=false; render(); });
   if(s.customerPickerOpen) L.push(()=>{ s.customerPickerOpen=false; render(); });
   if(s.movementModalOpen) L.push(()=>{ s.movementModalOpen=false; render(); });
-  if(s.cashPanelOpen) L.push(()=>{ s.cashPanelOpen=false; render(); });
+  if(s.posTab==='apartados' && s.lyDetailId) L.push(()=>{ s.lyDetailId=null; render(); });
+  if(s.posTab==='ventas' && s.salesListDetailId) L.push(()=>{ s.salesListDetailId=null; render(); });
+  if(s.posTab && s.posTab!=='vender') L.push(()=>posGo('vender'));
   if(s.variantPickerProduct) L.push(()=>{ s.variantPickerProduct=null; render(); });
   if(s.payOpen) L.push(()=>closePay());
   if(s.posInfoId) L.push(()=>{ s.posInfoId=null; render(); });
