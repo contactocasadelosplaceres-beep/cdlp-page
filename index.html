@@ -1463,6 +1463,11 @@ body{background:#fff;}
 .v5-zone{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;}
 .v5-zone label{font-weight:600;font-size:14px;color:#3A1230;}
 .v5-zone select{min-height:46px;border:1.5px solid #3A1230;border-radius:12px;background:#fff;color:#3A1230;font-family:inherit;font-weight:700;font-size:16px;padding:0 10px;max-width:60%;width:auto;}
+/* Celular: abajo Inicio · Buscar · Quiz; el carrito va solo arriba, y se rellena cuando lleva algo. */
+.nav4{grid-template-columns:repeat(3,1fr) !important;}
+@media(max-width:639px){ html .topbar .search-toggle{display:none !important;} .topbar .cart-btn{width:44px !important;height:44px !important;} }
+.topbar .cart-btn.has{background:#3A1230 !important;color:#fff !important;}
+.topbar .cart-btn.has .cart-count{background:#fff !important;color:#3A1230 !important;}
 .wa4{background:#3A1230 !important;border:2px solid #fff;}
 @media(min-width:768px){
   .v5-hero-in{display:grid;grid-template-columns:1.15fr 1fr;grid-template-rows:1fr auto;column-gap:40px;padding:36px 24px;}
@@ -4408,6 +4413,11 @@ function quizResults(){
   // de juguetes los accesorios no desplazan a los juguetes. Lo nuevo sube un poco (menos que un más vendido).
   const extremeOf = p=>QUIZ_EXTREME_RX.test(quizName(p));
   const accessoryOf = p=>!!(goal && goal.toy && QUIZ_ACCESSORY_RX.test(quizName(p)));
+  // Dic 2026: en "Jugar en pareja" va primero lo que es para jugar (juegos, masaje, bondage, control a
+  // distancia); lo anal y las muñecas siguen en la lista, pero no de primera recomendación: eso tiene su propia opción.
+  const offGoal = p=>!!goal && goal.k==='pareja' && productCats(p).some(c=>c==='Anal' || c==='Masturbadores');
+  // El precio que se ve en la tarjeta debe caer en el presupuesto (antes bastaba con que una variante cupiera).
+  const priceSeenOut = p=>{ if(!b) return false; const x = productDisplayPrice(p).price; return x < (b.min||0) || (b.max!=null && x > b.max); };
   const memo = new Map();
   const score = p=>{
     if(memo.has(p.id)) return memo.get(p.id);
@@ -4418,7 +4428,7 @@ function quizResults(){
     else if(level==='exp') lv = (QUIZ_PRO_RX.test(n)?1.5:0) - (QUIZ_BEGIN_RX.test(n)?1:0);
     const ext = extremeOf(p) ? (level==='exp' ? 0 : level==='nuevo' ? -3 : -1.5) : 0;
     const acc = accessoryOf(p) ? -2.5 : 0;
-    const s = (pop.has(p.id)?2:0) + ((p.images&&p.images.length)?1:0) + (p.desc?0.3:0) - (mid?Math.abs(pr-mid)/mid:0) + lv + ext + acc + (isNewProduct(p)?QUIZ_NEW_BOOST:0);
+    const s = (pop.has(p.id)?2:0) + ((p.images&&p.images.length)?1:0) + (p.desc?0.3:0) - (mid?Math.abs(pr-mid)/mid:0) + lv + ext + acc + (offGoal(p)?-3:0) + (priceSeenOut(p)?-4:0) + (isNewProduct(p) && !offGoal(p)?QUIZ_NEW_BOOST:0);
     memo.set(p.id, s); return s;
   };
   const rank = (x,y)=>score(y)-score(x);
@@ -4436,7 +4446,7 @@ function quizResults(){
     if(li>0 && exactOk>=3) return;   // con 3 o más coincidencias exactas (y coherentes) no se mezclan aproximadas
     const r = base.filter(p=>lv.f(p) && !items.some(i=>i.id===p.id)).sort(rank);
     if(li===0){ exact = r.length; exactOk = r.filter(p=>!(extremeOf(p) && level!=='exp')).length; }
-    if(r.length && li>0 && items.length<3 && !note) note = lv.note;
+    if(r.length && li>0 && !note) note = lv.note;   // si se mezcla algo que no cumple todo, siempre se avisa
     r.forEach(p=>{ if(items.length<60) items.push(p); });
   });
   // Si entre lo que cumple hay algo nuevo y no quedó en lo primero que se ve (recomendación + 6),
@@ -4457,7 +4467,7 @@ function quizResults(){
   }
   const none = !a.need && !a.cat && !a.budget && !a.extra;
   if(none) note = 'Como no elegiste filtros, te mostramos nuestros favoritos.';
-  return {items, exact, note: (exact>=3 && !none) ? null : note, total: items.length, pop};
+  return {items, exact, note, total: items.length, pop};
 }
 function quizTags(p, r){
   const a = state.quizAnswers, tags = [];
@@ -4498,14 +4508,12 @@ function clearAllCatalogFilters(){
   if(typeof state.onlyAvailable !== 'undefined') state.onlyAvailable = false;
   goToCatalog('Todos');
 }
+// Lleva al catálogo con la MISMA lista del quiz, en el mismo orden. Antes traducía las respuestas a una
+// sola categoría + precio y en 62 de 646 combinaciones llegaba a una página vacía.
 function applyQuizToCatalog(){
-  const a = state.quizAnswers, b = QUIZ_BUDGETS.find(x=>x.k===a.budget);
-  state.quizOpen = false;
-  state.priceMin = b && b.min ? String(b.min) : '';
-  state.priceMax = b && b.max ? String(b.max) : '';
-  const cat = quizGoal(a) ? quizGoal(a).catalogCat : null;
-  if(a.need){ filterByNeed(a.need); if(cat){ state.activeCat = cat; render(); } }
-  else goToCatalog(cat || 'Todos');
+  state.quizList = quizResults().items.map(p=>p.id);
+  state.quizOpen = false; state.priceMin = ''; state.priceMax = '';
+  goToCatalog('Todos'); state.activeSeason = 'quiz'; render(); requestAnimationFrame(()=>scrollToId('catalogo'));
 }
 // Descripciones que llegaron de Tiendanube en un solo renglón ("Medidas: - Largo 18 cm - Vagina…"):
 // cada " - " pasa a su propio renglón con viñeta para que se lean fácil.
@@ -4567,7 +4575,9 @@ function quizKit(top){
   const gen = state.quizOpen ? quizGenderOf() : null;   // el kit respeta el "para quién" del quiz
   // A quien empieza no se le arma el kit con un lubricante desensibilizante (adormece y oculta molestias).
   const beginner = state.quizOpen && (state.quizAnswers.level==='nuevo' || state.quizAnswers.need==='empezando');
-  const fits = x=>!(beginner && /desensibiliz/.test(quizName(x))) && !(x.variantGroups||[]).length && !productCats(x).some(c=>myCats.includes(c)) && x.stock>0 && !x.isMysteryBox && productDisplayPrice(x).price<=cap && quizGenderOk(x, gen);
+  // El kit no mete lo intenso ni lo anal si no es lo que se pidió, ni globos y adornos como complemento.
+  const anyAnal = myCats.includes('Anal');
+  const fits = x=>!QUIZ_EXTREME_RX.test(quizName(x)) && !/globo/.test(quizName(x)) && (anyAnal || !(productCats(x).includes('Anal') || /\banal\b/.test(quizName(x)))) && !(beginner && /desensibiliz/.test(quizName(x))) && !(x.variantGroups||[]).length && !productCats(x).some(c=>myCats.includes(c)) && x.stock>0 && !x.isMysteryBox && productDisplayPrice(x).price<=cap && quizGenderOk(x, gen);
   const add = relatedProducts(top, 8).filter(fits).slice(0,2);
   // Un juguete siempre va con lubricante en el kit (si hay uno que quepa); para lo anal, uno anal.
   const isToy = myCats.some(c=>['Vibradores','Succionadores','Dildos y arneses','Anal','Masturbadores'].includes(c));
@@ -4687,7 +4697,7 @@ function renderHeader(){
           <svg width="18" height="18" viewBox="0 0 24 24" fill="${loadWishlist().length?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
           ${loadWishlist().length>0?`<span class="cart-count">${loadWishlist().length}</span>`:''}
         </button>
-        <button class="cart-btn" onclick="state.cartOpen=true;render()" aria-label="Carrito${cartCount()?`, ${cartCount()} artículo${cartCount()===1?'':'s'}`:''}">
+        <button class="cart-btn ${cartCount()?'has':''}" onclick="state.cartOpen=true;render()" aria-label="Carrito${cartCount()?`, ${cartCount()} artículo${cartCount()===1?'':'s'}`:''}">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
           ${cartCount()>0?`<span class="cart-count">${cartCount()}</span>`:''}
         </button>
@@ -5167,7 +5177,8 @@ function renderGridSection(){
   let showClearBtn = false;
   let similarMode = false;
   let emptyMsg = `No encontramos productos que coincidan. Prueba con otra búsqueda o <a style="color:var(--primary);font-weight:700;cursor:pointer;" onclick="openQuiz()">haz el quiz y encuentra tu producto ideal</a>.`;
-  const seasonC = state.activeSeason ? seasonCfg() : null;
+  const quizV = state.activeSeason==='quiz' && !state.searchQuery.trim();   // "Ver más opciones como estas" del quiz
+  const seasonC = state.activeSeason===true ? seasonCfg() : null;
   if(seasonC){
     filtered = seasonItems(seasonC);
     heading = escHtml(seasonC.title);
@@ -5186,6 +5197,9 @@ function renderGridSection(){
       filtered = searchSimilar(state.searchQuery, pool);
       if(filtered.length){ similarMode = true; heading = `Te puede interesar`; }
     }
+  } else if(quizV){
+    filtered = (state.quizList||[]).map(id=>state.products.find(p=>p.id===id)).filter(Boolean);
+    heading = 'Elegidos para ti';
   } else if(state.activeNeed){
     const nks = needKeys(state.activeNeed), need = needLabelOf(state.activeNeed) ? {label:needLabelOf(state.activeNeed)} : null;
     filtered = filtered.filter(p=>(p.needs||[]).some(x=>nks.includes(x)));
@@ -5217,7 +5231,7 @@ function renderGridSection(){
   const hasMore = filtered.length > shown.length;
   // Cuando hay cualquier filtro (quiz, categoría, "para quién", precio, búsqueda, más vendidos), se
   // dice cuántos se ven de cuántos hay y cómo volver a todo el catálogo.
-  const narrowed = !!seasonC || state.activeBestSellers || state.searchQuery.trim() || state.activeNeed || (state.activeCat && state.activeCat!=='Todos') || priceFilterActive();
+  const narrowed = !!seasonC || quizV || state.activeBestSellers || state.searchQuery.trim() || state.activeNeed || (state.activeCat && state.activeCat!=='Todos') || priceFilterActive();
   const total = state.products.length;
   const filterBar = narrowed && !similarMode && filtered.length && filtered.length < total
     ? `<div class="filter-scope">${icon('grid',14)} <span>Estás viendo <b>${filtered.length} de ${total}</b> productos.</span> <button onclick="clearAllCatalogFilters()">Ver todo el catálogo</button></div>` : '';
@@ -5950,12 +5964,14 @@ function composeAddress(d, zone){
 }
 
 /* Entregas por día (dic 2026): rutas a otros pueblos con día fijo (Configuración → Datos operativos).
-   De inicio: Gómez Farías y Zapotiltic los lunes, Sayula los sábados; envío $50. La clienta elige ruta, día y horario;
+   De inicio: Gómez Farías, Zapotiltic, Huescalapa y Tuxpan los lunes, Sayula los sábados; envío $50. La clienta elige ruta, día y horario;
    el pedido lleva delivery:{zone, zoneName, date, slot, cost}. Zona en el borrador: 'local',
    'foraneo' o 'r:<id de la ruta>'. */
 const DEFAULT_DELIVERY_ROUTES = [
   {id:'gomez-farias', name:'Gómez Farías', days:[1], cost:50, slots:['11:00 a 14:00','14:00 a 17:00','17:00 a 20:00'], active:true},
   {id:'zapotiltic', name:'Zapotiltic', days:[1], cost:50, slots:['11:00 a 14:00','14:00 a 17:00','17:00 a 20:00'], active:true},
+  {id:'huescalapa', name:'Huescalapa', days:[1], cost:50, slots:['11:00 a 14:00','14:00 a 17:00','17:00 a 20:00'], active:true},
+  {id:'tuxpan', name:'Tuxpan', days:[1], cost:50, slots:['11:00 a 14:00','14:00 a 17:00','17:00 a 20:00'], active:true},
   {id:'sayula', name:'Sayula', days:[6], cost:50, slots:['11:00 a 14:00','14:00 a 17:00','17:00 a 20:00'], active:true},
 ];
 const DLV_DOW = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
@@ -5981,7 +5997,7 @@ function routeNextDates(r, n){
 function ckRoute(){ const z = (ckDraft().zone||''); return z.startsWith('r:') ? deliveryRoutes().find(r=>r.id===z.slice(2)) || null : null; }
 function zoneShippingCost(){ const z = ckZone(); if(z==='local') return localShippingCost(); const r = ckRoute(); return r ? Math.max(0, Number(r.cost)||0) : null; }
 function zoneCityName(){ const r = ckRoute(); return r ? r.name : localShippingCity(); }
-function routesShortText(){ const rs = deliveryRoutes(); if(!rs.length) return ''; const byCost = {}; rs.forEach(r=>{ const k = r.cost+'|'+dlvDaysText(r.days); (byCost[k]=byCost[k]||[]).push(r.name); }); return Object.entries(byCost).map(([k,names])=>{ const [c,dt] = k.split('|'); return `${names.join(' y ')}: ${money(Number(c))} ${dt}`; }).join(' · '); }
+function routesShortText(){ const rs = deliveryRoutes(); if(!rs.length) return ''; const byCost = {}; rs.forEach(r=>{ const k = r.cost+'|'+dlvDaysText(r.days); (byCost[k]=byCost[k]||[]).push(r.name); }); return Object.entries(byCost).map(([k,names])=>{ const [c,dt] = k.split('|'); return `${names.length>2 ? names.slice(0,-1).join(', ')+' y '+names[names.length-1] : names.join(' y ')}: ${money(Number(c))} ${dt}`; }).join(' · '); }
 function setCkDelivery(k, v){ const d = ckDraft(); ['name','phone','street','colonia','notes'].forEach(f=>{ const el = document.getElementById('ck-'+f); if(el) d[f] = el.value; }); d[k==='date'?'ddate':'dslot'] = v; if(state.ckErrors) delete state.ckErrors[k==='date'?'ddate':'dslot']; render(); }
 function renderCkDeliveryPicker(){
   const r = ckRoute(); if(!r) return '';
@@ -6085,13 +6101,11 @@ function renderSuccess(){
 function navSearch(){ if(state.searchQuery) exitSearch(false); window.scrollTo({top:0}); const r = document.documentElement; r.classList.remove('search-open'); expandSearchBar(); }
 function renderBottomNav(){
   const home = homeIsClean() && !state.quizOpen && !state.cartOpen;
-  const n = cartCount();
   const it = (label, ic, js, on, extra) => `<button class="${on?'on':''}" onclick="${js}" ${on?'aria-current="page"':''}><span class="nav4-ic">${icon(ic,21)}${extra||''}</span><span>${label}</span></button>`;
   return `<nav class="nav4" aria-label="Navegación">
     ${it('Inicio','home','goHome()',home)}
     ${it('Buscar','search','navSearch()',false)}
     ${it('Quiz','sparkle','openQuiz()',state.quizOpen)}
-    ${it(n ? money(cartTotal()) : 'Carrito','bag','state.cartOpen=true;render()',state.cartOpen, n?`<i class="nav4-n">${n}</i>`:'')}
   </nav>`;
 }
 function dlgAttrs(open, label){ return open ? `role="dialog" aria-modal="true" aria-label="${label}"` : 'inert aria-hidden="true"'; }
