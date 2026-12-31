@@ -379,6 +379,8 @@
   .overlay.open{opacity:1;pointer-events:auto;}
   .drawer{position:fixed;top:0;right:0;height:100%;width:100%;max-width:400px;background:var(--surface);z-index:50;transform:translateX(100%);transition:transform .25s ease;display:flex;flex-direction:column;}
   .drawer.open{transform:translateX(0);}
+  .drawer-body{overscroll-behavior:contain;}
+  @media(max-width:767px){ html:has(.drawer.open){overflow:hidden;} }
   .drawer-head{padding:calc(18px + env(safe-area-inset-top, 0px)) 20px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
   .drawer-head h2{font-size:18px;color:var(--primary-deep);font-weight:700;}
   .close-x{background:none;color:var(--ink-soft);font-size:20px;line-height:1;width:40px;height:40px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin:-8px;}
@@ -1469,6 +1471,9 @@ body{background:#fff;}
 .v5-rev figcaption{margin-top:14px;font-weight:600;font-size:15px;}
 .v5-assure{margin-top:14px;background:var(--v5-tint);color:#3A1230;border-radius:14px;padding:14px 12px;font-weight:600;font-size:14px;line-height:1.6;}
 .v5-chg{width:100%;min-height:54px;margin-top:18px;border:0;border-top:1px solid var(--line);background:none;display:flex;align-items:center;justify-content:space-between;font-family:inherit;font-weight:700;font-size:15px;color:#3A1230;cursor:pointer;padding:0;}
+.ck-dest{display:flex;align-items:center;gap:10px;background:#FCEBEA;border-radius:12px;padding:10px 12px;margin-bottom:14px;color:#3A1230;}
+.ck-dest-ic{flex:none;display:flex;} .ck-dest-t{flex:1;min-width:0;} .ck-dest-t b{display:block;font-size:15.5px;line-height:1.25;} .ck-dest-t small{display:block;font-size:13px;margin-top:2px;}
+.ck-dest button{flex:none;min-height:44px;padding:0 4px 0 10px;background:none;border:0;color:#3A1230;font-family:inherit;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
 .v5-zone{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;}
 .v5-zone label{font-weight:600;font-size:14px;color:#3A1230;}
 .v5-zone select{min-height:46px;border:1.5px solid #3A1230;border-radius:12px;background:#fff;color:#3A1230;font-family:inherit;font-weight:700;font-size:16px;padding:0 10px;max-width:60%;width:auto;}
@@ -2049,6 +2054,11 @@ const CART_ABANDON_REASONS = [
   'Tuve un problema al llenar mis datos o pagar',
   'Otro motivo',
 ];
+// Tocar fuera de un cajón: cierra lo abierto y dibuja una sola vez (antes dibujaba tres seguidas).
+function closeAllDrawers(){
+  Object.assign(state, {cartOpen:false, quizOpen:false, checkoutOpen:false, profileOpen:false, wishlistOpen:false, compareOpen:false, cartAbandonSurveyOpen:false, privacyPolicyOpen:false, messageDrawerOpen:false, messageSent:false, detailProductId:null, detailStack:[]});
+  render();
+}
 function closeCartDrawer(){
   const hadItems = cartCount() > 0;
   state.cartOpen = false;
@@ -6061,6 +6071,12 @@ function renderTotals(withZone){
     ${local ? '' : `<div class="tot-note">${icon('message-circle',13)} Te confirmamos el costo de envío por WhatsApp antes de completar tu pedido.</div>`}
   </div>`;
 }
+// El poblado se elige una sola vez, en el carrito (dic 2026). "Cambiar" regresa a esa lista sin perder lo escrito.
+function changeCkTown(){
+  const d = ckDraft(); ['name','phone','street','colonia','city','notes'].forEach(f=>{ const el = document.getElementById('ck-'+f); if(el) d[f] = el.value; });
+  state.checkoutOpen=false; state.cartOpen=true; render();
+  setTimeout(()=>{ const x = document.getElementById('v5-zone'); if(x) try{ x.focus({preventScroll:true}); }catch(e){} }, 60);
+}
 function renderCheckoutDrawer(){
   const p = ckDraft();
   return `
@@ -6073,12 +6089,7 @@ function renderCheckoutDrawer(){
       </div>
       ${renderCheckoutSummary()}
       <div class="dw-card">
-      <div class="dw-card-t">¿A dónde te lo llevamos?</div>
-      <div class="form-field ck-zone" role="radiogroup" aria-label="Zona de entrega">
-        <label class="ck-check" style="margin:0 0 6px;"><input type="radio" name="ck-zone" value="local" ${ckZone()==='local'?'checked':''} onchange="setCkZone('local')"><span><b>${escHtml(localShippingCity())}</b> · envío ${money(localShippingCost())}</span></label>
-        ${deliveryRoutes().map(r=>`<label class="ck-check" style="margin:0 0 6px;"><input type="radio" name="ck-zone" value="r:${escHtml(r.id)}" ${ckZone()==='r:'+r.id?'checked':''} onchange="setCkZone('r:${escHtml(r.id)}')"><span><b>${escHtml(r.name)}</b> · envío ${money(r.cost)} · ${escHtml(dlvDaysText(r.days))}</span></label>`).join('')}
-        <label class="ck-check" style="margin:0;"><input type="radio" name="ck-zone" value="foraneo" ${ckZone()==='foraneo'?'checked':''} onchange="setCkZone('foraneo')"><span><b>Otra ciudad</b> · el envío se cotiza por WhatsApp</span></label>
-      </div>
+      <div class="ck-dest"><span class="ck-dest-ic">${icon('map-pin',18)}</span><span class="ck-dest-t">${ckZone()==='foraneo' ? '<b>Otra ciudad</b><small>Te cotizamos el envío por WhatsApp</small>' : `<b>${escHtml(zoneCityName())}</b><small>Envío ${money(zoneShippingCost())}${ckRoute()?' · '+escHtml(dlvDaysText(ckRoute().days)):''}</small>`}</span><button type="button" onclick="changeCkTown()" aria-label="Cambiar el poblado de entrega">Cambiar</button></div>
       <div class="form-field"><label for="ck-name">Nombre completo</label><input id="ck-name" type="text" autocomplete="name" placeholder="Tu nombre" value="${escHtml(p.name||'')}" oninput="ckFieldInput('name')" ${ckErr('name')?'aria-invalid="true" aria-describedby="ck-name-err"':''}>${ckErrHtml('name')}</div>
       <div class="form-field"><label for="ck-phone">WhatsApp / Teléfono</label><input id="ck-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="33 1234 5678" value="${escHtml(p.phone||'')}" oninput="ckFieldInput('phone')" ${ckErr('phone')?'aria-invalid="true" aria-describedby="ck-phone-err"':''}>${ckErrHtml('phone')}</div>
       <div class="form-field"><label for="ck-street">Calle y número</label><input id="ck-street" type="text" autocomplete="address-line1" placeholder="Ej. Av. Juárez 120" value="${escHtml(p.street||'')}" oninput="ckFieldInput('street')" ${ckErr('street')?'aria-invalid="true" aria-describedby="ck-street-err"':''}>${ckErrHtml('street')}</div>
@@ -6205,7 +6216,7 @@ function renderStore(){
     </div>
     <button class="mobile-cart-bar-btn" onclick="state.cartOpen=true;render()">Ver carrito</button>
   </div>
-  <div class="overlay ${state.cartOpen||state.checkoutOpen||state.detailProductId||state.profileOpen||state.messageDrawerOpen||state.checkoutReminderOpen||state.wishlistOpen||state.compareOpen||state.cartAbandonSurveyOpen||state.privacyPolicyOpen||state.priceFilterOpen||state.quizOpen?'open':''}" onclick="if(state.cartOpen){closeCartDrawer();}state.quizOpen=false;state.checkoutOpen=false;state.profileOpen=false;state.wishlistOpen=false;state.compareOpen=false;state.cartAbandonSurveyOpen=false;state.privacyPolicyOpen=false;closeMessageDrawer();closeProductDetail();"></div>
+  <div class="overlay ${state.cartOpen||state.checkoutOpen||state.detailProductId||state.profileOpen||state.messageDrawerOpen||state.checkoutReminderOpen||state.wishlistOpen||state.compareOpen||state.cartAbandonSurveyOpen||state.privacyPolicyOpen||state.priceFilterOpen||state.quizOpen?'open':''}" onclick="closeAllDrawers()"></div>
   <div class="drawer ${state.cartOpen?'open':''}" ${dlgAttrs(state.cartOpen,'Tu carrito')}>${renderCartDrawer()}</div>
   <div class="drawer ${state.checkoutOpen?'open':''}" ${dlgAttrs(state.checkoutOpen,'Datos de entrega')}>${renderCheckoutDrawer()}</div>
   <div class="drawer drawer-detail ${state.detailProductId?'open':''}" ${dlgAttrs(state.detailProductId,'Detalle del producto')}>${state.detailProductId ? renderProductDetailDrawer() : ''}</div>
@@ -6240,10 +6251,76 @@ function syncAttrs(from, to, skip){
   Array.from(from.attributes).forEach(a=>{ if(!skip.includes(a.name) && to.getAttribute(a.name)!==a.value) to.setAttribute(a.name, a.value); });
 }
 function pathTo(el, top){ const p = []; for(let n = el; n && n!==top; n = n.parentNode) p.unshift(n); return p; }
+/* ===== CAMBIAR SOLO LO QUE CAMBIÓ (dic 2026) =====
+   Antes cada render() tiraba y volvía a crear toda la página: al abrir o cerrar el carrito se creaban
+   otra vez todas las fotos (parpadeo) y el panel nuevo aparecía de golpe, sin deslizarse. Ahora se compara
+   lo que se dibujó la vez pasada (_lastTree) con lo nuevo y solo se toca lo distinto. Los cajones conservan
+   su elemento (así sí se desliza) y su contenido se cambia completo cuando es otro. */
+let _lastTree = null;
 function setRootHtml(root, html){
-  const el = document.activeElement;
-  if(!isTypingField(el) || !root.contains(el)){ root.innerHTML = html; return; }
   const tpl = document.createElement('template'); tpl.innerHTML = html;
+  const next = tpl.content.cloneNode(true), prev = _lastTree, el = document.activeElement;
+  _lastTree = null;
+  if(isTypingField(el) && root.contains(el)) setRootTyping(root, html, tpl, el);
+  else if(!prev || !patchKids(root, prev, tpl.content)) root.innerHTML = html;
+  else resetFields(root);
+  _lastTree = next;
+}
+const PATCH_WHOLE = new Set(['IMG','SVG','INPUT','TEXTAREA','SELECT','VIDEO','IFRAME','PICTURE']);
+// live = lo que está en pantalla; prev = como se dibujó la última vez; next = lo que toca ahora.
+function patchKids(live, prev, next){
+  const L = Array.from(live.childNodes), P = Array.from(prev.childNodes), N = Array.from(next.childNodes);
+  if(L.length!==P.length || L.some((n,i)=>n.nodeName!==P[i].nodeName)) return false;
+  let a = 0, zp = P.length, zn = N.length;
+  while(a<zp && a<zn && P[a].isEqualNode(N[a])) a++;
+  while(zp>a && zn>a && P[zp-1].isEqualNode(N[zn-1])){ zp--; zn--; }
+  if(zp-a===zn-a){ for(let i=a;i<zp;i++) patchNode(L[i], P[i], N[i]); return true; }
+  // Apareció o desapareció algo en medio (ej. la barra "Ver carrito"): se emparejan las piezas que siguen siendo
+  // las mismas (misma etiqueta, id y clase) y solo se quita o agrega lo demás.
+  const p = zp-a, n = zn-a, ref = L[zp] || null;
+  const key = x => x.nodeType!==1 ? x.nodeName : x.nodeName+'#'+x.id+'.'+(x.getAttribute('class')||'').split(/\s+/).filter(c=>c && c!=='open' && c!=='on').join('.');
+  const pk = P.slice(a,zp).map(key), nk = N.slice(a,zn).map(key), W = n+1, T = p*n<=40000 ? new Uint16Array((p+1)*W) : null;
+  if(T) for(let i=p-1;i>=0;i--) for(let j=n-1;j>=0;j--) T[i*W+j] = pk[i]===nk[j] ? T[(i+1)*W+j+1]+1 : Math.max(T[(i+1)*W+j], T[i*W+j+1]);
+  let i = 0, j = 0;
+  while(i<p || j<n){
+    if(T && i<p && j<n && pk[i]===nk[j]){ patchNode(L[a+i], P[a+i], N[a+j]); i++; j++; }
+    else if(i<p && (j>=n || !T || T[(i+1)*W+j]>=T[i*W+j+1])){ L[a+i].remove(); i++; }
+    else { live.insertBefore(N[a+j], i<p ? L[a+i] : ref); j++; }
+  }
+  return true;
+}
+function patchNode(live, prev, next){
+  if(prev.isEqualNode(next)) return;
+  if(prev.nodeType!==1 || next.nodeType!==1 || prev.nodeName!==next.nodeName || prev.id!==next.id || PATCH_WHOLE.has(prev.nodeName.toUpperCase())){ live.replaceWith(next); return; }
+  Array.from(prev.attributes).forEach(x=>{ if(!next.hasAttribute(x.name)) live.removeAttribute(x.name); });
+  Array.from(next.attributes).forEach(x=>{ if(prev.getAttribute(x.name)!==x.value) live.setAttribute(x.name, x.value); });
+  if(live.classList.contains('drawer')){
+    const wasOpen = prev.classList.contains('open'), isOpen = next.classList.contains('open');
+    const body = live.querySelector('.drawer-body');
+    const y = body && wasOpen && isOpen && next.getAttribute('aria-label')==='Tu carrito' ? body.scrollTop : 0;
+    // Un cajón que se está cerrando conserva lo que mostraba mientras se desliza hacia afuera.
+    if(wasOpen && !isOpen && !next.childNodes.length){
+      const old = Array.from(live.childNodes); 
+      setTimeout(()=>{ if(!live.classList.contains('open')) old.forEach(n=>{ if(n.parentNode===live) n.remove(); }); }, 320);
+      live._closing = old; return;
+    }
+    let same = prev.childNodes.length===next.childNodes.length && !live._closing;
+    for(let i=0; same && i<prev.childNodes.length; i++) same = prev.childNodes[i].isEqualNode(next.childNodes[i]);
+    if(!same){ live._closing = null; live.replaceChildren(...next.childNodes); }
+    const nb = live.querySelector('.drawer-body'); if(nb && (y || (isOpen && !wasOpen))) nb.scrollTop = y;
+    return;
+  }
+  if(!patchKids(live, prev, next)) live.replaceChildren(...next.childNodes);
+}
+// Igual que cuando todo se volvía a crear: cada campo queda con lo que dice la pantalla nueva.
+function resetFields(root){
+  root.querySelectorAll('input,textarea').forEach(i=>{
+    if(i.type==='checkbox' || i.type==='radio'){ if(i.checked!==i.defaultChecked) i.checked = i.defaultChecked; }
+    else if(i.type!=='file' && i.type!=='hidden' && i.value!==i.defaultValue) i.value = i.defaultValue;
+  });
+  root.querySelectorAll('select').forEach(x=>{ if(x.multiple) return; const o = Array.from(x.options); let k = o.findIndex(q=>q.defaultSelected); if(k<0) k = 0; if(o.length && x.selectedIndex!==k) x.selectedIndex = k; });
+}
+function setRootTyping(root, html, tpl, el){
   // El mismo campo en la pantalla nueva: por id o, si no tiene, por lo que hace y su texto de ayuda.
   const same = n => n.tagName===el.tagName && n.getAttribute('type')===el.getAttribute('type') && (el.id ? n.id===el.id
     : (!n.id && n.getAttribute('oninput')===el.getAttribute('oninput') && n.getAttribute('onchange')===el.getAttribute('onchange') && n.getAttribute('placeholder')===el.getAttribute('placeholder')));
