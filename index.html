@@ -287,7 +287,7 @@
   .cat-tile.active .cat-tile-name{color:var(--primary);}
   @media(min-width:900px){ .cats-hint{display:none;} .cat-tiles{flex-wrap:wrap;} }
   @media(max-width:899px){ .cats-block .cat-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px;overflow:visible;padding:0 16px 6px !important;-webkit-mask-image:none !important;mask-image:none !important;} .cats-block .cat-tile{min-width:0;justify-content:flex-start;} }
-  #catalogo{scroll-margin-top:64px;} @media(min-width:900px){#catalogo{scroll-margin-top:120px;}}
+  #catalogo,#faq{scroll-margin-top:64px;} @media(min-width:900px){#catalogo,#faq{scroll-margin-top:120px;}}
   /* El nombre de la tienda no se corta: los 7 grupos se juntan y, si no caben, el menú se recorre. */
   @media(min-width:900px){ .topbar-main .brand{flex:0 0 auto;} .topbar-main .header-nav{gap:clamp(10px,1.1vw,22px);min-width:0;overflow-x:auto;scrollbar-width:none;justify-content:safe center;} .topbar-main .header-nav a{white-space:nowrap;flex:0 0 auto;} }
   @media(min-width:900px) and (max-width:1379px){ .topbar-main .brand-text > :not(.brand-name){display:none;} .topbar-main .header-nav{gap:12px;font-size:13px;} }
@@ -379,6 +379,7 @@
   .overlay.open{opacity:1;pointer-events:auto;}
   .drawer{position:fixed;top:0;right:0;height:100%;width:100%;max-width:400px;background:var(--surface);z-index:50;transform:translateX(100%);transition:transform .25s ease;display:flex;flex-direction:column;}
   .drawer.open{transform:translateX(0);}
+  .drawer.over{z-index:52;} .drawer-top{z-index:54;}
   .drawer-body{overscroll-behavior:contain;}
   @media(max-width:767px){ html:has(.drawer.open){overflow:hidden;} }
   .drawer-head{padding:calc(18px + env(safe-area-inset-top, 0px)) 20px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
@@ -981,6 +982,7 @@
     .header-actions .icon-btn,.cart-btn{width:40px;height:40px;}
     .search-bar.open{max-height:0;}
     html.search-open .search-bar.open{max-height:60px;}
+    html:not(.search-open) .search-bar{transition:none;}
     html:not(.search-open) .suggest{display:none!important;}
     .card-desc{display:none;}
   }
@@ -2246,7 +2248,7 @@ function clearWholesaleCode(){
 function applyWholesaleCodeManually(){
   const input = document.getElementById('wholesale-code-input');
   const code = (input.value||'').trim().toUpperCase();
-  if(!code) return;
+  if(!code){ showToast('Escribe tu código'); input.focus(); return; }
   const tier = (state.settings.wholesaleTiers||[]).find(t=>t.active && t.code===code);
   if(!tier){ showToast('Código no válido'); return; }
   try{ localStorage.setItem(WHOLESALE_KEY, tier.code); }catch(e){}
@@ -2833,18 +2835,34 @@ function clampCartToStock(){
 function removeFromCart(key){ delete state.cart[key]; saveCart(); render(); }
 
 function scrollToId(id){ const el=document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); }
-function goHome(){ document.documentElement.classList.remove('search-open'); state.showAllCatalog=false; state.activeSeason=false; state.searchQuery=''; state.activeCat='Todos'; state.activeNeed=null; state.activeBestSellers=false; render(); window.scrollTo({top:0, behavior:'smooth'}); }
+/* Portada ↔ catálogo (dic 2026). Al salir de la portada se recuerda en qué altura iba; "atrás" desde una
+   categoría, "para quién", favoritos o el catálogo completo regresa a la portada en ese mismo punto. */
+function rememberHome(){ if(homeIsClean()) state.homeY = window.scrollY||0; }
+function resetToHome(){
+  hideSearchBar();
+  Object.assign(state, {showAllCatalog:false, activeSeason:false, searchQuery:'', searchPrev:null, activeCat:'Todos', activeNeed:null, activeBestSellers:false, priceMin:'', priceMax:'', onlyAvailable:false, sortBy:'', gridRenderLimit:20});
+}
+function inCatalog(){ return !!(state.showAllCatalog || state.activeSeason || state.activeBestSellers || state.activeNeed || (state.activeCat && state.activeCat!=='Todos') || priceFilterActive()); }
+function backToHome(){ const y = state.homeY||0; resetToHome(); render(); window.scrollTo(0, y); }
+function hideSearchBar(){ const r = document.documentElement; if(r.classList.contains('search-open')){ r.classList.remove('search-open'); adjustTopbarSpacer(); } }
+function goHome(){ resetToHome(); render(); window.scrollTo({top:0, behavior:'smooth'}); }
 // "Ver más vendidos" ya no lleva a una sección fija de la página — filtra el catálogo para
 // mostrar solo esos productos, igual que al elegir una categoría, con un botón claro para
 // quitar el filtro y ver todo de nuevo (ver renderGridSection).
 function goToFeatured(){
+  rememberHome(); hideSearchBar();
   state.showAllCatalog = true; state.activeSeason = false; state.activeBestSellers = true; state.activeCat = 'Todos'; state.activeNeed = null; state.searchQuery = ''; state.gridRenderLimit = 20;
   render();
   requestAnimationFrame(()=>scrollToId('catalogo'));
 }
 function openProductDetail(id, vid){
   loadShareLinks();
-  if(!state._fromRelated) state.detailStack = [];
+  if(!state._fromRelated){
+    // Desde otra ficha, "atrás" regresa a ella; desde el quiz, el carrito o tus favoritos, la ficha se abre encima.
+    const cur = state.detailProductId;
+    if(cur){ if(cur!==id) state.detailStack = (state.detailStack||[]).concat(cur).slice(-10); }
+    else { state.detailStack = []; state.detailOver = !!(state.quizOpen||state.wishlistOpen||state.compareOpen||state.cartOpen||state.checkoutOpen); }
+  }
   rememberViewed(id);
   state.detailProductId=id; state.detailImageIndex=0; state.detailSelectedVariant={};
   if(vid){
@@ -2853,6 +2871,7 @@ function openProductDetail(id, vid){
   }
   trackEvent('product_view', {productId:id}); render();
 }
+function goToCartFromDetail(){ Object.assign(state,{detailProductId:null, detailStack:[], quizOpen:false, wishlistOpen:false, compareOpen:false, checkoutOpen:false, cartOpen:true}); render(); }
 function closeProductDetail(){ state.detailProductId=null; state.detailStack=[]; render(); }
 // Atrás dentro de la ficha: si se llegó desde otro producto, regresa a ese; si no, la cierra.
 function detailBackOne(){
@@ -2906,13 +2925,13 @@ function detailTouchEnd(e){
   if(Math.abs(delta) < 40) return;
   if(delta < 0) detailNextImage(); else detailPrevImage();
 }
-function goToCatalog(cat){ state.showAllCatalog=true; state.activeSeason=false; state.activeBestSellers=false; state.activeCat=cat||'Todos'; state.activeNeed=null; state.searchQuery=''; state.gridRenderLimit=20; render(); requestAnimationFrame(()=>scrollToId('catalogo')); }
+function goToCatalog(cat){ rememberHome(); hideSearchBar(); state.showAllCatalog=true; state.activeSeason=false; state.activeBestSellers=false; state.activeCat=cat||'Todos'; state.activeNeed=null; state.searchQuery=''; state.gridRenderLimit=20; render(); requestAnimationFrame(()=>scrollToId('catalogo')); }
 /* Varias etiquetas a la vez ("a+b"), p. ej. el arco "Para parejas y regalos" = En pareja + Para regalar. */
 function needKeys(k){ return String(k||'').split('+').filter(Boolean); }
 function needLabelOf(k){ const all = state.settings.needs||DEFAULT_NEEDS, ks = needKeys(k);
   if(ks.length>1){ const names = ks.map(x=>(all.find(n=>n.key===x)||{}).label).filter(Boolean); return /pareja/i.test(names.join(' ')) && /regal/i.test(names.join(' ')) ? 'Para parejas y regalos' : names.join(' y '); }
   return (all.find(n=>n.key===k)||{}).label || ''; }
-function filterByNeed(key){ state.showAllCatalog=true; state.activeSeason=false; state.activeBestSellers=false; state.activeNeed=key; state.activeCat='Todos'; state.searchQuery=''; state.gridRenderLimit=20; render(); requestAnimationFrame(()=>scrollToId('catalogo')); }
+function filterByNeed(key){ rememberHome(); hideSearchBar(); state.showAllCatalog=true; state.activeSeason=false; state.activeBestSellers=false; state.activeNeed=key; state.activeCat='Todos'; state.searchQuery=''; state.gridRenderLimit=20; render(); requestAnimationFrame(()=>scrollToId('catalogo')); }
 // Búsquedas sin resultado: cuando alguien escribe algo en el buscador, se espera a que deje de
 // teclear; si con el catálogo COMPLETO ya cargado no coincide con ningún producto, se guarda solo
 // el texto (anónimo, sin ningún dato de la persona) para que en el panel veas qué te piden y no
@@ -2956,7 +2975,7 @@ function exitSearch(keepTyping){
   state.searchQuery=''; state.gridRenderLimit=20;
   const backToCatalog = restoreSearchContext();
   const root = document.documentElement;
-  if(!keepTyping){ blurSearch(); root.classList.remove('search-open'); }
+  if(!keepTyping){ blurSearch(); hideSearchBar(); }
   render();
   if(keepTyping){ const i=document.getElementById('search-input'); if(i){ i.value=''; i.focus(); } }
   else if(hadQuery){ if(backToCatalog) requestAnimationFrame(()=>scrollToId('catalogo')); else window.scrollTo({top:0}); }
@@ -3589,7 +3608,7 @@ function renderProductDetailDrawer(){
           <div class="qty-val" role="status">${state.detailAddedAt && Date.now()-state.detailAddedAt<2500 ? `<span class="detail-added">${icon('check',14)} Agregado</span>` : `${qty} en tu carrito`}</div>
           <button class="qty-btn" ${stockLeft<=qty?'disabled style="opacity:.4"':''} onclick="changeQty('${key}',1)">+</button>
         </div>
-        <button class="btn-primary" onclick="closeProductDetail();state.cartOpen=true;render()">Ir al carrito (${cartCount()}) ${icon('chevron-right',17)}</button>
+        <button class="btn-primary" onclick="goToCartFromDetail()">Ir al carrito (${cartCount()}) ${icon('chevron-right',17)}</button>
       ` : `
         <button class="btn-primary" ${stockLeft<=0?'disabled style="opacity:.5"':''} onclick="detailAdd('${p.id}'${matchedVariant?`,'${matchedVariant.id}'`:''})">${stockLeft<=0?'Agotado':'Agregar al carrito · '+money(price)}</button>
         ${stockLeft<=0 ? renderNotifyMeBlock(p, matchedVariant) : ''}
@@ -3972,7 +3991,7 @@ function renderMiniCard(p, opts){
   const img = p.images && p.images.length
     ? `<img src="${thumbSrc(p.images[0])}" alt="" loading="lazy" onload="fitImg(this)">`
     : `<div class="rel-fallback" style="background:${catColor(p.cat)}">${catIcon(p.cat)}</div>`;
-  const pre = opts.close ? `state.${opts.close}=false;` : '';
+  const pre = ''; // la ficha se abre encima del cajón; al cerrarla se regresa a él
   const open = opts.fromDetail ? `openRelated('${p.id}')` : `openProductDetail('${p.id}'${p._fv?`,'${p._fv}'`:''})`;
   return `<div class="rel-card" onclick="${pre}${open}">
     <div class="rel-img">${img}</div>
@@ -3993,15 +4012,15 @@ function blurSearch(){ const a = document.activeElement; if(a && a.blur) a.blur(
 function searchBarOpen(){ return document.documentElement.classList.contains('search-open') && window.matchMedia('(max-width:767px)').matches; }
 function closeSearchBar(){
   if(state.searchQuery.trim()) return;
-  blurSearch(); document.documentElement.classList.remove('search-open'); navSync(); setTimeout(adjustTopbarSpacer, 220);
+  blurSearch(); hideSearchBar(); navSync();
 }
 function tapOutsideSearch(){ if(state.searchQuery.trim()) blurSearch(); else closeSearchBar(); }
 document.addEventListener('focusout', (e)=>{
   if(!e.target || e.target.id!=='search-input') return;
   setTimeout(()=>{ const a = document.activeElement; if(searchBarOpen() && !state.searchQuery.trim() && !(a && a.closest && a.closest('.search-wrap'))) closeSearchBar(); }, 180);
 });
-function pickSuggestion(id){ blurSearch(); if(!state.searchQuery.trim()) document.documentElement.classList.remove('search-open'); openProductDetail(id); }
-function pickSuggestCat(c){ blurSearch(); document.documentElement.classList.remove('search-open'); goToCatalog(c); }
+function pickSuggestion(id){ blurSearch(); if(!state.searchQuery.trim()) hideSearchBar(); openProductDetail(id); }
+function pickSuggestCat(c){ blurSearch(); goToCatalog(c); }
 function closeSuggest(){ blurSearch(); requestAnimationFrame(()=>scrollToId('catalogo')); }
 function suggestRow(p){
   const img = p.images && p.images.length
@@ -4296,6 +4315,7 @@ function quizAnswer(field, val){
   render();
   requestAnimationFrame(()=>{ const b = document.querySelector('.drawer.open .drawer-body'); if(b) b.scrollTop = 0; });
 }
+function quizShowFavorites(){ state.quizOpen = false; goToFeatured(); }
 function quizBack(){ if(state.quizStep>0){ state.quizStep--; render(); } }
 function quizMore(){ state.quizShown = (state.quizShown||6) + 6; render(); }
 // Productos que el quiz puede recomendar: con existencia y que no sean cajas sorpresa.
@@ -4633,7 +4653,7 @@ function renderQuizTopPick(p, r){
   const kitTotal = kit.reduce((s,x)=>s+productDisplayPrice(x).price, 0);
   return `<div class="quiz-top">
     <div class="quiz-top-lbl">Nuestra recomendación para ti</div>
-    <div class="quiz-top-row" onclick="state.quizOpen=false;openProductDetail('${p.id}')">
+    <div class="quiz-top-row" onclick="openProductDetail('${p.id}')">
       ${img ? `<img src="${img}" alt="" loading="lazy">` : ''}
       <div class="quiz-top-info">
         <div class="quiz-top-name">${escHtml(p.name)}</div>
@@ -4643,7 +4663,7 @@ function renderQuizTopPick(p, r){
     </div>
     <div class="quiz-top-act">
       <button class="btn-primary" onclick="addToCart('${p.id}')">Agregar al carrito</button>
-      <button class="btn-tertiary" onclick="state.quizOpen=false;openProductDetail('${p.id}')">Ver detalles</button>
+      <button class="btn-tertiary" onclick="openProductDetail('${p.id}')">Ver detalles</button>
     </div>
     ${kit.length ? `<div class="quiz-kit">
       <div class="quiz-kit-t">${kit[0].id===p.id ? 'Completa tu kit' : 'Complétalo con'}</div>
@@ -4674,7 +4694,7 @@ function renderQuizDrawer(){
       ${Q.help ? `<p class="quiz-help">${Q.help}</p>` : ''}
       <div class="quiz-opts">
         ${Q.opts.map(o=>`<button class="quiz-opt ${a[field]===o[0]?'active':''}" onclick="quizAnswer('${field}','${sel(o[0])}')"><span>${o[1]}</span>${icon('chevron-right',18)}</button>`).join('')}
-        <button class="quiz-opt quiz-skip" onclick="quizAnswer('${field}',null)">${Q.skip}</button>
+        <button class="quiz-opt quiz-skip" onclick="${field==='need' ? 'quizShowFavorites()' : `quizAnswer('${field}',null)`}">${Q.skip}</button>
       </div>
       ${step>0 ? `<button class="quiz-back" onclick="quizBack()">${icon('chevron-right',16)} Pregunta anterior</button>` : ''}
     </div>`;
@@ -5151,8 +5171,8 @@ function applyPriceFilterFromPanel(){
   state.priceFilterOpen = false; state.gridRenderLimit = 20; render();
 }
 function setPricePreset(mn, mx){
-  const a=document.getElementById('price-min-input'), b=document.getElementById('price-max-input');
-  if(a) a.value = mn; if(b) b.value = mx;
+  const on = String(state.priceMin||'')===mn && String(state.priceMax||'')===mx; // tocarlo de nuevo lo quita
+  state.priceMin = on ? '' : mn; state.priceMax = on ? '' : mx; state.gridRenderLimit = 20; render();
 }
 function renderPriceFilterRow(){
   const label = priceFilterActive() ? `Precio: ${state.priceMin!==''?money(Number(state.priceMin)):'$0'} – ${state.priceMax!==''?money(Number(state.priceMax)):'sin límite'}` : '';
@@ -5177,13 +5197,12 @@ function renderPriceFilterDrawer(){
       ${['Todos', ...categoryGroups().map(g=>g.name)].map(c=>`<button class="dw-chip ${state.activeCat===c||(c!=='Todos'&&(groupOf(state.activeCat)||{}).name===c)?'on':''}" onclick="state.activeCat='${c.replace(/'/g,"\\'")}';state.activeBestSellers=false;state.gridRenderLimit=20;render()">${c==='Todos'?'Todas':c}</button>`).join('')}
     </div>
     <div class="dw-card-t" style="margin-bottom:10px;">Precio</div>
-    <div class="dw-card-t" style="margin-bottom:10px;">Rangos rápidos</div>
     <div class="price-presets">
       ${[['','150','Hasta $150'],['150','300','$150 – $300'],['300','600','$300 – $600'],['600','','Más de $600']].map(p=>`<button class="dw-chip ${String(state.priceMin||'')===p[0]&&String(state.priceMax||'')===p[1]&&priceFilterActive()?'on':''}" onclick="setPricePreset('${p[0]}','${p[1]}')">${p[2]}</button>`).join('')}
     </div>
     <div class="price-inputs">
-      <label>Mínimo<input id="price-min-input" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="$0" value="${state.priceMin}"></label>
-      <label>Máximo<input id="price-max-input" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Sin límite" value="${state.priceMax}"></label>
+      <label>Mínimo<input id="price-min-input" oninput="state.priceMin=this.value.replace(/[^0-9]/g,'')" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="$0" value="${state.priceMin}"></label>
+      <label>Máximo<input id="price-max-input" oninput="state.priceMax=this.value.replace(/[^0-9]/g,'')" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Sin límite" value="${state.priceMax}"></label>
     </div>
     <button class="btn-primary" style="margin-top:18px;" onclick="applyPriceFilterFromPanel()">${icon('search',16)} Ver resultados</button>
     ${priceFilterActive() ? `<button class="btn-link" onclick="state.priceFilterOpen=false;clearPriceFilter()">Quitar filtro</button>` : ''}
@@ -5300,7 +5319,7 @@ function renderNoResults(q){
     <span class="nr-ico">${icon('search',24)}</span>
     <h3>No encontramos "${safe}"</h3>
     <p>Prueba con una sola palabra (por ejemplo "masturbador" o "lubricante"), mira por categoría o deja que te recomendemos.</p>
-    <button class="quiz-cta" style="margin-top:4px;" onclick="state.searchQuery='';openQuiz()">Encuentra tu producto ideal en 1 minuto</button>
+    <button class="quiz-cta" style="margin-top:4px;" onclick="state.searchQuery='';hideSearchBar();openQuiz()">Encuentra tu producto ideal en 1 minuto</button>
     ${cats.length ? `<div class="nr-sub">Explora por categoría</div>
     <div class="nr-chips">${cats.map(c=>`<button class="cat-chip" onclick="goToCatalog('${c.replace(/'/g,"\\'")}')">${c}</button>`).join('')}</div>` : ''}
     ${renderSearchAskWa(q)}
@@ -5444,7 +5463,7 @@ function faqItemsAll(){
   const extra = own.filter(x=>!/paquete|muestra lo que/i.test(x.question));
   return [...base, ...extra];
 }
-function goSection(id){ state.searchQuery=''; state.activeCat='Todos'; state.activeNeed=null; state.activeBestSellers=false; render(); requestAnimationFrame(()=>scrollToId(id)); }
+function goSection(id){ resetToHome(); render(); requestAnimationFrame(()=>scrollToId(id)); }
 function openFaq(k){ const i = faqItemsAll().findIndex(x=>x.k===k); state.openFaqIndex = i<0?null:i; goSection('faq'); }
 function renderFaqSection(){
   const items = faqItemsAll();
@@ -5766,16 +5785,16 @@ function renderWishlistDrawer(){
         const inCart = dwInCart(p.id);
         const low = !dwHasVariants(p) && !out && itemStock(p,null)<=3;
         return `
-        <div class="dw-item" onclick="state.wishlistOpen=false;openProductDetail('${p.id}')">
+        <div class="dw-item" onclick="openProductDetail('${p.id}')">
           ${dwThumb(p)}
           <div class="dw-info">
             <div class="dw-name">${escHtml(p.name)}</div>
             ${dwPriceHtml(p)}
             ${low ? `<div class="dw-tag dw-tag-low">Quedan ${itemStock(p,null)}</div>` : ''}
             <div class="dw-actions">
-              ${isKioskMode() ? '' : out ? `<button class="dw-btn dw-btn-ghost" onclick="event.stopPropagation();state.wishlistOpen=false;openProductDetail('${p.id}')">Agotado · Avísame</button>`
+              ${isKioskMode() ? '' : out ? `<button class="dw-btn dw-btn-ghost" onclick="event.stopPropagation();openProductDetail('${p.id}')">Agotado · Avísame</button>`
                 : inCart ? `<button class="dw-btn dw-btn-done" onclick="event.stopPropagation();state.wishlistOpen=false;state.cartOpen=true;render()">${icon('check',14)} En tu carrito</button>`
-                : dwHasVariants(p) ? `<button class="dw-btn" onclick="event.stopPropagation();state.wishlistOpen=false;openProductDetail('${p.id}')">Elegir opción</button>`
+                : dwHasVariants(p) ? `<button class="dw-btn" onclick="event.stopPropagation();openProductDetail('${p.id}')">Elegir opción</button>`
                 : `<button class="dw-btn" onclick="event.stopPropagation();addToCart('${p.id}')">${icon('bag',14)} Agregar</button>`}
               <button class="dw-icon-btn" aria-label="Quitar ${escHtml(p.name)} de favoritos" onclick="event.stopPropagation();toggleWishlist('${p.id}')">${icon('trash',16)}</button>
             </div>
@@ -5850,8 +5869,8 @@ function renderCompareDrawer(){
           <div class="cmp-card">
             <button class="cmp-x" aria-label="Quitar ${escHtml(p.name)} de la comparación" onclick="toggleCompare('${p.id}')">${icon('x',13)}</button>
             ${!allSame && prices[i]===minP ? `<span class="cmp-best">Mejor precio</span>` : ''}
-            <div class="cmp-img" onclick="state.compareOpen=false;openProductDetail('${p.id}')">${p.images&&p.images.length?`<img src="${thumbSrc(p.images[0])}" alt="" loading="lazy">`:`<div class="dw-thumb-ph" style="background:${catColor(p.cat)}">${catIcon(p.cat)}</div>`}</div>
-            <div class="cmp-name" onclick="state.compareOpen=false;openProductDetail('${p.id}')">${escHtml(p.name)}</div>
+            <div class="cmp-img" onclick="openProductDetail('${p.id}')">${p.images&&p.images.length?`<img src="${thumbSrc(p.images[0])}" alt="" loading="lazy">`:`<div class="dw-thumb-ph" style="background:${catColor(p.cat)}">${catIcon(p.cat)}</div>`}</div>
+            <div class="cmp-name" onclick="openProductDetail('${p.id}')">${escHtml(p.name)}</div>
           </div>`).join('')}
       </div>
       ${rows.map(([label,get])=>`
@@ -5861,9 +5880,9 @@ function renderCompareDrawer(){
         </div>`).join('')}
       ${isKioskMode() ? '' : `<div class="cmp-grid cmp-buy" style="${cols}">
         ${products.map(p=>{ const out = !dwHasVariants(p) && itemStock(p,null)<=0;
-          return out ? `<button class="dw-btn dw-btn-ghost" onclick="state.compareOpen=false;openProductDetail('${p.id}')">Agotado</button>`
+          return out ? `<button class="dw-btn dw-btn-ghost" onclick="openProductDetail('${p.id}')">Agotado</button>`
             : dwInCart(p.id) && !dwHasVariants(p) ? `<button class="dw-btn dw-btn-done" onclick="state.compareOpen=false;state.cartOpen=true;render()">${icon('check',13)} En carrito</button>`
-            : dwHasVariants(p) ? `<button class="dw-btn" onclick="state.compareOpen=false;openProductDetail('${p.id}')">Elegir</button>`
+            : dwHasVariants(p) ? `<button class="dw-btn" onclick="openProductDetail('${p.id}')">Elegir</button>`
             : `<button class="dw-btn" onclick="addToCart('${p.id}')">${icon('bag',13)} Agregar</button>`; }).join('')}
       </div>`}
       <button class="btn-link" style="margin-top:14px;" onclick="clearCompare()">Vaciar comparación</button>
@@ -6195,7 +6214,7 @@ function renderStore(){
   const anyDrawer = state.cartOpen||state.checkoutOpen||state.detailProductId||state.profileOpen||state.messageDrawerOpen||state.checkoutReminderOpen||state.wishlistOpen||state.compareOpen||state.cartAbandonSurveyOpen||state.privacyPolicyOpen||state.priceFilterOpen||state.quizOpen;
   const showCompareBar = !isKioskMode() && state.compareIds.length>=2 && !state.compareOpen;
   return `
-  <a class="skip-link" href="#catalogo" onclick="event.preventDefault();scrollToId('catalogo');const g=document.getElementById('catalogo');if(g){g.setAttribute('tabindex','-1');g.focus({preventScroll:true});}">Saltar al catálogo</a>
+  <a class="skip-link" href="#catalogo" onclick="event.preventDefault();if(homeIsClean())goToCatalog('Todos');else scrollToId('catalogo');const g=document.getElementById('catalogo');if(g){g.setAttribute('tabindex','-1');g.focus({preventScroll:true});}">Saltar al catálogo</a>
   <div class="app">
     <div class="topbar">${renderAnnounceBar()}${renderHeader()}</div>
     <div class="topbar-spacer" id="topbar-spacer"></div>
@@ -6219,14 +6238,14 @@ function renderStore(){
   <div class="overlay ${state.cartOpen||state.checkoutOpen||state.detailProductId||state.profileOpen||state.messageDrawerOpen||state.checkoutReminderOpen||state.wishlistOpen||state.compareOpen||state.cartAbandonSurveyOpen||state.privacyPolicyOpen||state.priceFilterOpen||state.quizOpen?'open':''}" onclick="closeAllDrawers()"></div>
   <div class="drawer ${state.cartOpen?'open':''}" ${dlgAttrs(state.cartOpen,'Tu carrito')}>${renderCartDrawer()}</div>
   <div class="drawer ${state.checkoutOpen?'open':''}" ${dlgAttrs(state.checkoutOpen,'Datos de entrega')}>${renderCheckoutDrawer()}</div>
-  <div class="drawer drawer-detail ${state.detailProductId?'open':''}" ${dlgAttrs(state.detailProductId,'Detalle del producto')}>${state.detailProductId ? renderProductDetailDrawer() : ''}</div>
+  <div class="drawer drawer-detail ${state.detailProductId?'open':''} ${state.detailOver?'over':''}" ${dlgAttrs(state.detailProductId,'Detalle del producto')}>${state.detailProductId ? renderProductDetailDrawer() : ''}</div>
   <div class="drawer ${state.profileOpen?'open':''}" ${dlgAttrs(state.profileOpen,'Mis datos')}>${state.profileOpen ? renderProfileDrawer() : ''}</div>
   <div class="drawer ${state.messageDrawerOpen?'open':''}" ${dlgAttrs(state.messageDrawerOpen,'Buzón de sugerencias')}>${state.messageDrawerOpen ? renderMessageDrawer() : ''}</div>
   <div class="drawer ${state.checkoutReminderOpen?'open':''}" ${dlgAttrs(state.checkoutReminderOpen,'¿Se te olvidó algo?')}>${state.checkoutReminderOpen ? renderCheckoutReminderDrawer() : ''}</div>
   <div class="drawer ${state.wishlistOpen?'open':''}" ${dlgAttrs(state.wishlistOpen,'Mis favoritos')}>${state.wishlistOpen ? renderWishlistDrawer() : ''}</div>
   <div class="drawer ${state.compareOpen?'open':''}" ${dlgAttrs(state.compareOpen,'Comparar productos')}>${state.compareOpen ? renderCompareDrawer() : ''}</div>
   <div class="drawer ${state.cartAbandonSurveyOpen?'open':''}" ${dlgAttrs(state.cartAbandonSurveyOpen,'Antes de irte')}>${state.cartAbandonSurveyOpen ? renderCartAbandonSurveyDrawer() : ''}</div>
-  <div class="drawer ${state.privacyPolicyOpen?'open':''}" ${dlgAttrs(state.privacyPolicyOpen,'Aviso de privacidad')}>${state.privacyPolicyOpen ? renderPrivacyPolicyDrawer() : ''}</div>
+  <div class="drawer drawer-top ${state.privacyPolicyOpen?'open':''}" ${dlgAttrs(state.privacyPolicyOpen,'Aviso de privacidad')}>${state.privacyPolicyOpen ? renderPrivacyPolicyDrawer() : ''}</div>
   <div class="drawer ${state.priceFilterOpen?'open':''}" ${dlgAttrs(state.priceFilterOpen,'Filtrar por precio')}>${state.priceFilterOpen ? renderPriceFilterDrawer() : ''}</div>
   <div class="drawer ${state.quizOpen?'open':''}" ${dlgAttrs(state.quizOpen,'Encuentra tu producto ideal')}>${state.quizOpen ? renderQuizDrawer() : ''}</div>
   ${state.zoomOpen && state.detailProductId ? renderZoomLightbox() : ''}
@@ -6530,6 +6549,9 @@ loadData();
    historial: al abrirla se agrega una entrada y al presionar atrás se cierra la de encima, en vez
    de salir. navLayers() lista (de arriba hacia abajo) lo que está abierto y cómo cerrarlo; no toca
    ninguna lógica de la página, solo lee su estado y reutiliza las mismas funciones de cierre. */
+// El navegador regresaba solo la página a la altura de antes al cerrar un cajón, y deshacía el salto a donde
+// la persona quería ir (ej. quiz → catálogo). La altura la lleva la tienda.
+try{ history.scrollRestoration = 'manual'; }catch(e){}
 const NAV = {depth:0, ignore:0, busy:false};
 try{ if(history.state && history.state.cdlpNav) history.replaceState(null,''); }catch(e){}
 function navSync(){
@@ -6560,10 +6582,12 @@ window.addEventListener('popstate', (e)=>{
 
 function navLayers(){
   const s = state, L = [];
+  const pushDetail = ()=>{ if(s.detailProductId){ for(let k=(s.detailStack||[]).length; k>=0; k--) L.push(()=>detailBackOne()); } };
   if(s.zoomOpen) L.push(()=>{ s.zoomOpen=false; render(); });
   if(s.cartAbandonSurveyOpen) L.push(()=>{ s.cartAbandonSurveyOpen=false; render(); });
   if(s.checkoutReminderOpen) L.push(()=>{ s.checkoutReminderOpen=false; render(); });
   if(s.privacyPolicyOpen) L.push(()=>{ s.privacyPolicyOpen=false; render(); });
+  if(s.detailOver) pushDetail();
   if(s.priceFilterOpen) L.push(()=>{ s.priceFilterOpen=false; render(); });
   if(s.quizOpen){ for(let k=(s.quizStep||0); k>0; k--) L.push(()=>{ if(s.quizStep>0){ s.quizStep--; s.quizShown=6; render(); } else { s.quizOpen=false; render(); } }); L.push(()=>{ s.quizOpen=false; render(); }); }
   if(s.compareOpen) L.push(()=>{ s.compareOpen=false; render(); });
@@ -6572,10 +6596,10 @@ function navLayers(){
   if(s.profileOpen) L.push(()=>closeProfile());
   if(s.checkoutOpen) L.push(()=>{ s.checkoutOpen=false; if(Object.keys(s.cart).length) s.cartOpen=true; render(); });
   if(s.cartOpen) L.push(()=>{ s.cartOpen=false; render(); });
-  if(s.detailProductId){ for(let k=(s.detailStack||[]).length; k>=0; k--) L.push(()=>detailBackOne()); }
+  if(!s.detailOver) pushDetail();
   if(s.orderPlaced) L.push(()=>{ s.orderPlaced=false; render(); });
   if(s.loaded && (s.searchQuery.trim() || searchBarOpen())) L.push(()=>exitSearch(false));
-  if(s.loaded && (s.activeCat!=='Todos' || s.activeNeed || s.activeBestSellers)) L.push(()=>{ s.activeCat='Todos'; s.activeNeed=null; s.activeBestSellers=false; s.gridRenderLimit=20; render(); });
+  if(s.loaded && inCatalog()) L.push(()=>backToHome());
   return L;
 }
 
@@ -6602,6 +6626,7 @@ function syncProductUrl(){
 /* ===== ACCESIBILIDAD DE LOS CAJONES (QA-23) =====
    Al abrir un cajón, el foco entra a él; al cerrarlo, vuelve al botón que lo abrió. Escape cierra
    el cajón de arriba. Los cajones cerrados quedan "inertes" (no reciben foco ni se leen). */
+function topDrawer(){ const o = [...document.querySelectorAll('.drawer.open')]; return o.find(d=>d.classList.contains('drawer-top')) || o.find(d=>d.classList.contains('over')) || o.pop(); }
 const A11Y = {open:0, openerSig:null};
 function focusSig(el){ if(!el || el===document.body) return null; return {onclick: el.getAttribute && el.getAttribute('onclick'), href: el.getAttribute && el.getAttribute('href'), text:(el.textContent||'').trim().slice(0,40)}; }
 function findBySig(sig){
@@ -6617,7 +6642,7 @@ function findBySig(sig){
     const open = document.querySelectorAll('.drawer.open').length + (state.zoomOpen?1:0);
     if(open > A11Y.open){
       if(!before || !before.closest || !before.closest('.drawer.open')) A11Y.openerSig = focusSig(before);
-      const top = [...document.querySelectorAll('.drawer.open')].pop();
+      const top = topDrawer();
       const act = document.activeElement;
       if(top && !(act && top.contains(act))){
         const h = top.querySelector('.drawer-head h2');
