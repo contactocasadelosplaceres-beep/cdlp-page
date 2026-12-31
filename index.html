@@ -567,6 +567,15 @@
   .suggest{display:none;position:absolute;top:100%;left:12px;right:12px;max-width:560px;margin:4px auto 0;background:#fff;color:var(--ink);border-radius:14px;box-shadow:0 18px 40px -12px rgba(0,0,0,.45);max-height:62vh;overflow-y:auto;padding:6px;z-index:60;}
   .search-wrap:focus-within .suggest{display:block;}
   html.search-collapsed .suggest{display:none!important;}
+  .search-close,.sg-back{display:none;}
+  .search-bar .search-input:focus,.search-bar .search-input:focus-visible{outline:2px solid #3A1230;outline-offset:-2px;}
+  @media(max-width:767px){
+    .search-close{display:block;flex:none;height:44px;padding:0 4px 0 12px;background:none;border:0;color:#3A1230;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;}
+    .search-bar-inner{display:flex;align-items:center;}
+    .search-bar-inner .search-input{flex:1;min-width:0;}
+    .search-bar-inner .search-clear{right:82px !important;}
+    html.search-open .search-wrap:focus-within .sg-back{display:block;position:absolute;top:100%;left:0;right:0;height:100vh;background:rgba(43,22,32,.45);z-index:55;}
+  }
   .sg-title{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft);padding:8px 10px 4px;}
   .sg-row{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 8px;border-radius:10px;text-align:left;background:none;border:0;cursor:pointer;color:inherit;font-family:inherit;}
   .sg-row:hover,.sg-row:active{background:var(--surface-soft);}
@@ -2814,7 +2823,7 @@ function clampCartToStock(){
 function removeFromCart(key){ delete state.cart[key]; saveCart(); render(); }
 
 function scrollToId(id){ const el=document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); }
-function goHome(){ state.showAllCatalog=false; state.activeSeason=false; state.searchQuery=''; state.activeCat='Todos'; state.activeNeed=null; state.activeBestSellers=false; render(); window.scrollTo({top:0, behavior:'smooth'}); }
+function goHome(){ document.documentElement.classList.remove('search-open'); state.showAllCatalog=false; state.activeSeason=false; state.searchQuery=''; state.activeCat='Todos'; state.activeNeed=null; state.activeBestSellers=false; render(); window.scrollTo({top:0, behavior:'smooth'}); }
 // "Ver más vendidos" ya no lleva a una sección fija de la página — filtra el catálogo para
 // mostrar solo esos productos, igual que al elegir una categoría, con un botón claro para
 // quitar el filtro y ver todo de nuevo (ver renderGridSection).
@@ -3969,8 +3978,20 @@ function renderMiniCard(p, opts){
    guardar nada en el estado. Sin texto: productos populares y categorías. Con texto: las mejores
    coincidencias con foto. */
 function blurSearch(){ const a = document.activeElement; if(a && a.blur) a.blur(); }
-function pickSuggestion(id){ blurSearch(); openProductDetail(id); }
-function pickSuggestCat(c){ blurSearch(); goToCatalog(c); }
+/* Buscador del celular (dic 2026). Se cierra con el botón "Cerrar", tocando fuera de la lista, con "atrás"
+   (Android) o con la palomita del teclado (iPhone). Con algo escrito, tocar fuera deja ver los resultados. */
+function searchBarOpen(){ return document.documentElement.classList.contains('search-open') && window.matchMedia('(max-width:767px)').matches; }
+function closeSearchBar(){
+  if(state.searchQuery.trim()) return;
+  blurSearch(); document.documentElement.classList.remove('search-open'); navSync(); setTimeout(adjustTopbarSpacer, 220);
+}
+function tapOutsideSearch(){ if(state.searchQuery.trim()) blurSearch(); else closeSearchBar(); }
+document.addEventListener('focusout', (e)=>{
+  if(!e.target || e.target.id!=='search-input') return;
+  setTimeout(()=>{ const a = document.activeElement; if(searchBarOpen() && !state.searchQuery.trim() && !(a && a.closest && a.closest('.search-wrap'))) closeSearchBar(); }, 180);
+});
+function pickSuggestion(id){ blurSearch(); if(!state.searchQuery.trim()) document.documentElement.classList.remove('search-open'); openProductDetail(id); }
+function pickSuggestCat(c){ blurSearch(); document.documentElement.classList.remove('search-open'); goToCatalog(c); }
 function closeSuggest(){ blurSearch(); requestAnimationFrame(()=>scrollToId('catalogo')); }
 function suggestRow(p){
   const img = p.images && p.images.length
@@ -4709,8 +4730,10 @@ function renderHeader(){
         <div class="search-bar-inner">
           <input id="search-input" class="search-input" type="search" aria-label="Buscar productos" placeholder="Buscar productos…" autocomplete="off" value="${escHtml(state.searchQuery)}" oninput="onSearchInput(this.value)">
           ${state.searchQuery ? `<button type="button" class="search-clear" aria-label="Borrar búsqueda y volver al catálogo" onmousedown="event.preventDefault()" onclick="exitSearch(document.activeElement && document.activeElement.id==='search-input')">${icon('x',16)}</button>` : ''}
+          <button type="button" class="search-close" onmousedown="event.preventDefault()" onclick="exitSearch(false)">Cerrar</button>
         </div>
       </div>
+      <div class="sg-back" onclick="tapOutsideSearch()" aria-hidden="true"></div>
       ${renderSearchSuggest()}
     </div>
   `;
@@ -6097,7 +6120,7 @@ function renderSuccess(){
   </div></div>`;
 }
 
-/* Barra inferior del celular (dic 2026): Inicio · Buscar · Quiz · Carrito. */
+/* Barra inferior del celular (dic 2026): Inicio · Buscar · Quiz. El carrito va solo arriba. */
 function navSearch(){ if(state.searchQuery) exitSearch(false); window.scrollTo({top:0}); const r = document.documentElement; r.classList.remove('search-open'); expandSearchBar(); }
 function renderBottomNav(){
   const home = homeIsClean() && !state.quizOpen && !state.cartOpen;
@@ -6333,9 +6356,10 @@ function expandSearchBar(){
   // En celular el buscador está oculto y la lupa lo abre o lo cierra.
   if(window.matchMedia('(max-width:767px)').matches){
     const i0 = document.getElementById('search-input');
-    if(root.classList.contains('search-open') && !(i0 && i0.value)){ root.classList.remove('search-open'); setTimeout(adjustTopbarSpacer, 220); return; }
+    if(root.classList.contains('search-open') && !(i0 && i0.value)){ closeSearchBar(); return; }
     if(root.classList.contains('search-open') && state.searchQuery.trim()){ exitSearch(false); return; }
     root.classList.add('search-open');
+    if(typeof navSync==='function') navSync(); // el buscador abierto cuenta como un paso: "atrás" lo cierra en vez de salir de la tienda
   }
   root.classList.remove('search-collapsed');
   const i = document.getElementById('search-input');
@@ -6473,7 +6497,7 @@ function navLayers(){
   if(s.cartOpen) L.push(()=>{ s.cartOpen=false; render(); });
   if(s.detailProductId){ for(let k=(s.detailStack||[]).length; k>=0; k--) L.push(()=>detailBackOne()); }
   if(s.orderPlaced) L.push(()=>{ s.orderPlaced=false; render(); });
-  if(s.loaded && s.searchQuery.trim()) L.push(()=>exitSearch(false));
+  if(s.loaded && (s.searchQuery.trim() || searchBarOpen())) L.push(()=>exitSearch(false));
   if(s.loaded && (s.activeCat!=='Todos' || s.activeNeed || s.activeBestSellers)) L.push(()=>{ s.activeCat='Todos'; s.activeNeed=null; s.activeBestSellers=false; s.gridRenderLimit=20; render(); });
   return L;
 }
