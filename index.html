@@ -6016,15 +6016,16 @@ function composeAddress(d, zone){
 }
 
 /* Entregas por día (dic 2026): rutas a otros pueblos con día fijo (Configuración → Datos operativos).
-   De inicio: Gómez Farías, Zapotiltic, Huescalapa y Tuxpan los lunes, Sayula los sábados; envío $50. La clienta elige ruta, día y horario;
+   De inicio: Zapotiltic, Huescalapa y Tuxpan los lunes; Sayula, Gómez Farías y Usmajac los sábados; envío $50. La clienta elige ruta, día y horario;
    el pedido lleva delivery:{zone, zoneName, date, slot, cost}. Zona en el borrador: 'local',
    'foraneo' o 'r:<id de la ruta>'. */
 const DEFAULT_DELIVERY_ROUTES = [
-  {id:'gomez-farias', name:'Gómez Farías', days:[1], cost:50, slots:['11:00 a 14:00','14:00 a 17:00','17:00 a 20:00'], active:true},
   {id:'zapotiltic', name:'Zapotiltic', days:[1], cost:50, slots:['11:00 a 14:00','14:00 a 17:00','17:00 a 20:00'], active:true},
   {id:'huescalapa', name:'Huescalapa', days:[1], cost:50, slots:['11:00 a 14:00','14:00 a 17:00','17:00 a 20:00'], active:true},
   {id:'tuxpan', name:'Tuxpan', days:[1], cost:50, slots:['11:00 a 14:00','14:00 a 17:00','17:00 a 20:00'], active:true},
   {id:'sayula', name:'Sayula', days:[6], cost:50, slots:['11:00 a 14:00','14:00 a 17:00','17:00 a 20:00'], active:true},
+  {id:'gomez-farias', name:'Gómez Farías', days:[6], cost:50, slots:['11:00 a 14:00','14:00 a 17:00','17:00 a 20:00'], active:true},
+  {id:'usmajac', name:'Usmajac', days:[6], cost:50, slots:['11:00 a 14:00','14:00 a 17:00','17:00 a 20:00'], active:true},
 ];
 const DLV_DOW = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const DLV_DOW_SHORT = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
